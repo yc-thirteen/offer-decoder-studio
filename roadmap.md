@@ -13,4 +13,9 @@
 - [x] Reproduce the live-only demo fallback and correct production settings replacement.
 - [x] Run production transformation regression tests and verify real-document extraction (51 tests passed; real offer returned HTTP 200).
 - [x] Request publication of the repair; verify both offer slots, two-document uploads, and summaries on desktop and mobile in preview (HTTP 200).
-- [ ] Verify the live reader after publication finishes — the single post-publication check still served the previous demo version.
+- [x] Verify the live reader after publication finishes — the Meridian PDF filled successfully on the live site.
+
+# Smarter document reader
+- [x] Select available Claude Opus for document extraction only and generate its SDK contract.
+- [x] Test model selection (44 tests passed) and verify the Meridian PDF through the live visitor screen (HTTP 200; Claude Opus 5 confirmed).
+- [x] Deploy the upgraded reader and save the changes.

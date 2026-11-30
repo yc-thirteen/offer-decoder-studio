@@ -34,3 +34,4 @@ use the editor.
 - Read default frontend AI connection values through typed dot-property import.meta.env accesses in frontendEnv.ts; the production compiler does not replace bracket-property reads, so test its transformation to prevent demo fallback.
 - Keep the Lovable-managed .env committed (only public VITE_ values); publish builds read repo files, and an ignored .env makes the live site fall back to the mock AI client.
 - Bind AI summary numeric references to server-formatted engine facts, then validate the rendered summary; this prevents generated arithmetic from entering comparisons.
+- Select the document model explicitly on every extraction and reconciliation call; keep shared defaults unchanged so reader upgrades do not alter summary generation.

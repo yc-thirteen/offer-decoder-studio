@@ -5,7 +5,7 @@
  * (src/lib/ai/validate.ts) checks every value again and supplies the directive
  * missing-field notes, so this function blanks the model's notes.
  */
-import { callModel, FunctionError, serve, type FailureCopy } from "./anthropic.ts";
+import { callModel, DOCUMENT_MODEL, FunctionError, serve, type FailureCopy } from "./anthropic.ts";
 import { MAX_LETTER_CHARS, readOfferDocuments } from "./offerDocuments.ts";
 import {
   canonicalValue,
@@ -272,6 +272,7 @@ export function handleDecodeOffer(req: Request, deps: DecodeDeps): Promise<Respo
       );
     }
     const out = await callModel({
+      model: DOCUMENT_MODEL,
       apiKey: deps.apiKey,
       system: documents
         ? `${EXTRACT_SYSTEM}\n\nRequested coverage tier: ${documents.coverage === "self" ? "employee only (self)" : "family"}.`
@@ -328,6 +329,7 @@ async function readLongDocuments(
     : EXTRACT_SYSTEM;
   const model = (user: string, schema: Record<string, unknown>, instruction = "") =>
     callModel({
+      model: DOCUMENT_MODEL,
       apiKey: deps.apiKey,
       system: system + instruction,
       user,

@@ -8,6 +8,8 @@
 
 /** The gateway's model ID. Claude through Lovable's gateway, billed to Lovable AI credits. */
 export const MODEL = "anthropic/claude-sonnet-5";
+/** Document extraction uses the stronger model; summaries retain their existing model. */
+export const DOCUMENT_MODEL = "anthropic/claude-opus-5";
 /** The browser gives up at 20s; answer first so it shows this function's message. */
 export const UPSTREAM_TIMEOUT_MS = 18_000;
 
@@ -48,6 +50,7 @@ export interface FailureCopy {
 }
 
 export interface ModelCall {
+  model?: typeof MODEL | typeof DOCUMENT_MODEL;
   apiKey: string | undefined;
   system: string;
   user: string;
@@ -79,29 +82,23 @@ export async function callModel(call: ModelCall): Promise<unknown> {
 
   let body: unknown;
   try {
-    body = await generateMessage(
-      {
-        model: MODEL,
-        max_tokens: 16000,
-        system: call.system,
-        messages: [{ role: "user", content: call.user }],
-        output_config: { effort: "low" },
-        tools: [
-          {
-            name: "answer",
-            description: "Return the answer matching this JSON schema.",
-            input_schema: call.schema,
-          },
-        ],
-        tool_choice: { type: "tool", name: "answer", disable_parallel_tool_use: true },
-      },
-      {
+    const payload = {
+      system: call.system,
+      messages: [{ role: "user", content: call.user }],
+      output_config: { effort: "low" },
+      tools: [{ name: "answer", description: "Return the answer matching this JSON schema.", input_schema: call.schema }],
+      tool_choice: { type: "tool", name: "answer", disable_parallel_tool_use: true },
+    } satisfies Omit<import("@lovable.dev/ai-gateway").MessagesFieldsByModel[typeof MODEL], "model" | "max_tokens">;
+    const options = {
         signal: controller.signal,
         maxRetries: 0,
         // The function passes LOVABLE_API_KEY; without it the SDK reads the same env var.
         ...(apiKey ? { apiKey } : {}),
-      },
-    );
+      };
+    // Literal models preserve each generated SDK contract. Messages requires an output budget.
+    body = call.model === DOCUMENT_MODEL
+      ? await generateMessage({ ...payload, model: DOCUMENT_MODEL, max_tokens: 128000 }, options)
+      : await generateMessage({ ...payload, model: MODEL, max_tokens: 16000 }, options);
   } catch (error) {
     if (controller.signal.aborted) throw new FunctionError(504, copy.timeout);
     if (error instanceof GatewayError) {

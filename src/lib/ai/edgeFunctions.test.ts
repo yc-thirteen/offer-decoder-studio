@@ -250,7 +250,7 @@ describe("decode-offer", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("calls Claude on the gateway with structured JSON and the existing budget", async () => {
+  it("uses Claude Opus for document filling with structured JSON", async () => {
     const text = letterText("cascade.txt");
     const fetch = fakeAnthropic(() => modelReply(JSON.stringify({ fields: parseLetter(text) })));
     await handleDecodeOffer(post("decode-offer", { text }), { apiKey: KEY, fetch });
@@ -258,19 +258,26 @@ describe("decode-offer", () => {
     const latest = calls.at(-1);
     if (!latest) throw new Error("No model call");
     const [body, options] = latest;
-    expect(body.model).toBe(MODEL);
-    expect(body.max_tokens).toBe(16000);
+    expect(body.model).toBe("anthropic/claude-opus-5");
+    expect(body.max_tokens).toBe(128000);
     expect(body.tools?.[0]).toMatchObject({ name: "answer", input_schema: EXTRACT_SCHEMA });
-    expect(body.tool_choice).toEqual({
-      type: "tool",
-      name: "answer",
-      disable_parallel_tool_use: true,
-    });
+    expect(body.tool_choice).toEqual({ type: "tool", name: "answer", disable_parallel_tool_use: true });
     expect(body.system).toContain("never guess");
     expect(body.messages[0]?.content).toContain(text);
     expect(options?.maxRetries).toBe(0);
     expect(options?.signal).toBeInstanceOf(AbortSignal);
     expect(options?.apiKey).toBe(KEY);
+  });
+
+  it("preserves the summary writer's Sonnet model and budget", async () => {
+    fakeAnthropic(() => modelReply(JSON.stringify({ summary: "A comparison." })));
+    await handleExplainStub(post("explain-stub", requestFor("chicago-vs-austin", "recommended")), {
+      apiKey: KEY,
+    });
+    const latest = vi.mocked(generateMessage).mock.calls.at(-1);
+    if (!latest) throw new Error("No summary model call");
+    expect(latest[0].model).toBe(MODEL);
+    expect(latest[0].max_tokens).toBe(16000);
   });
 
   it.each(extractions.letters)(
