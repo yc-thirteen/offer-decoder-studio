@@ -25,6 +25,17 @@ describe("getAIClient", () => {
     expect(getAIClient().kind).toBe("mock");
   });
 
+  it("connects both visitor AI features using the default frontend settings", () => {
+    vi.stubEnv("VITE_SUPABASE_URL", URL);
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "public-visitor-key");
+    const client = getAIClient();
+    expect(client).toBeInstanceOf(HttpAIClient);
+    if (!(client instanceof HttpAIClient)) throw new Error("Visitor AI is not connected");
+    expect(client.config).toEqual({ supabaseUrl: URL, publishableKey: "public-visitor-key" });
+    expect(typeof client.extractOffer).toBe("function");
+    expect(typeof client.explainStub).toBe("function");
+  });
+
   it("needs both the URL and a key", () => {
     expect(getAIClient({ VITE_SUPABASE_URL: URL }).kind).toBe("mock");
     expect(getAIClient({ VITE_SUPABASE_PUBLISHABLE_KEY: "pk" }).kind).toBe("mock");

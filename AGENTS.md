@@ -31,3 +31,4 @@ use the editor.
 
 - Existing offer Edge Functions use the Lovable AI Gateway SDK through a pinned shared import map; preserve the handler contract and no-login access because the frontend already calls these endpoints.
 - Generate AI model declarations with the SDK CLI and load their augmentation from src/ai-gateway.types.ts; do not hand-edit generated contracts.
+- Read default frontend AI connection values through explicit import.meta.env property accesses so production replacement cannot silently select the offline client.
