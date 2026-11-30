@@ -28,6 +28,9 @@ import {
   factsText,
   handleExplainStub,
   readExplainRequest,
+  summaryFigures,
+  resolveSummaryFigures,
+  checkExplainOutput,
 } from "../../../supabase/functions/_shared/explainStub.ts";
 import { HttpAIClient } from "./HttpAIClient";
 import { buildExplainRequest, explainTemplate } from "./explainTemplate";
@@ -438,7 +441,7 @@ describe("explain-stub", () => {
     expect(body.system).toBe(EXPLAIN_SYSTEM);
     expect(EXPLAIN_SYSTEM).toContain("Use only the facts given");
     expect(EXPLAIN_SYSTEM).toContain("do not mention any number that isn't in the facts");
-    const facts = factsText(readExplainRequest(req));
+    const facts = summaryFigures(readExplainRequest(req)).facts;
     expect(body.messages[0].content).toContain(facts);
     expect(facts).toContain("comes out ahead by $");
     expect(facts).toContain(`$${Math.round(req.offers[0]!.netPay).toLocaleString("en-US")}`);
@@ -470,6 +473,38 @@ describe("explain-stub", () => {
       expect(res.status).toBe(502);
       expect(await res.json()).toEqual({ error: EXPLAIN_COPY.offStub });
     }
+  });
+
+  it("resolves model references to the exact supplied dollar and percentage figures", () => {
+    const req = readExplainRequest(requestFor("chicago-vs-austin", "recommended"));
+    const { figures } = summaryFigures(req);
+    const dollar = [...figures].find(([, value]) => value === "$1,894");
+    const percentage = [...figures].find(([, value]) => value === "24%");
+    if (!dollar || !percentage) throw new Error("Missing fixture figures");
+    const result = resolveSummaryFigures(
+      {
+        summary: `You come out ahead by ${dollar[0]}, with a marginal federal rate of ${percentage[0]}.`,
+      },
+      figures,
+    );
+    expect(checkExplainOutput(result, req)).toEqual({
+      summary: "You come out ahead by $1,894, with a marginal federal rate of 24%.",
+    });
+  });
+
+  it("rejects an invented numeric reference instead of inserting a model-authored amount", () => {
+    const req = readExplainRequest(requestFor("chicago-vs-austin", "recommended"));
+    expect(
+      resolveSummaryFigures({ summary: "You save [[figure_9999]]." }, summaryFigures(req).figures),
+    ).toBeNull();
+  });
+
+  it("still rejects invented amounts after resolving valid references", () => {
+    const req = readExplainRequest(requestFor("chicago-vs-austin", "recommended"));
+    const { figures } = summaryFigures(req);
+    expect(
+      checkExplainOutput(resolveSummaryFigures({ summary: "You save $1,234,567." }, figures), req),
+    ).toBeNull();
   });
 
   it("works end to end behind HttpAIClient", async () => {
