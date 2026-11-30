@@ -120,6 +120,54 @@ describe("edge function contracts match the app", () => {
 });
 
 describe("gateway failures", () => {
+  it("accepts the observed extra input envelope for combined document sections and reconciliation", async () => {
+    const fields = allMissing("");
+    fields.salary = { source: "letter", value: 120000 };
+    fields.payPeriods = { source: "letter", value: 26 };
+    const stages = new Set<string>();
+    vi.mocked(generateMessage).mockImplementation(async (payload) => {
+      const message = payload.messages[0];
+      if (!message) throw new Error("Missing source message");
+      const data = JSON.parse(String(message.content));
+      const section = typeof data.sourceText === "string";
+      stages.add(section ? data.document : "reconciliation");
+      return {
+        stop_reason: "tool_use",
+        content: [{ type: "tool_use", name: "answer", input: {
+          input: { fields, ...(section ? { conflicts: [] } : {}) },
+        } }],
+      } as never;
+    });
+    const response = await handleDecodeOffer(post("decode-offer", {
+      text: buildOfferDocumentText({
+        offerLetter: "Annual salary $120,000, paid biweekly.\n" + "Offer policy. ".repeat(1700),
+        benefitsGuide: "Benefits policy. ".repeat(1700),
+        coverage: "self",
+      }),
+    }), { apiKey: KEY });
+    expect(response.status).toBe(200);
+    const result = validateExtractResult(await response.json());
+    expect(result?.fields.salary).toEqual({ source: "letter", value: 120000 });
+    expect(result?.fields.payPeriods).toEqual({ source: "letter", value: 26 });
+    expect(stages).toEqual(new Set(["offer letter", "benefits guide", "reconciliation"]));
+  });
+
+  it.each(["invalid value", "extra envelope keys", "nested envelope"])(
+    "rejects a wrapped tool answer with %s", async (scenario) => {
+      const fields = allMissing("");
+      const answer = { fields: { ...fields, salary: { source: "letter", value: 120000 } } };
+      const input = scenario === "invalid value"
+        ? { input: { fields: { ...fields, salary: { source: "letter", value: "120000" } } } }
+        : scenario === "extra envelope keys"
+          ? { input: answer, extra: true }
+          : { input: { input: answer } };
+      fakeAnthropic(() => modelReply(JSON.stringify(input)));
+      const response = await handleDecodeOffer(post("decode-offer", { text: "Offer" }), { apiKey: KEY });
+      expect(response.status).toBe(502);
+      expect(await response.json()).toEqual({ error: DECODE_COPY.invalid });
+    },
+  );
+
   it.each([
     [429, "busy"],
     [402, "noCredits"],

@@ -86,7 +86,7 @@ export async function callModel(call: ModelCall): Promise<unknown> {
       system: call.system,
       messages: [{ role: "user", content: call.user }],
       output_config: { effort: "low" },
-      tools: [{ name: "answer", description: "Return the answer matching this JSON schema.", input_schema: call.schema }],
+      tools: [{ name: "answer", description: "Return the answer matching this JSON schema directly as the tool arguments. Do not wrap it in an input property.", input_schema: call.schema }],
       tool_choice: { type: "tool", name: "answer", disable_parallel_tool_use: true },
     } satisfies Omit<import("@lovable.dev/ai-gateway").MessagesFieldsByModel[typeof MODEL], "model" | "max_tokens">;
     const options = {
@@ -127,10 +127,16 @@ export async function callModel(call: ModelCall): Promise<unknown> {
     const tool = tools[0];
     if (tools.length !== 1 || tool?.["name"] !== "answer")
       throw new FunctionError(502, copy.invalid);
-    const answer: unknown = JSON.parse(JSON.stringify(tool["input"]));
-    const validate = new Ajv({ strict: false, logger: false }).compile(call.schema);
-    if (!validate(answer)) throw new FunctionError(502, copy.invalid);
-    return answer;
+    const input: unknown = JSON.parse(JSON.stringify(tool["input"]));
+    const validate: (data: unknown) => boolean = new Ajv({ strict: false, logger: false }).compile(call.schema);
+    if (validate(input)) return input;
+    // Some gateway tool responses add one extra input envelope. Only accept
+    // that exact envelope, and validate its contents against the same schema.
+    if (
+      typeof input === "object" && input !== null && !Array.isArray(input) &&
+      Object.keys(input).length === 1 && "input" in input && validate(input.input)
+    ) return input.input;
+    throw new FunctionError(502, copy.invalid);
   } catch {
     throw new FunctionError(502, copy.invalid);
   }

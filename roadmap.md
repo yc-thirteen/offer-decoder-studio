@@ -19,3 +19,8 @@
 - [x] Select available Claude Opus for document extraction only and generate its SDK contract.
 - [x] Test model selection (44 tests passed) and verify the Meridian PDF through the live visitor screen (HTTP 200; Claude Opus 5 confirmed).
 - [x] Deploy the upgraded reader and save the changes.
+
+# Combined-document reader repair
+- [x] Handle the observed extra tool-input envelope without weakening field validation.
+- [x] Run combined-document regressions (71 tests passed) and verify a live visitor read with the uploaded Meridian PDF and a long benefits section from the failed request (HTTP 200; review visible; no runtime errors).
+- [x] Deploy the shared repair to both functions and save the changes.
