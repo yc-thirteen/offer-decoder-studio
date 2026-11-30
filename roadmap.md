@@ -12,4 +12,5 @@
 # Published reader connection repair
 - [x] Reproduce the live-only demo fallback and correct production settings replacement.
 - [x] Run production transformation regression tests and verify real-document extraction (51 tests passed; real offer returned HTTP 200).
-- [ ] Publish the repair and verify the live reader.
+- [x] Request publication of the repair; verify both offer slots, two-document uploads, and summaries on desktop and mobile in preview (HTTP 200).
+- [ ] Verify the live reader after publication finishes — the single post-publication check still served the previous demo version.
