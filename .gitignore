@@ -35,6 +35,7 @@ dist-ssr
 harness/logs/
 harness/shots/
 
-# Environment files (never commit real values; see .env.example)
-.env
+# .env is Lovable-managed and holds only public browser values (backend URL, publishable key).
+# It must stay committed: the publish build reads it, and without it the live site uses the mock AI client.
+# Put private local overrides in .env.local, which stays ignored.
 .env.local
