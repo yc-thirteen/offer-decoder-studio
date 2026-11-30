@@ -5,6 +5,7 @@
  */
 import { HttpAIClient, type HttpAIConfig } from "./HttpAIClient";
 import { MockAIClient } from "./MockAIClient";
+import { frontendAIEnv } from "./frontendEnv";
 import type { AIClient } from "./types";
 
 export * from "./types";
@@ -49,13 +50,7 @@ export function aiConfigFromEnv(env: AIEnv): HttpAIConfig | null {
   return { supabaseUrl, publishableKey };
 }
 
-export function getAIClient(
-  env: AIEnv = {
-    VITE_SUPABASE_URL: import.meta.env["VITE_SUPABASE_URL"],
-    VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
-    VITE_SUPABASE_ANON_KEY: import.meta.env["VITE_SUPABASE_ANON_KEY"],
-  },
-): AIClient {
+export function getAIClient(env: AIEnv = frontendAIEnv()): AIClient {
   const config = aiConfigFromEnv(env);
   return config ? new HttpAIClient(config) : new MockAIClient();
 }

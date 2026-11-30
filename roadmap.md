@@ -8,3 +8,8 @@
 - [x] Make generated summaries use validated engine figures without inventing numbers.
 - [x] Run regression tests and verify visitor summaries on desktop and mobile.
 - [x] Deploy the repaired function and complete basic security checks; request final publication.
+
+# Published reader connection repair
+- [x] Reproduce the live-only demo fallback and correct production settings replacement.
+- [x] Run production transformation regression tests and verify real-document extraction (51 tests passed; real offer returned HTTP 200).
+- [ ] Publish the repair and verify the live reader.
