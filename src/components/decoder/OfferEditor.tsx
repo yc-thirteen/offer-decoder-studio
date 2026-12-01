@@ -31,7 +31,16 @@ import {
   type VestingType,
 } from "./offerDraft";
 import { STATE_NAMES } from "./stubFormat";
-import { NO_MARKS, markCounts, touchMarks, type LetterMarks } from "./letterDraft";
+import {
+  NO_MARKS,
+  markCounts,
+  marksAfterReviewEdits,
+  touchMarks,
+  type LetterMarks,
+} from "./letterDraft";
+import { ExtractionReview } from "./ExtractionReview";
+import { applyReviewToDraft, confirmReview } from "./reviewDraft";
+import type { ExtractionReview as Review } from "../../../supabase/functions/_shared/extractionReview";
 
 const CONTROL = "h-10 w-full min-w-0 border bg-stub px-2";
 const SMALL_BUTTON = "h-10 border border-ink bg-stub px-3 font-semibold";
@@ -318,6 +327,7 @@ export function OfferEditor({
   initial,
   coverage = "self",
   marks: initialMarks,
+  extraction: initialExtraction,
   onSave,
   onCancel,
 }: {
@@ -325,12 +335,16 @@ export function OfferEditor({
   coverage?: CoverageTier;
   /** Present when the draft came from "Upload documents": the review state. */
   marks?: LetterMarks | undefined;
-  onSave: (offer: Offer) => void;
+  extraction?: Review | undefined;
+  onSave: (offer: Offer, review?: Review) => void;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
   const [attempts, setAttempts] = useState(0);
   const [marks, setMarks] = useState<LetterMarks>(initialMarks ?? NO_MARKS);
+  const [extraction, setExtraction] = useState(initialExtraction);
+  const [confirmed, setConfirmed] = useState(false);
+  const [noMatchConfirmed, setNoMatchConfirmed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const introRef = useRef<HTMLParagraphElement>(null);
   const summaryId = useId();
@@ -344,10 +358,23 @@ export function OfferEditor({
     if (review) introRef.current?.focus();
   }, [review]);
 
-  const touch = (key: string) => setMarks((m) => touchMarks(m, key));
+  const touch = (key: string) => {
+    setConfirmed(false);
+    setMarks((m) => touchMarks(m, key));
+  };
 
   // After the first failed save, errors follow the draft so they clear as you fix them.
   const errors: DraftErrors = attempts > 0 ? validateDraft(draft).errors : {};
+  const missingMatch =
+    !!extraction &&
+    draft.tiers.length === 0 &&
+    !!initialMarks?.missing["tiers"] &&
+    !noMatchConfirmed;
+  if (attempts > 0 && missingMatch)
+    errors["tiers"] = "Confirm that no retirement match is offered, or enter the match tiers.";
+  if (attempts > 0 && extraction && !confirmed)
+    errors["confirmation"] =
+      "Confirm you have reviewed the extracted terms and the coverage of this estimate.";
   const errorCount = Object.keys(errors).length;
 
   useEffect(() => {
@@ -355,9 +382,14 @@ export function OfferEditor({
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [attempts]);
 
-  const set = (patch: Partial<OfferDraft>) => setDraft((d) => ({ ...d, ...patch }));
-  const setPlan = (id: string, patch: Partial<PlanDraft>) =>
+  const set = (patch: Partial<OfferDraft>) => {
+    setConfirmed(false);
+    setDraft((d) => ({ ...d, ...patch }));
+  };
+  const setPlan = (id: string, patch: Partial<PlanDraft>) => {
+    setConfirmed(false);
     setDraft((d) => ({ ...d, plans: d.plans.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
+  };
   const setTier = (key: string, patch: Partial<TierDraft>) =>
     setDraft((d) => ({
       ...d,
@@ -368,16 +400,19 @@ export function OfferEditor({
       ...d,
       steps: d.steps.map((s) => (s.key === key ? { ...s, ...patch } : s)),
     }));
-  const removePlan = (id: string) =>
+  const removePlan = (id: string) => {
+    setConfirmed(false);
     setDraft((d) => {
       const plans = d.plans.filter((p) => p.id !== id);
       const defaultPlanId = d.defaultPlanId === id ? (plans[0]?.id ?? "") : d.defaultPlanId;
       return { ...d, plans, defaultPlanId };
     });
+  };
 
   const save = () => {
     const { offer } = validateDraft(draft);
-    if (offer) onSave(offer);
+    if (offer && !missingMatch && (!extraction || confirmed))
+      onSave(offer, extraction ? confirmReview(extraction, offer) : undefined);
     else setAttempts((n) => n + 1);
   };
 
@@ -404,6 +439,17 @@ export function OfferEditor({
             updates when you save.
           </p>
         )}
+        {extraction ? (
+          <ExtractionReview
+            review={extraction}
+            onChange={(next) => {
+              setDraft((d) => applyReviewToDraft(extraction, next, d, d.id === "offer-2" ? 1 : 0));
+              setMarks((m) => marksAfterReviewEdits(m, next, draft));
+              setExtraction(next);
+              setConfirmed(false);
+            }}
+          />
+        ) : null}
 
         <Section title="The job">
           <TextField
@@ -629,9 +675,11 @@ export function OfferEditor({
               <SelectField
                 name={`plan.${p.id}.hsaEligible`}
                 label="Works with an HSA"
-                value={p.hsaEligible ? "yes" : "no"}
+                value={p.hsaEligible === null ? "" : p.hsaEligible ? "yes" : "no"}
+                placeholder="Choose eligibility"
                 options={YES_NO}
                 onChange={(v) => setPlan(p.id, { hsaEligible: v === "yes" })}
+                error={errors[`plan.${p.id}.hsaEligible`]}
               />
               {p.hsaEligible ? (
                 <TextField
@@ -647,6 +695,7 @@ export function OfferEditor({
           ))}
           <AddButton
             onClick={() => {
+              setConfirmed(false);
               const plan = blankPlan();
               setDraft((d) => ({ ...d, plans: [...d.plans, plan] }));
             }}
@@ -684,6 +733,31 @@ export function OfferEditor({
         </Section>
 
         <div className="mt-6 border-t-2 border-ink pt-4">
+          {extraction && draft.tiers.length === 0 && initialMarks?.missing["tiers"] ? (
+            <label className="mb-3 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={noMatchConfirmed}
+                onChange={(e) => {
+                  setNoMatchConfirmed(e.target.checked);
+                  setConfirmed(false);
+                }}
+              />
+              I confirm this offer has no employer retirement match.
+            </label>
+          ) : null}
+          {extraction ? (
+            <label className="mb-3 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={confirmed}
+                aria-invalid={errors["confirmation"] ? true : undefined}
+                onChange={(e) => setConfirmed(e.target.checked)}
+              />
+              I have checked the extracted terms, corrected the calculator fields, and reviewed
+              which benefits this estimate includes.
+            </label>
+          ) : null}
           {errorCount > 0 ? (
             <p id={summaryId} role="alert" className="m-0 mb-3 text-correction">
               {errorCount === 1
@@ -696,7 +770,7 @@ export function OfferEditor({
               type="submit"
               className="h-10 border border-ink bg-ink px-4 font-semibold text-stub underline-offset-3 hover:underline"
             >
-              Save offer
+              {extraction ? "Confirm terms and calculate" : "Save offer"}
             </button>
             <button type="button" onClick={onCancel} className={SMALL_BUTTON}>
               Cancel

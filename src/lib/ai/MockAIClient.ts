@@ -8,6 +8,12 @@ import { explainTemplate } from "./explainTemplate";
 import { allMissing, parseLetter, sampleEmployer } from "./letterParser";
 import { readOfferDocuments } from "@/lib/offerDocuments";
 import {
+  COMPLETE_EXAMPLE_OFFER,
+  COMPLETE_EXAMPLE_GUIDE,
+  completeExampleReview,
+} from "@/data/completeReviewExample";
+import { fieldsFromReview } from "../../../supabase/functions/_shared/reviewProjection";
+import {
   AIError,
   type AIClient,
   type ExplainRequest,
@@ -29,6 +35,13 @@ export class MockAIClient implements AIClient {
     if (!text.trim())
       throw new AIError("The letter is empty. Paste its text or drop the letter's file.");
     const documents = readOfferDocuments(text);
+    if (
+      documents?.offerLetter === COMPLETE_EXAMPLE_OFFER &&
+      documents.benefitsGuide === COMPLETE_EXAMPLE_GUIDE
+    ) {
+      const review = completeExampleReview(documents.coverage);
+      return { fields: fieldsFromReview(review) as ExtractResult["fields"], review };
+    }
     const source = documents ? `${documents.offerLetter}\n\n${documents.benefitsGuide}` : text;
     const fields = sampleEmployer(source) ? parseLetter(source) : allMissing();
     // The bundled samples only quote employee-only benefits. Do not present those

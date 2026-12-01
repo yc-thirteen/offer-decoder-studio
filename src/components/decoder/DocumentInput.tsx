@@ -1,5 +1,11 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
-import { LETTER_FILE_ACCEPT, LetterFileError, readLetterFile } from "@/lib/letterFile";
+import {
+  DEFAULT_READERS,
+  LETTER_FILE_ACCEPT,
+  LetterFileError,
+  readLetterFile,
+} from "@/lib/letterFile";
+import type { SourcePage } from "../../../supabase/functions/_shared/extractionReview";
 
 /** Replacing one document never clears the other document's text or error. */
 export function DocumentInput({
@@ -9,6 +15,7 @@ export function DocumentInput({
   onOpeningChange,
   disabled = false,
   autoFocus = false,
+  onPagesChange,
 }: {
   label: string;
   value: string;
@@ -16,6 +23,7 @@ export function DocumentInput({
   onOpeningChange: (opening: boolean) => void;
   disabled?: boolean;
   autoFocus?: boolean;
+  onPagesChange?: (pages: SourcePage[] | undefined) => void;
 }) {
   const id = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -38,6 +46,7 @@ export function DocumentInput({
     setFilename(null);
     setError(null);
     onChange("");
+    onPagesChange?.(undefined);
   };
 
   const loadFiles = async (files: FileList | undefined) => {
@@ -52,9 +61,13 @@ export function DocumentInput({
     onOpeningChange(true);
     setError(null);
     try {
-      const text = await readLetterFile(file);
+      let pages: SourcePage[] | undefined;
+      const text = await readLetterFile(file, DEFAULT_READERS, (document) => {
+        pages = document.pages;
+      });
       if (generation.current !== ticket) return;
       onChange(text);
+      onPagesChange?.(pages);
       setFilename(file.name);
     } catch (e) {
       if (generation.current !== ticket) return;
@@ -111,6 +124,7 @@ export function DocumentInput({
           setFilename(null);
           setError(null);
           onChange(e.target.value);
+          onPagesChange?.(undefined);
         }}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes("Files")) e.preventDefault();

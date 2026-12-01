@@ -25,7 +25,8 @@ export async function clickIfPresent(page, locator, what) {
 export async function turnOnRecommended(page) {
   const suggested = page.getByRole("radio", { name: "Suggested plan", exact: true });
   if (await suggested.count()) {
-    await suggested.check();
+    await suggested.locator("..").click();
+    if (!(await suggested.isChecked())) throw new Error("Suggested plan was not selected");
     return;
   }
   // The component showcase retains its isolated correction switch.
@@ -98,6 +99,28 @@ export async function letterReview(page) {
   await page.getByRole("button", { name: "Lakeshore Systems" }).first().click();
   await page.getByRole("button", { name: "Fill from documents", exact: true }).click();
   await page.getByLabel("Yearly salary").first().waitFor();
+}
+
+/** Expanded, fictional benefit inventory including conditional premium selection. */
+export async function completeBenefitsReview(page) {
+  if (!(await openLetterReader(page))) return;
+  await page.getByRole("button", { name: "Try complete benefits example" }).click();
+  await page.getByRole("button", { name: "Fill from documents", exact: true }).click();
+  await page.getByRole("heading", { name: "Check extracted terms" }).waitFor();
+}
+
+export async function completeBenefitsDetails(page) {
+  await completeBenefitsReview(page);
+  const review = page.getByTestId("extraction-review");
+  await review
+    .locator("summary")
+    .filter({ hasText: /^Medical plans/ })
+    .click();
+  const premium = review
+    .getByText("Valley PPO with HRA — premium", { exact: true })
+    .first()
+    .locator("..");
+  await premium.getByText("Correct or select this term", { exact: true }).click();
 }
 
 export function openAboutYou(page) {

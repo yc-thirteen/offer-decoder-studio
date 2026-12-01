@@ -25,9 +25,13 @@ import {
   vestingNote,
 } from "./stubFormat";
 import { LetterReader } from "./LetterReader";
-import type { LetterReview } from "./letterDraft";
+import { draftFromLetter, type LetterReview } from "./letterDraft";
 import { OfferEditor } from "./OfferEditor";
 import { blankDraft, draftFromOffer } from "./offerDraft";
+import { ExtractionReview } from "./ExtractionReview";
+import type { ExtractionReview as Review } from "../../../supabase/functions/_shared/extractionReview";
+import { fieldsFromReview } from "../../../supabase/functions/_shared/reviewProjection";
+import { validateExtractResult } from "@/lib/ai/validate";
 
 interface Panel {
   /** The offer on the stub when the panel opened. */
@@ -257,7 +261,7 @@ export function OfferStub({
   /** Only used by the empty stub's bottom-line label; a filled stub reads its divisor. */
   perPaycheck?: boolean;
   coverage?: CoverageTier;
-  onSave: (offer: Offer) => void;
+  onSave: (offer: Offer, review?: Review) => void;
 }) {
   const headingId = `offer-stub-${view.slot + 1}`;
   const { offer, result, error } = view;
@@ -267,6 +271,17 @@ export function OfferStub({
   const open = panel !== null && panel.for === offer ? panel : null;
   const [savedOffer, setSavedOffer] = useState<Offer | null>(null);
   const justSaved = savedOffer !== null && savedOffer === offer;
+  const changedCoverageReview =
+    view.review && view.review.coverage !== coverage
+      ? { ...view.review, coverage, confirmed: false }
+      : null;
+  const changedFields = changedCoverageReview
+    ? validateExtractResult({ fields: fieldsFromReview(changedCoverageReview) })
+    : null;
+  const coverageDraft =
+    changedFields && changedCoverageReview
+      ? draftFromLetter(changedFields.fields, view.slot, changedCoverageReview)
+      : null;
   const buttons = { read: useRef<HTMLButtonElement>(null), edit: useRef<HTMLButtonElement>(null) };
   const returnFocus = useRef<"read" | "edit" | null>(null);
 
@@ -329,18 +344,43 @@ export function OfferStub({
         />
       ) : open ? (
         <OfferEditor
-          initial={open.review?.draft ?? (offer ? draftFromOffer(offer) : blankDraft(view.slot))}
+          key={coverage}
+          initial={
+            open.review?.draft ??
+            coverageDraft?.draft ??
+            (offer ? draftFromOffer(offer) : blankDraft(view.slot))
+          }
           coverage={coverage}
-          marks={open.review?.marks}
-          onSave={(next) => {
-            onSave(next);
+          marks={open.review?.marks ?? coverageDraft?.marks}
+          extraction={open.review?.extraction ?? changedCoverageReview ?? view.review ?? undefined}
+          onSave={(next, review) => {
+            onSave(next, review);
             setSavedOffer(next);
             leave();
           }}
           onCancel={leave}
         />
       ) : offer && result && view.calc ? (
-        <FilledStub view={{ ...view, offer }} result={result} corrected={corrected} />
+        <>
+          {view.limitations?.length ? (
+            <div className="mb-4 border-l-2 border-correction pl-3 text-sm">
+              <p className="m-0 font-semibold">Partial estimate</p>
+              <p className="m-0 mt-1">
+                Some recorded benefits or conditions are outside these totals. Review the confirmed
+                terms below before comparing offers.
+              </p>
+            </div>
+          ) : null}
+          <FilledStub view={{ ...view, offer }} result={result} corrected={corrected} />
+          {view.review ? (
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-semibold">
+                Review confirmed terms and estimate coverage
+              </summary>
+              <ExtractionReview review={view.review} readOnly />
+            </details>
+          ) : null}
+        </>
       ) : error ? (
         <p className="m-0 text-correction">{error}</p>
       ) : (
@@ -358,7 +398,8 @@ export function OfferStubs() {
   const { state, view, dispatch } = useDecoder();
   const corrected = state.electionsMode !== "default";
   const perPaycheck = state.periodMode === "perPaycheck";
-  const save = (slot: 0 | 1) => (offer: Offer) => dispatch({ type: "setOffer", slot, offer });
+  const save = (slot: 0 | 1) => (offer: Offer, review?: Review) =>
+    dispatch({ type: "setOffer", slot, offer, review });
   return (
     <div className="mt-8 flex flex-col items-stretch lg:flex-row" data-testid="offer-stubs">
       <OfferStub

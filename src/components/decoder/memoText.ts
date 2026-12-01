@@ -21,6 +21,8 @@ const LEAD: Record<ElectionsMode, string> = {
 export function memoText(view: DecoderView, mode: PlanMode): string {
   const [a, b] = view.stubs;
   if (a.error || b.error) return "Fix the offer marked in red to see which one is worth more.";
+  if (view.stubs.some((s) => s.limitations?.length))
+    return "This comparison is partial. Review the recorded benefits and conditions excluded from the estimates before choosing an offer.";
   if (!a.result && !b.result) {
     return "Load a sample or enter one offer to see its yearly result. Add a second offer to compare.";
   }

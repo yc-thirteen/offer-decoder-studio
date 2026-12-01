@@ -32,7 +32,7 @@ The project was built with [Lovable](https://lovable.dev/projects/1924fbbb-4710-
 1. In **About you**, choose employee-only or family coverage. Health-plan amounts must match this tier.
 2. On a stub, choose **Upload documents**. Add the offer letter and, optionally, a separate benefits guide. Each input accepts pasted text, PDF, Word (.docx), or .txt. Replacing one document preserves the other.
 3. Choose **Fill from documents**. Files are read in your browser; only their extracted text is sent to the reader on this action. The combined request, including its document envelope, must fit within 400,000 characters. Longer documents are read in overlapping sections and reconciled for review. The reader covers every section; documents above the upload limit need the applicable benefits pages. There is no silent truncation.
-4. Check the fields marked **from documents**, fill in missing details, and choose **Save offer**. Health costs are annual amounts for the selected coverage. Ambiguous or conflicting values need manual review; missing values are not treated as zero. The first version requires complete supported health-plan fields, so an incomplete table may need manual entry.
+4. Review **Check extracted terms**. Every benefit category is listed as found, explicitly none, not found, or needing clarification. Medical plans remain visible when individual fields are missing. Expand terms to inspect document excerpts and PDF page references, correct values, and select the applicable premium when coverage or incentive conditions differ. Complete the calculator fields, check the confirmation box, and choose **Confirm terms and calculate**. Missing information is not treated as zero.
 5. Read the result for this offer. A second offer is optional; add it to compare. **Fill in offer** and **Edit offer** always allow manual entry, even without the AI connection.
 
 The result distinguishes **Net pay** (take-home cash), **Savings in your name, after future tax** (retirement/HSA savings), expected medical bills, and **Your yearly bottom line**. The last amount is an estimate: net pay + savings after assumed future tax - expected medical bills. It includes savings, uses the existing 15% future tax assumption on traditional retirement dollars, and assumes the employer match shown is retained. It is not cash available to spend. Per-paycheck totals average these annual values; they are not paycheck deposits.
@@ -40,6 +40,10 @@ The result distinguishes **Net pay** (take-home cash), **Savings in your name, a
 One offer gets a fixed, immediate plain-English summary from engine numbers. Two offers retain the existing optional AI comparison summary for defaults and suggestions. My plan uses an immediate local summary for either one or two offers; its custom settings are never sent under a misleading legacy AI mode.
 
 Try **Try two sample documents** in the upload panel for a fictional Northfield letter and separate benefits guide. The offline sample reader handles this pair and the existing three letters. These samples quote employee-only benefits; family costs are left for manual entry. Arbitrary documents require the configured Lovable Cloud reader. Without the public cloud settings, the local preview clearly labels itself demo mode. Scanned or password-protected PDFs and old Word .doc files need pasted text or manual entry.
+
+**Try complete benefits example** opens a fictional case with two medical plans, conditional premiums, fixed/matching/discretionary retirement contributions, an ESPP, separate bonus years, and prior-service conditions. This exact-match offline demonstration is separate from real-document AI. The older bundled samples and older deployed readers are explicitly labeled as lacking the expanded checklist and page evidence.
+
+The expanded review captures terms beyond the current calculator, including fixed and discretionary retirement contributions, bonuses, ESPP, HRA, and other benefits. These stay recorded alongside the offer, with original source evidence and separate manual corrections. **Partial estimate** identifies benefits and conditions excluded from the totals; the memo and summary withhold a definitive winner. Start-date timing and tax-year calculation remain later batches. Reopening an offer preserves its review; clearing offers or loading samples clears review metadata. Changing coverage requires another review of the applicable source terms.
 
 Offers and document drafts are held in memory; refreshing the page clears them. Original document files are not stored by this app. Text sent for extraction is processed by the configured cloud service.
 
@@ -114,13 +118,15 @@ Then open the address Vite prints. Without Cloud env vars, the AI features run o
 
 ### Test and check
 
-| Command              | What it does                                                                                          |
-| -------------------- | ----------------------------------------------------------------------------------------------------- |
-| `npm run verify`     | Typecheck, lint, unit tests, and a production build. It must pass before every commit.                |
-| `npm test`           | Unit and component tests (Vitest with jsdom), including the fixture and lecture checks                |
-| `npm run shots`      | Builds, serves the build, and saves screenshots at 375, 768, and 1280 px into `harness/shots/latest/` |
-| `npm run a11y`       | Runs axe on the main views and states, plus a keyboard walk. Prints serious and critical counts.      |
-| `npm run responsive` | Checks for sideways scroll, clipped text, and text over the perforation at 375, 768, and 1024 px      |
+| Command                                                   | What it does                                                                                                                                 |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run verify`                                          | Typecheck, lint, unit tests, and a production build. It must pass before every commit.                                                       |
+| `npm test`                                                | Unit and component tests (Vitest with jsdom), including the fixture and lecture checks                                                       |
+| `npm run shots`                                           | Builds, serves the build, and saves screenshots at 375, 768, and 1280 px into `harness/shots/latest/`                                        |
+| `npm run a11y`                                            | Runs axe on the main views and states, plus a keyboard walk. Prints serious and critical counts.                                             |
+| `npm run responsive`                                      | Checks for sideways scroll, clipped text, and text over the perforation at 375, 768, and 1024 px                                             |
+| `npm run evaluate:reader -- --dry-run --include-held-out` | Validates the frozen fictional evaluation corpus without model calls.                                                                        |
+| `npm run evaluate:reader`                                 | Runs calibration scenarios against the configured, deployed expanded reader; uses AI credits. Add `-- --include-held-out` only after tuning. |
 
 `shots`, `a11y`, and `responsive` need Playwright's Chromium once: `npx playwright install chromium`.
 

@@ -7,8 +7,14 @@ export const LONG_READER_TIMEOUT_MS = 145_000;
 export const SINGLE_READ_CHARS = 40_000;
 
 export function documentSections(text: string): string[] {
+  return documentSectionRanges(text).map((s) => s.text);
+}
+
+export function documentSectionRanges(
+  text: string,
+): { text: string; start: number; end: number }[] {
   if (!text.trim()) return [];
-  const sections: string[] = [];
+  const sections: { text: string; start: number; end: number }[] = [];
   let start = 0;
   while (start < text.length) {
     let end = Math.min(start + MODEL_SECTION_CHARS, text.length);
@@ -19,7 +25,7 @@ export function documentSections(text: string): string[] {
       const paragraph = text.lastIndexOf("\n", end);
       if (paragraph > start + (end - start) / 2) end = paragraph + 1;
     }
-    sections.push(text.slice(start, end));
+    sections.push({ text: text.slice(start, end), start, end });
     if (end === text.length) break;
     start = Math.max(
       start + 1,
@@ -30,9 +36,9 @@ export function documentSections(text: string): string[] {
 }
 
 /** A failed read cancels the other workers through the caller's shared signal. */
-export async function readSections<T>(
-  sections: readonly string[],
-  read: (section: string, index: number) => Promise<T>,
+export async function readSections<T, S = string>(
+  sections: readonly S[],
+  read: (section: S, index: number) => Promise<T>,
   signal: AbortSignal,
 ): Promise<T[]> {
   const results: T[] = new Array(sections.length);

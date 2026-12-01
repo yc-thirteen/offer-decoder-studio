@@ -67,7 +67,9 @@ export function PlainSummary() {
 
   const single =
     singleOfferSummary(view, state.electionsMode) ??
-    (state.electionsMode === "custom" ? customComparisonSummary(view) : null);
+    (state.electionsMode === "custom" || view.stubs.some((s) => s.limitations?.length)
+      ? customComparisonSummary(view)
+      : null);
   if (!request)
     return single ? (
       <section aria-labelledby={headingId} className="mt-6 max-w-prose" data-testid="plain-summary">

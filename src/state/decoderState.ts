@@ -4,6 +4,10 @@
  */
 import sampleCasesJson from "@/data/sampleCases.json";
 import {
+  reviewLimitations,
+  type ExtractionReview,
+} from "../../supabase/functions/_shared/extractionReview";
+import {
   calculate,
   calculateMonthlyPlan,
   blankMonthlyBudget,
@@ -51,6 +55,7 @@ export interface DecoderState {
   profile: Profile;
   /** The two stubs. null means the stub is empty. */
   offers: [Offer | null, Offer | null];
+  offerReviews: [ExtractionReview | null, ExtractionReview | null];
   electionsMode: PlanMode;
   planning: [OfferPlanning, OfferPlanning];
   periodMode: PeriodMode;
@@ -61,7 +66,12 @@ export interface DecoderState {
 export type DecoderAction =
   | { type: "loadSample"; sampleId: string }
   | { type: "setProfile"; patch: Partial<Profile> }
-  | { type: "setOffer"; slot: OfferSlot; offer: Offer | null }
+  | {
+      type: "setOffer";
+      slot: OfferSlot;
+      offer: Offer | null;
+      review?: ExtractionReview | undefined;
+    }
   | { type: "clearOffers" }
   | { type: "setElectionsMode"; mode: PlanMode }
   | { type: "setCustomElections"; slot: OfferSlot; patch: Partial<CustomElections> }
@@ -93,6 +103,7 @@ function withSample(state: DecoderState, sample: SampleCase): DecoderState {
     ...state,
     profile: copy.profile,
     offers: [copy.offers[0] ?? null, copy.offers[1] ?? null],
+    offerReviews: [null, null],
     sampleId: sample.id,
     planning: [
       emptyPlanning(state.planning[0].revision + 1),
@@ -108,6 +119,7 @@ export function initialDecoderState(
   const base: DecoderState = {
     profile: { ...BLANK_PROFILE },
     offers: [null, null],
+    offerReviews: [null, null],
     electionsMode: "default",
     planning: [emptyPlanning(), emptyPlanning()],
     periodMode: "annual",
@@ -173,6 +185,8 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
       const offers: DecoderState["offers"] = [...state.offers];
       const previous = offers[action.slot];
       offers[action.slot] = action.offer;
+      const offerReviews: DecoderState["offerReviews"] = [...state.offerReviews];
+      offerReviews[action.slot] = action.offer ? (action.review ?? null) : null;
       const p = state.planning[action.slot];
       const next =
         !action.offer || action.offer.id !== previous?.id
@@ -184,12 +198,13 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
               notice:
                 "Offer details changed. My plan has been reset to the suggested settings; your monthly expenses were kept.",
             };
-      return updatePlanning({ ...state, offers }, action.slot, next);
+      return updatePlanning({ ...state, offers, offerReviews }, action.slot, next);
     }
     case "clearOffers":
       return {
         ...state,
         offers: [null, null],
+        offerReviews: [null, null],
         sampleId: null,
         planning: [
           emptyPlanning(state.planning[0].revision + 1),
@@ -262,6 +277,8 @@ export interface StubView {
   divisor: number;
   /** The engine's message when it rejected the offer (it states the fix). */
   error: string | null;
+  review?: ExtractionReview | null;
+  limitations?: string[];
 }
 
 export interface DecoderView {
@@ -312,6 +329,8 @@ export function deriveView(state: DecoderState): DecoderView {
     const result = results[slot];
     const periods = offer && offer.payPeriods > 0 ? offer.payPeriods : 1;
     const planning = state.planning[slot];
+    const review = state.offerReviews[slot];
+    const limitations = review ? reviewLimitations(review) : [];
     const elections: CustomElections | null = !result
       ? null
       : electionsMode === "custom"
@@ -343,6 +362,10 @@ export function deriveView(state: DecoderState): DecoderView {
         error = message(e);
       }
     }
+    if (review && (!review.confirmed || review.coverage !== profile.coverage)) {
+      error = "Review this offer's document terms for the selected coverage before calculating.";
+      calc = null;
+    }
     return {
       slot,
       offer,
@@ -353,11 +376,18 @@ export function deriveView(state: DecoderState): DecoderView {
       monthlyPlan: calc ? calculateMonthlyPlan(calc, planning.budget) : null,
       divisor: periodMode === "perPaycheck" ? periods : 1,
       error,
+      review,
+      limitations,
     };
   };
   const stubs: DecoderView["stubs"] = [stub(0), stub(1)];
   const [first, second] = stubs;
+  const partial = stubs.some((s) => s.limitations?.length || (s.review && !s.review.confirmed));
   const activeWinnerSlot =
-    first.calc && second.calc ? (second.calc.bottomLine > first.calc.bottomLine ? 1 : 0) : null;
-  return { stubs, winners, activeWinnerSlot };
+    !partial && first.calc && second.calc
+      ? second.calc.bottomLine > first.calc.bottomLine
+        ? 1
+        : 0
+      : null;
+  return { stubs, winners: partial ? null : winners, activeWinnerSlot };
 }

@@ -10,6 +10,7 @@ import {
   SINGLE_READ_CHARS,
 } from "../../../supabase/functions/_shared/documentSections";
 import { assertExplainRequest } from "./explainTemplate";
+import { readOfferDocuments } from "@/lib/offerDocuments";
 import {
   AIError,
   type AIClient,
@@ -86,7 +87,7 @@ export class HttpAIClient implements AIClient {
     const text = typeof req?.text === "string" ? req.text : "";
     if (!text.trim())
       throw new AIError("The letter is empty. Paste its text or drop the letter's file.");
-    const long = text.length > SINGLE_READ_CHARS;
+    const long = text.length > SINGLE_READ_CHARS || readOfferDocuments(text)?.reviewVersion === 1;
     const copy = long
       ? {
           ...READER_ERRORS,

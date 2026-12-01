@@ -74,6 +74,11 @@ const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: 
 const letterBox = (s: HTMLElement) => within(s).getByLabelText(/^Offer letter text/);
 const submit = (s: HTMLElement) =>
   fireEvent.click(within(s).getByRole("button", { name: "Fill from documents" }));
+const confirmAndSave = (s: HTMLElement) => {
+  const checkbox = within(s).getByLabelText(/^I have checked/) as HTMLInputElement;
+  if (!checkbox.checked) fireEvent.click(checkbox);
+  fireEvent.click(within(s).getByRole("button", { name: "Confirm terms and calculate" }));
+};
 
 function rowAmount(region: HTMLElement, label: RegExp): string {
   const dt = within(region)
@@ -121,7 +126,7 @@ describe("Upload documents", () => {
     const documents = readOfferDocuments(extract.mock.calls[0]![0].text)!;
     expect(documents.coverage).toBe("self");
     expect(documents.benefitsGuide).toContain("HSA Plan 3000");
-    fireEvent.click(within(s).getByRole("button", { name: "Save offer" }));
+    confirmAndSave(s);
     expect(rowAmount(s, /^Gross pay/)).toBe("$150,000");
     expect(rowAmount(s, /yearly bottom line/)).toBe("$106,585");
   });
@@ -225,7 +230,7 @@ describe("Upload documents", () => {
     expect(within(s).getAllByText("from documents")).toHaveLength(before - 1);
     type(salary, "140,000");
 
-    fireEvent.click(within(s).getByRole("button", { name: "Save offer" }));
+    confirmAndSave(s);
     expect(within(s).getByRole("heading", { name: "Lakeshore Systems" })).toBeInTheDocument();
     expect(rowAmount(s, /^Gross pay/)).toBe("$140,000");
     expect(within(s).getByRole("status", { name: "" })).toHaveTextContent("Offer saved");
@@ -334,14 +339,14 @@ describe("Upload documents", () => {
     expect(roth.value).toBe("");
     expect(roth).toHaveClass("border-correction");
 
-    fireEvent.click(within(s).getByRole("button", { name: "Save offer" }));
+    confirmAndSave(s);
     expect(within(s).getByRole("alert")).toHaveTextContent("Fix the 2 fields marked in red");
     expect(within(s).getByText("Type the yearly salary in dollars.")).toBeInTheDocument();
 
     type(salary, "150,000");
     fireEvent.change(roth, { target: { value: "yes" } });
     expect(within(s).queryByText("No salary in these documents. Type it here.")).toBeNull();
-    fireEvent.click(within(s).getByRole("button", { name: "Save offer" }));
+    confirmAndSave(s);
     expect(rowAmount(s, /^Gross pay/)).toBe("$150,000");
   });
 

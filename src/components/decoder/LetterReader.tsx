@@ -12,6 +12,9 @@ import { buildOfferDocumentText, DOCUMENT_ERRORS } from "@/lib/offerDocuments";
 import { useAIClient } from "@/state/AIClientContext";
 import { DocumentInput } from "./DocumentInput";
 import { draftFromLetter, type LetterReview } from "./letterDraft";
+import type { DocumentId, SourcePage } from "../../../supabase/functions/_shared/extractionReview";
+import { reviewFromLegacy } from "../../../supabase/functions/_shared/reviewProjection";
+import { COMPLETE_EXAMPLE_OFFER, COMPLETE_EXAMPLE_GUIDE } from "@/data/completeReviewExample";
 
 export { MAX_LETTER_CHARS } from "@/lib/offerDocuments";
 export const READER_COPY = {
@@ -45,6 +48,7 @@ export function LetterReader({
   const client = useAIClient();
   const [offerLetter, setOfferLetter] = useState("");
   const [benefitsGuide, setBenefitsGuide] = useState("");
+  const [sourcePages, setSourcePages] = useState<Partial<Record<DocumentId, SourcePage[]>>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [openingOffer, setOpeningOffer] = useState(false);
@@ -68,7 +72,13 @@ export function LetterReader({
     if (busy || opening) return;
     let text: string;
     try {
-      text = buildOfferDocumentText({ offerLetter, benefitsGuide, coverage });
+      text = buildOfferDocumentText({
+        offerLetter,
+        benefitsGuide,
+        coverage,
+        reviewVersion: 1,
+        sourcePages,
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : READER_COPY.failed);
       return;
@@ -78,9 +88,11 @@ export function LetterReader({
     const controller = new AbortController();
     abort.current = controller;
     try {
-      const { fields } = await client.extractOffer({ text }, controller.signal);
+      const response = await client.extractOffer({ text }, controller.signal);
+      const { fields } = response;
       if (controller.signal.aborted) return;
-      const review = draftFromLetter(fields, slot);
+      const extraction = response.review ?? reviewFromLegacy(fields, coverage);
+      const review = draftFromLetter(fields, slot, extraction);
       if (review) return onRead(review);
       const notes = new Set(
         Object.values(fields).map((f) => (f.source === "missing" ? f.note : "")),
@@ -142,6 +154,14 @@ export function LetterReader({
               setError(null);
             }}
             onOpeningChange={setOpeningOffer}
+            onPagesChange={(pages) =>
+              setSourcePages((p) => {
+                const next = { ...p };
+                if (pages) next.offerLetter = pages;
+                else delete next.offerLetter;
+                return next;
+              })
+            }
           />
           <DocumentInput
             key={`benefits-${sampleVersion}`}
@@ -153,6 +173,14 @@ export function LetterReader({
               setError(null);
             }}
             onOpeningChange={setOpeningBenefits}
+            onPagesChange={(pages) =>
+              setSourcePages((p) => {
+                const next = { ...p };
+                if (pages) next.benefitsGuide = pages;
+                else delete next.benefitsGuide;
+                return next;
+              })
+            }
           />
         </div>
         <p className="m-0 mt-3 text-xs text-ink-soft">
@@ -171,7 +199,22 @@ export function LetterReader({
               className={BUTTON}
               disabled={busy || opening}
               onClick={() => {
+                setOfferLetter(COMPLETE_EXAMPLE_OFFER);
+                setBenefitsGuide(COMPLETE_EXAMPLE_GUIDE);
+                setSourcePages({});
+                setSampleVersion((v) => v + 1);
+                setError(null);
+              }}
+            >
+              Try complete benefits example
+            </button>
+            <button
+              type="button"
+              className={BUTTON}
+              disabled={busy || opening}
+              onClick={() => {
                 setOfferLetter(sampleOffer);
+                setSourcePages({});
                 setBenefitsGuide(sampleBenefits);
                 setSampleVersion((v) => v + 1);
                 setError(null);
@@ -187,6 +230,7 @@ export function LetterReader({
                 disabled={busy || opening}
                 onClick={() => {
                   setOfferLetter(letter.text);
+                  setSourcePages({});
                   setBenefitsGuide("");
                   setSampleVersion((v) => v + 1);
                   setError(null);

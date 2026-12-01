@@ -20,6 +20,8 @@ import path from "node:path";
 import { ROOT, buildAndServe } from "./lib/serve.mjs";
 import {
   clearOffers,
+  completeBenefitsReview,
+  completeBenefitsDetails,
   editWithErrors,
   letterReview,
   loadSample,
@@ -44,6 +46,8 @@ const VIEWS = [
   { name: "/ editor with errors", path: "/", run: editWithErrors },
   { name: "/ letter reader", path: "/", run: openLetterReader },
   { name: "/ letter review", path: "/", run: letterReview },
+  { name: "/ complete benefits review", path: "/", run: completeBenefitsReview },
+  { name: "/ complete benefits details", path: "/", run: completeBenefitsDetails },
   { name: "/ empty", path: "/", run: clearOffers },
   { name: "/method", path: "/method" },
   { name: "/dev/components", path: "/dev/components" },
@@ -113,6 +117,7 @@ const WALKS = [
   { name: "life panel", run: (page) => loadSample(page, "one-income-family") },
   { name: "editor with errors", run: editWithErrors },
   { name: "letter review", run: letterReview },
+  { name: "complete benefits review", run: completeBenefitsReview },
 ];
 
 async function keyboardWalk(page, width, setup) {
@@ -151,7 +156,10 @@ async function keyboardWalk(page, width, setup) {
 }
 
 const server = await buildAndServe();
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch((error) => {
+  server.stop();
+  throw error;
+});
 const report = { axe: [], keyboard: [] };
 let serious = 0;
 let critical = 0;

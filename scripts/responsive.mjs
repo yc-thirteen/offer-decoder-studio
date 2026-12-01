@@ -13,6 +13,8 @@ import { buildAndServe } from "./lib/serve.mjs";
 import {
   CASES,
   clearOffers,
+  completeBenefitsReview,
+  completeBenefitsDetails,
   editWithErrors,
   letterReview,
   loadSample,
@@ -28,7 +30,8 @@ async function perPaycheck(page) {
   // The radio is visually hidden inside its label, so check it directly.
   const radio = page.getByRole("radio", { name: /^per paycheck$/i }).first();
   if ((await radio.count()) === 0) return console.log("  skipped: Per paycheck toggle not found");
-  await radio.check({ force: true });
+  await radio.locator("..").click();
+  if (!(await radio.isChecked())) throw new Error("Per paycheck was not selected");
 }
 
 const VIEWS = [
@@ -47,6 +50,8 @@ const VIEWS = [
   { name: "edit with errors", path: "/", run: editWithErrors },
   { name: "letter reader", path: "/", run: openLetterReader },
   { name: "letter review", path: "/", run: letterReview },
+  { name: "complete benefits review", path: "/", run: completeBenefitsReview },
+  { name: "complete benefits details", path: "/", run: completeBenefitsDetails },
   { name: "empty", path: "/", run: clearOffers },
   // Every sample with recommended on (the longest stubs: corrected amounts sit beside struck ones).
   ...CASES.slice(1).map((c) => ({
@@ -248,7 +253,10 @@ async function selfTest(context) {
 }
 
 const server = await buildAndServe();
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch((error) => {
+  server.stop();
+  throw error;
+});
 let total = 0;
 let failures = 0;
 try {

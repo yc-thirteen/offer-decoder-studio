@@ -13,7 +13,7 @@ export interface PlanDraft {
   /** The engine plan id; also the React key. */
   id: string;
   name: string;
-  hsaEligible: boolean;
+  hsaEligible: boolean | null;
   premium: string;
   deductible: string;
   /** Your share after the deductible, in percent. */
@@ -334,6 +334,8 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
   for (const p of d.plans) {
     const k = (f: string) => `plan.${p.id}.${f}`;
     const name = p.name.trim();
+    if (p.hsaEligible === null)
+      errors[k("hsaEligible")] = "Confirm whether this plan is HSA-eligible.";
     if (!name) errors[k("name")] = "Type the plan's name, e.g. PPO 500.";
     const premium = check(
       k("premium"),
@@ -376,7 +378,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       healthPlans.push({
         id: p.id,
         name,
-        hsaEligible: p.hsaEligible,
+        hsaEligible: p.hsaEligible === true,
         premium,
         deductible,
         coinsurance: pctToRate(p.coinsurancePct, p.coinsuranceExact, coins),

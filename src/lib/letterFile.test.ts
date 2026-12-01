@@ -10,7 +10,13 @@ import {
 } from "./letterFile";
 
 const pdf = vi.hoisted(() => ({
-  pages: [] as { str: string; hasEOL: boolean }[][],
+  pages: [] as {
+    str: string;
+    hasEOL: boolean;
+    transform?: number[];
+    width?: number;
+    height?: number;
+  }[][],
   fail: null as Error | null,
   workerSrc: "",
 }));
@@ -82,6 +88,32 @@ describe("letterFileKind", () => {
 });
 
 describe("readLetterFile", () => {
+  it("retains actual PDF page offsets, separates positioned table cells, and rejects empty mapped PDFs", async () => {
+    pdf.pages = [
+      [
+        { str: "Plan", hasEOL: false, transform: [10, 0, 0, 10, 10, 100], width: 20, height: 10 },
+        {
+          str: "Premium",
+          hasEOL: false,
+          transform: [10, 0, 0, 10, 100, 100],
+          width: 40,
+          height: 10,
+        },
+        { str: "PPO", hasEOL: false, transform: [10, 0, 0, 10, 10, 80], width: 20, height: 10 },
+        { str: "$90", hasEOL: true, transform: [10, 0, 0, 10, 100, 80], width: 20, height: 10 },
+      ],
+      [{ str: "Additional contribution", hasEOL: true }],
+    ];
+    const capture = vi.fn();
+    const text = await readLetterFile(file("table.pdf"), DEFAULT_READERS, capture);
+    expect(text).toBe("Plan\tPremium\nPPO\t$90\n\nAdditional contribution");
+    const pages = capture.mock.calls[0]![0].pages;
+    expect(text.slice(pages[1].start, pages[1].end)).toBe("Additional contribution");
+    pdf.pages = [[], []];
+    await expect(readLetterFile(file("empty.pdf"), DEFAULT_READERS, capture)).rejects.toThrow(
+      FILE_COPY.noText,
+    );
+  });
   it("reads a .txt file as is", async () => {
     const text = "Dear Sam,\r\n\r\n\r\nWelcome.  ";
     expect(await readLetterFile(new File([text], "offer.txt", { type: "text/plain" }))).toBe(text);
