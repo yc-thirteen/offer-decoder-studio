@@ -15,6 +15,7 @@ import { validateExtractResult } from "@/lib/ai/validate";
 import type { Offer } from "@/lib/engine";
 import { draftFromLetter } from "./letterDraft";
 import type { OfferDraft } from "./offerDraft";
+import { modeledRetirementValue } from "./retirementDraft";
 
 /** Apply only changed projections; retain unrelated manual form edits. */
 export function applyReviewToDraft(
@@ -34,7 +35,7 @@ export function applyReviewToDraft(
   const comparable = (value: unknown) =>
     JSON.stringify(value, (key, v) => (key === "key" ? undefined : v));
   for (const key of Object.keys(next) as (keyof OfferDraft)[]) {
-    if (key === "plans") continue;
+    if (key === "plans" || key === "retirementComponents") continue;
     if (comparable(old[key]) !== comparable(next[key])) Object.assign(result, { [key]: next[key] });
   }
   result.plans = draft.plans.map((p) => {
@@ -57,6 +58,29 @@ export function applyReviewToDraft(
       !result.plans.some((x) => normalizeName(x.name) === normalizeName(p.name))
     )
       result.plans.push(p);
+  if (next.retirementComponents || old.retirementComponents) {
+    const previous = old.retirementComponents ?? [],
+      updated = next.retirementComponents ?? [];
+    const current = draft.retirementComponents ?? [];
+    result.retirementComponents = current
+      .filter((c) => !previous.some((p) => p.id === c.id) || updated.some((p) => p.id === c.id))
+      .map((c) => {
+        const a = previous.find((p) => p.id === c.id),
+          b = updated.find((p) => p.id === c.id);
+        if (!a || !b) return c;
+        const merged = { ...c };
+        for (const key of Object.keys(b) as (keyof typeof b)[])
+          if (key !== "id" && comparable(a[key]) !== comparable(b[key]))
+            Object.assign(merged, { [key]: b[key] });
+        return merged;
+      });
+    for (const c of updated)
+      if (
+        !previous.some((p) => p.id === c.id) &&
+        !result.retirementComponents.some((p) => p.id === c.id)
+      )
+        result.retirementComponents.push(c);
+  }
   return result;
 }
 
@@ -89,10 +113,20 @@ function offerFields(offer: Offer): LegacyFields {
 
 /** Keep the original source value/evidence and record manual calculator corrections separately. */
 export function confirmReview(review: ExtractionReview, offer: Offer): ExtractionReview {
-  const terms = review.terms.map((t) => ({ ...t }));
+  const terms = review.terms.map((t) => {
+    const copy = { ...t };
+    delete copy.retirementModeled;
+    return copy;
+  });
   const projected = fieldsFromReview(review);
   const manual = reviewFromLegacy(offerFields(offer), review.coverage, review.legacy);
   for (const term of manual.terms) {
+    if (
+      offer.retirement.contributions &&
+      ((term.category === "retirement_match" && term.field === "match") ||
+        (term.category === "vesting" && term.field === "vesting"))
+    )
+      continue;
     const matching = terms.filter(
       (t) =>
         t.category === term.category &&
@@ -149,5 +183,31 @@ export function confirmReview(review: ExtractionReview, offer: Offer): Extractio
   const names = new Set(offer.healthPlans.map((p) => normalizeName(p.name)));
   for (const t of terms)
     if (t.category === "medical" && !names.has(normalizeName(t.benefit))) t.selection = "exclude";
+  if (offer.retirement.contributions)
+    for (const t of terms) {
+      delete t.retirementModeled;
+      const components = offer.retirement.contributions.filter((c) =>
+        c.sourceTermIds.includes(t.id),
+      );
+      if (!components.length || t.selection === "exclude") continue;
+      const values = components.map((c) => modeledRetirementValue(t, c));
+      if (
+        values.some((v) => v === undefined) ||
+        new Set(values.map((v) => JSON.stringify(v))).size !== 1
+      )
+        continue;
+      if (
+        components.every(
+          (c) =>
+            c.eligibility !== "unknown" &&
+            (c.basis === "salary" || c.eligibleCompensation !== null),
+        )
+      )
+        t.retirementModeled = true;
+      if (JSON.stringify(effectiveValue(t)) !== JSON.stringify(values[0])) {
+        t.editedValue = values[0]!;
+        t.resolved = true;
+      }
+    }
   return { ...review, terms, confirmed: true };
 }

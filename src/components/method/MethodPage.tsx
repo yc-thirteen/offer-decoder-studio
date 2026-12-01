@@ -107,13 +107,14 @@ export function MethodPage() {
           </Formula>
           <p>
             Savings in your name after future tax is your traditional 401(k) plus the employer
-            match, times {keep} (using an assumed {ret} tax rate at withdrawal), plus your Roth
-            401(k), your HSA contributions, and the employer&apos;s HSA deposit. Roth and HSA
-            dollars aren&apos;t taxed again when you spend them as the rules allow.
+            baseline employer retirement funding, times {keep} (using an assumed {ret} tax rate at
+            withdrawal), plus your Roth 401(k), your HSA contributions, and the employer&apos;s HSA
+            deposit. Roth and HSA dollars aren&apos;t taxed again when you spend them as the rules
+            allow.
           </p>
           <p>
             This total is not cash available to spend. It includes savings and assumes you keep the
-            full employer match; leaving before vesting can reduce its value.
+            baseline employer retirement funding; leaving before vesting can reduce its value.
           </p>
           <p>
             Expected medical bills are what you pay out of pocket under the chosen plan at the
@@ -179,6 +180,19 @@ export function MethodPage() {
         </Section>
 
         <Section id="employer-money">
+          <h3>Fixed and discretionary retirement contributions</h3>
+          <p>
+            Employer retirement funding can combine fixed percentages, flat annual dollars,
+            additional rates above a threshold, and separate matching tiers. Each component uses its
+            confirmed compensation basis, eligibility, and vesting. Fixed funding and earned
+            matching count toward baseline savings. Discretionary contributions remain a
+            minimum-to-maximum range and do not count toward the baseline 15% target.
+          </p>
+          <p>
+            The component model applies the regular employee, combined annual additions, and
+            compensation limits. If a discretionary award could exceed a limit, its available
+            allocation stays unknown until confirmed with the plan.
+          </p>
           <h3>The 401(k) match</h3>
           <p>
             A match is a set of bands of your pay. &ldquo;100% on the first 3%, then 50% on the next
@@ -193,10 +207,14 @@ export function MethodPage() {
           </p>
           <h3>Vesting</h3>
           <p>
-            Vesting is when the match becomes yours to keep. Immediate vesting means it is yours
-            right away. A cliff means none of it is yours until a set year, then all of it. A graded
-            schedule hands you a larger share each year. The stub and the match panel show the share
-            you would keep after each of your first six years.
+            Vesting is when employer funding becomes yours to keep. Your own contributions are
+            always vested. Immediate vesting means it is yours right away. A cliff means none of it
+            is yours until a set year, then all of it. A graded schedule hands you a larger share
+            each year. With multiple contribution components, the retirement panel shows accumulated
+            funding, money kept, and money at risk after 1, 2, and 3 years. Rehires enter prior
+            vested percentage, credited service, whether prior vesting applies to new money, and an
+            optional prior employer balance. Missing history stays unknown. The match-only samples
+            retain their six-year timeline.
           </p>
         </Section>
 
@@ -240,9 +258,11 @@ export function MethodPage() {
             </li>
             <li>
               Otherwise, aim for {target} of pay saved, yours and the employer&apos;s together: you
-              put in the larger of the percent that gets the whole match and {target} minus the most
-              the employer matches as a percent of pay, rounded up. Your dollars stop at the{" "}
-              {formatMoney(LIMIT_401K)} limit. You also fill the HSA up to its limit (
+              first seek the full match, then enough employee dollars plus baseline fixed funding
+              and earned matching to reach the target. With contribution components, the rate rounds
+              up to the selected payroll increment, subject to contribution limits; a remaining gap
+              is shown. The original match-only samples use whole percentages. Your dollars stop at
+              the {formatMoney(LIMIT_401K)} limit. You also fill the HSA up to its limit (
               {formatMoney(HSA_LIMIT.self)} just you, {formatMoney(HSA_LIMIT.family)} family),
               counting the employer&apos;s deposit.
             </li>
@@ -264,8 +284,8 @@ export function MethodPage() {
             (1B, slide 28). Choose Employer defaults, Suggested plan, or My plan. My plan lets you
             change the health plan, 401(k) percentage and tax treatment, and yearly payroll HSA
             contribution. All three use the same tax and matching calculations. The 15% starting
-            target is retirement contributions including the employer match; HSA contributions are
-            additional.
+            target is retirement contributions including baseline employer funding; HSA
+            contributions are additional.
           </p>
           <Formula>
             Monthly amount remaining = annual take-home pay ÷ 12 − living expenses − minimum debt

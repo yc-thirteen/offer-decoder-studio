@@ -2,6 +2,7 @@
 import { HSA_LIMIT, LIMIT_401K } from "./constants";
 import { employerHsaDeposit } from "./health";
 import { r2 } from "./calculate";
+import { maximumEmployeeDollars } from "./retirement";
 import type { CalcResult, Elections, Offer, Profile } from "./types";
 
 export interface MonthlyBudget {
@@ -57,6 +58,20 @@ export function validateElections(
   } else if ((offer.salary * e.employeePct) / 100 > LIMIT_401K + 0.001) {
     errors.employeePct =
       "Lower the percentage to stay within the $24,500 basic annual employee limit.";
+  } else if (
+    offer.retirement.contributions &&
+    (offer.salary * e.employeePct) / 100 > maximumEmployeeDollars(offer) + 0.001
+  ) {
+    errors.employeePct =
+      "Lower employee contributions to leave room for baseline employer funding under the combined annual additions limit.";
+  } else if (
+    offer.retirement.contributions &&
+    Math.abs(
+      e.employeePct / (offer.retirement.contributionStepPct ?? 0.01) -
+        Math.round(e.employeePct / (offer.retirement.contributionStepPct ?? 0.01)),
+    ) > 1e-7
+  ) {
+    errors.employeePct = `Use increments of ${offer.retirement.contributionStepPct ?? 0.01} percentage points, as entered in the offer's payroll rules.`;
   }
   if (e.accountType !== "traditional" && e.accountType !== "roth")
     errors.accountType = "Choose traditional or Roth.";
@@ -105,9 +120,16 @@ export function calculateMonthlyPlan(calc: CalcResult, budget: MonthlyBudget): M
     medicalFromHsa: r2(medicalFromHsa),
     hsaRetained: r2(totalHsa - medicalFromHsa),
     monthlyCashMedical: r2(medicalCash / 12),
-    monthlyRetirement: r2((calc.employee401k + calc.employerMatch) / 12),
+    monthlyRetirement: r2(
+      (calc.employee401k + (calc.retirementFunding?.baseline ?? calc.employerMatch)) / 12,
+    ),
     retirementRate:
-      calc.grossPay > 0 ? r2((100 * (calc.employee401k + calc.employerMatch)) / calc.grossPay) : 0,
+      calc.grossPay > 0
+        ? r2(
+            (100 * (calc.employee401k + (calc.retirementFunding?.baseline ?? calc.employerMatch))) /
+              calc.grossPay,
+          )
+        : 0,
     complete,
     remaining: complete
       ? r2(

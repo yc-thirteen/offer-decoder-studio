@@ -243,6 +243,9 @@ function TermRow({
         {term.selection === "exclude" ? (
           <span className="ml-2 text-xs text-correction">Excluded from estimate</span>
         ) : null}
+        {term.retirementModeled ? (
+          <span className="ml-2 text-xs">Included through confirmed retirement components</span>
+        ) : null}
       </p>
       {context ? <p className="m-0 mt-1 text-xs text-ink-soft">{context}</p> : null}
       {term.context.condition ? (

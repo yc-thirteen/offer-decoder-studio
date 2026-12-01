@@ -5,7 +5,7 @@
 import { HSA_LIMIT, ROTH_MAX_MARGINAL, TARGET_SAVINGS_RATE } from "./constants";
 import { calculate } from "./calculate";
 import { employerHsaDeposit, recommendedPlan } from "./health";
-import { matchCapPct, maxMatchPct } from "./retirement";
+import { matchCapPct, maxMatchPct, solveRetirementTarget } from "./retirement";
 import type { Elections, Offer, Profile } from "./types";
 
 /** "Ready" to save past the match: an emergency fund and no high-interest debt. */
@@ -29,6 +29,7 @@ export function recommend(offer: Offer, profile: Profile): Elections {
   const cap = matchCapPct(offer);
   let pct = cap;
   if (ready) pct = Math.max(cap, Math.ceil(100 * TARGET_SAVINGS_RATE - maxMatchPct(offer) - 1e-9));
+  if (offer.retirement.contributions) pct = solveRetirementTarget(offer, ready).employeePct;
 
   const employeeHsa =
     plan.hsaEligible && ready

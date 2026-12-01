@@ -159,7 +159,7 @@ export function MonthlyPlan() {
               Suggested: <strong>{recommended.employeePct}% to your 401(k)</strong> and{" "}
               <strong>{formatMoney(recommended.employeeHsa)} a year to your HSA</strong>.
               {isReady(state.profile)
-                ? " The starting retirement target is 15% of salary including the employer match; HSA contributions are additional."
+                ? " The starting retirement target is 15% of salary including baseline fixed employer funding and earned matching; HSA contributions are additional."
                 : " The starting priority is the employer match, then high-interest debt and a cash buffer."}
             </p>
           )}
@@ -277,9 +277,9 @@ export function MonthlyPlan() {
                 {amount(calc.employeeHsa / 12)} to the HSA per average month.
               </p>
               <p className="text-sm">
-                Employer adds {formatMoney(calc.employerMatch)} to retirement and{" "}
-                {formatMoney(calc.employerHsa)} to the HSA per year. Employer match shown assumes
-                you retain it through vesting.
+                Employer adds {formatMoney(calc.retirementFunding?.baseline ?? calc.employerMatch)}{" "}
+                in baseline retirement funding and {formatMoney(calc.employerHsa)} to the HSA per
+                year. Employer retirement funding shown assumes you retain it through vesting.
               </p>
               {forgone > 0.5 && (
                 <p className="text-sm text-correction">
@@ -376,7 +376,7 @@ export function MonthlyPlan() {
               )}
               <div className="mt-4 border-t border-ink pt-3 text-sm">
                 <p className="m-0">
-                  Retirement contributions including employer match:{" "}
+                  Retirement contributions including baseline employer funding:{" "}
                   <strong>{monthly.retirementRate}% of salary</strong> (
                   {amount(monthly.monthlyRetirement)} per average month, before future tax).
                 </p>

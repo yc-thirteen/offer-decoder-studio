@@ -30,13 +30,14 @@ export function singleOfferSummary(view: DecoderView, mode: PlanMode): string | 
     `At ${stub.offer!.employer}, estimated annual take-home pay is ${formatMoney(calc.netPay)}. ` +
     `Your retirement and HSA savings, including employer contributions and the assumed future tax adjustment, are ${formatMoney(calc.savingsAfterFutureTax)}. ` +
     `After ${formatMoney(calc.expectedOutOfPocket)} in expected medical bills, the estimated yearly bottom line is ${formatMoney(calc.bottomLine)}. ` +
-    "That total includes savings and assumes the full employer match is retained; it is not cash available to spend."
+    "That total includes savings and assumes all baseline employer retirement funding is retained; it is not cash available to spend."
   );
 }
 
 /** The explain request for the current view, or null unless both offers have results. */
 export function summaryRequest(view: DecoderView, mode: PlanMode): ExplainRequest | null {
   const [a, b] = view.stubs;
+  if (view.stubs.some((s) => s.offer?.retirement.contributions)) return null;
   if (mode === "custom" || !view.winners || !a.offer || !a.result || !b.offer || !b.result)
     return null;
   return buildExplainRequest(
@@ -61,6 +62,6 @@ export function customComparisonSummary(view: DecoderView): string | null {
   );
   return (
     sentences.join(" ") +
-    " The bottom lines include retirement and HSA savings, assume the full employer match is retained, and subtract expected medical bills. They are not cash available to spend."
+    " The bottom lines include retirement and HSA savings, assume all baseline employer retirement funding is retained, and subtract expected medical bills. They are not cash available to spend."
   );
 }

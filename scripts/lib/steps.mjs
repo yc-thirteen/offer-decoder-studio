@@ -123,6 +123,35 @@ export async function completeBenefitsDetails(page) {
   await premium.getByText("Correct or select this term", { exact: true }).click();
 }
 
+/** Confirm the fictional retirement components and inspect the accumulated departure scenario. */
+export async function completeRetirementProjection(page) {
+  await completeBenefitsReview(page);
+  const stub = page.locator('[data-slot="0"]');
+  await stub.getByLabel("Your premium per year").nth(1).fill("2860");
+  const eligibility = stub.getByLabel("Eligibility for this annual estimate");
+  for (let i = 0; i < (await eligibility.count()); i++)
+    await eligibility.nth(i).selectOption("eligible");
+  const compensation = stub.getByLabel("Annual eligible compensation ($; blank if unknown)");
+  for (let i = 0; i < (await compensation.count()); i++) await compensation.nth(i).fill("108000");
+  await stub.getByLabel("Range units", { exact: true }).selectOption("percent");
+  const disclosures = stub.locator("summary").filter({ hasText: /^Vesting and prior service$/ });
+  for (let i = 0; i < (await disclosures.count()); i++) await disclosures.nth(i).click();
+  const history = stub.getByLabel("Service history", { exact: true });
+  for (let i = 0; i < (await history.count()); i++) await history.nth(i).selectOption("new");
+  await stub.getByLabel(/^I have checked/).check();
+  await stub.getByRole("button", { name: "Confirm terms and calculate" }).click();
+  await stub.getByRole("button", { name: "Edit offer", exact: true }).waitFor();
+  await turnOnRecommended(page);
+  const details = page.getByTestId("retirement-details");
+  await details.waitFor();
+  await details
+    .locator("summary")
+    .filter({ hasText: /^After 2 years/ })
+    .click();
+  if (!(await details.textContent()).includes("15% target"))
+    throw new Error("Retirement target was not rendered");
+}
+
 export function openAboutYou(page) {
   return clickIfPresent(
     page,

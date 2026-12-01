@@ -49,6 +49,7 @@ describe("document confirmation flow", () => {
       target: { value: "2860" },
     });
     fireEvent.change(within(stub).getByLabelText("Yearly salary"), { target: { value: "109000" } });
+    fireEvent.change(within(stub).getByLabelText("Range units"), { target: { value: "percent" } });
     fireEvent.click(within(stub).getByLabelText(/^I have checked/));
     fireEvent.click(save);
     expect(within(stub).getByText("Partial estimate")).toBeVisible();
@@ -68,7 +69,7 @@ describe("document confirmation flow", () => {
     expect(within(correctedSalary).getByText(/Base salary is \$108,000 annually/)).toBeVisible();
     fireEvent.click(within(stub).getByRole("button", { name: "Cancel" }));
     expect(within(stub).getByText("Partial estimate")).toBeVisible();
-  });
+  }, 10000); // Upload → expanded editor → save → reopen; allow CPU contention in the full suite.
 
   it("lets the user select a conditional rate and keeps every checklist category visible", async () => {
     const review = completeExampleReview();

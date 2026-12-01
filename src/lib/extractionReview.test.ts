@@ -103,6 +103,11 @@ describe("complete benefits review", () => {
     expect(applied.salary).toBe("109,000");
     expect(applied.tiers).toEqual(draft.tiers);
     expect(applied.plans[1]!.premium).toBe("2,860");
+    const variable = applied.retirementComponents!.find((c) => c.kind === "discretionary")!;
+    expect(validateDraft(applied).errors[`retirement.${variable.id}.rangeUnit`]).toMatch(
+      /Confirm whether/,
+    );
+    variable.rangeUnit = "percent";
     const saved = validateDraft(applied);
     expect(saved.errors).toEqual({});
     const confirmed = confirmReview(chosen, saved.offer!);

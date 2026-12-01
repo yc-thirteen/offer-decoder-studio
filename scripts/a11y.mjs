@@ -22,6 +22,7 @@ import {
   clearOffers,
   completeBenefitsReview,
   completeBenefitsDetails,
+  completeRetirementProjection,
   editWithErrors,
   letterReview,
   loadSample,
@@ -48,6 +49,7 @@ const VIEWS = [
   { name: "/ letter review", path: "/", run: letterReview },
   { name: "/ complete benefits review", path: "/", run: completeBenefitsReview },
   { name: "/ complete benefits details", path: "/", run: completeBenefitsDetails },
+  { name: "/ retirement projection", path: "/", run: completeRetirementProjection },
   { name: "/ empty", path: "/", run: clearOffers },
   { name: "/method", path: "/method" },
   { name: "/dev/components", path: "/dev/components" },
@@ -118,6 +120,7 @@ const WALKS = [
   { name: "editor with errors", run: editWithErrors },
   { name: "letter review", run: letterReview },
   { name: "complete benefits review", run: completeBenefitsReview },
+  { name: "retirement projection", run: completeRetirementProjection },
 ];
 
 async function keyboardWalk(page, width, setup) {

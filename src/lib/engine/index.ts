@@ -9,8 +9,9 @@ import { calculate, defaultElections, r2 } from "./calculate";
 import { checklist } from "./checklist";
 import { dominatedPlanIds, planCostCurves } from "./health";
 import { lifeInsurance } from "./life";
-import { recommend } from "./recommend";
-import { matchCapPct, maxMatchPct, vestedPctByYear } from "./retirement";
+import { isReady, recommend } from "./recommend";
+import { matchCapPct, maxMatchPct, solveRetirementTarget, vestedPctByYear } from "./retirement";
+import { projectVesting } from "./vestingProjection";
 import type { CaseResult, CostPoint, Offer, OfferResult, Profile } from "./types";
 
 export * from "./types";
@@ -57,7 +58,15 @@ export {
   matchCapPct,
   maxMatchPct,
   vestedPctByYear,
+  retirementContributions,
+  retirementFunding,
+  retirementRuleIssues,
+  newHireHistory,
+  solveRetirementTarget,
+  maximumEmployeeDollars,
+  retirementFundingCurve,
 } from "./retirement";
+export { projectVesting } from "./vestingProjection";
 
 /** Everything the decoder shows for one offer. */
 export function runOffer(offer: Offer, profile: Profile): OfferResult {
@@ -80,6 +89,12 @@ export function runOffer(offer: Offer, profile: Profile): OfferResult {
     matchCapPct: matchCapPct(offer),
     maxMatchPctOfSalary: r2(maxMatchPct(offer)),
     vestedPctByYear: vestedPctByYear(offer.retirement.vesting),
+    ...(offer.retirement.contributions
+      ? {
+          retirementTarget: solveRetirementTarget(offer, isReady(profile)),
+          vestingProjection: projectVesting(offer, rc.employee401k),
+        }
+      : {}),
     planCostCurves: curves,
     lifeInsurance: lifeInsurance(offer, profile),
     checklist: checklist(offer, profile, { defaults: d, recommended: r, defaultCalc: dc }),

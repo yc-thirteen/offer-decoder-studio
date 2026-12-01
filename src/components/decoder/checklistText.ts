@@ -90,6 +90,8 @@ export function checklistSentence(
     case "unclaimed-match": {
       const unclaimed = fullMatchDollars(offer) - d.employerMatch;
       if (isZero(unclaimed)) return null;
+      if (result.retirementTarget?.fullMatchGap)
+        return `The stated full match exceeds what the suggested contribution can earn under the limits and payroll increment. Review the ${formatMoney(result.retirementTarget.fullMatchGap)} shortfall in the retirement details.`;
       return `At ${d.employeePct}% you'd leave ${formatMoney(unclaimed)} of free match on the table each year.`;
     }
     case "pay-high-interest-debt":
@@ -148,6 +150,8 @@ export function checklistSentence(
     case "check-w4":
       return "Fill out your W-4 so you don't over-withhold. A big refund is an interest-free loan to the government.";
     case "note-vesting-date":
+      if (offer.retirement.contributions)
+        return "Check each employer contribution's vesting schedule and prior-service rules before choosing a departure date. The retirement details show accumulated money at risk after 1, 2, and 3 years; your own contributions are always vested.";
       return `Put your vesting date in your calendar: ${vestingDateText(offer.retirement.vesting)}.`;
   }
 }

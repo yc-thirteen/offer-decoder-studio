@@ -10,6 +10,7 @@ import { useDecoder } from "@/state/DecoderContext";
 import { MatchChart } from "./MatchChart";
 import { matchChartData } from "./matchData";
 import { VestingTimeline } from "./VestingTimeline";
+import { RetirementDetails } from "./RetirementDetails";
 
 export function MatchVestingPanel() {
   const { view } = useDecoder();
@@ -30,6 +31,23 @@ export function MatchVestingPanel() {
         <>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
             {ready.map((stub) => {
+              if (stub.offer!.retirement.contributions)
+                return (
+                  <section key={stub.slot} className="min-w-0" data-match-offer={stub.slot}>
+                    <h4 className="m-0 mb-3 text-base font-semibold">{names[stub.slot]}</h4>
+                    {stub.calc ? (
+                      <RetirementDetails
+                        offer={stub.offer!}
+                        result={stub.result!}
+                        calc={stub.calc}
+                      />
+                    ) : (
+                      <p>
+                        Correct the active contribution settings to see the retirement projection.
+                      </p>
+                    )}
+                  </section>
+                );
               const data = matchChartData(stub.offer!, stub.result!);
               const name = names[stub.slot]!;
               return (
@@ -67,11 +85,13 @@ export function MatchVestingPanel() {
               );
             })}
           </div>
-          <p className="m-0 mt-6 max-w-prose text-sm text-ink-soft">
-            The line is what the employer adds to your 401(k) in a year at each contribution. It
-            bends where a match tier ends and goes flat once you have the whole match. Vesting is
-            the share of that money you keep if you leave.
-          </p>
+          {ready.some((s) => !s.offer!.retirement.contributions) ? (
+            <p className="m-0 mt-6 max-w-prose text-sm text-ink-soft">
+              The line is what the employer adds to your 401(k) in a year at each contribution. It
+              bends where a match tier ends and goes flat once you have the whole match. Vesting is
+              the share of that money you keep if you leave.
+            </p>
+          ) : null}
         </>
       )}
     </article>

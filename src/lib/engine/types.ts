@@ -124,12 +124,119 @@ export type Vesting =
   | { type: "cliff"; years: number }
   | { type: "graded"; schedule: GradedStep[] };
 
+/** History is explicit: an unknown rehire percentage/service record is not zero. */
+export interface VestingHistory {
+  mode: "new" | "rehire" | "unknown";
+  priorVestedPct: number | null;
+  creditedServiceYears: number | null;
+  priorEmployerBalance: number | null;
+  priorAppliesToNewMoney: boolean | null;
+  futureService: "qualifies" | "does_not_qualify" | "unknown";
+}
+
+export interface ContributionBase {
+  id: string;
+  name: string;
+  basis: "salary" | "eligible";
+  /** Confirmed annual eligible compensation, before applying the plan compensation cap. */
+  eligibleCompensation: number | null;
+  eligibility: "eligible" | "ineligible" | "unknown";
+  condition: string;
+  vesting: Vesting | null;
+  history: VestingHistory;
+  /** Local links to confirmed extraction evidence; never model-generated calculation authority. */
+  sourceTermIds: string[];
+}
+
+export type RetirementContribution = ContributionBase &
+  (
+    | {
+        kind: "fixed";
+        ratePct: number;
+        annualDollars: number;
+        additionalRatePct: number;
+        threshold: "none" | "social_security" | "amount";
+        thresholdAmount: number | null;
+      }
+    | { kind: "match"; tiers: MatchTier[] }
+    | { kind: "discretionary"; rangeUnit: "percent" | "dollars"; min: number; max: number }
+  );
+
+export interface ComponentFunding {
+  id: string;
+  name: string;
+  kind: RetirementContribution["kind"];
+  baseline: number | null;
+  min: number | null;
+  max: number | null;
+  issues: string[];
+}
+
+export interface RetirementFunding {
+  components: ComponentFunding[];
+  fixed: number;
+  match: number;
+  baseline: number;
+  discretionaryMin: number | null;
+  discretionaryMax: number | null;
+  complete: boolean;
+  issues: string[];
+  annualAdditionLimit: number;
+  exceedsLimit: boolean;
+}
+
+export interface RetirementTarget {
+  employeePct: number;
+  fullMatchEmployeePct: number;
+  employeeDollars: number;
+  baselineEmployer: number;
+  totalSavings: number;
+  targetDollars: number;
+  gap: number;
+  met: boolean;
+  limited: boolean;
+  fullMatchGap: number;
+}
+
+export interface VestingProjectionRow {
+  year: number;
+  components: {
+    id: string;
+    name: string;
+    kind: RetirementContribution["kind"];
+    vestedPct: number | null;
+    fundedMin: number | null;
+    fundedMax: number | null;
+    keptMin: number | null;
+    keptMax: number | null;
+    atRiskMin: number | null;
+    atRiskMax: number | null;
+    priorAtRisk: number | null;
+  }[];
+  fundedMin: number | null;
+  fundedMax: number | null;
+  keptMin: number | null;
+  keptMax: number | null;
+  atRiskMin: number | null;
+  atRiskMax: number | null;
+  priorAtRisk: number | null;
+}
+
+export interface VestingProjection {
+  rows: VestingProjectionRow[];
+  issues: string[];
+}
+
 export interface Retirement {
   match: MatchTier[];
   /** Percent of salary you contribute if you elect nothing. */
   defaultEmployeePct: number;
   vesting: Vesting;
   rothAvailable: boolean;
+  /** Present (including []) for the component model; legacy match/vesting are compatibility fields. */
+  contributions?: RetirementContribution[];
+  /** Confirmed payroll increment in percentage points; omitted uses 0.01% for illustration. */
+  contributionStepPct?: number;
 }
 
 export interface LifeBenefit {
@@ -183,6 +290,8 @@ export interface CalcResult {
   netPay: number;
   netPayPerPaycheck: number;
   employerMatch: number;
+  /** Component results are additive; omitted for unchanged legacy fixtures. */
+  retirementFunding?: RetirementFunding;
   employerHsa: number;
   savingsInYourName: number;
   savingsAfterFutureTax: number;
@@ -239,6 +348,8 @@ export interface OfferResult {
   maxMatchPctOfSalary: number;
   /** Vested percent at years 0 through 6. */
   vestedPctByYear: number[];
+  retirementTarget?: RetirementTarget;
+  vestingProjection?: VestingProjection;
   /** Plan id → cost at every breakpoint of the offer's plans. */
   planCostCurves: Record<string, CostPoint[]>;
   lifeInsurance: LifeResult | null;

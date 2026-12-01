@@ -15,6 +15,7 @@ import {
   clearOffers,
   completeBenefitsReview,
   completeBenefitsDetails,
+  completeRetirementProjection,
   editWithErrors,
   letterReview,
   loadSample,
@@ -52,6 +53,7 @@ const VIEWS = [
   { name: "letter review", path: "/", run: letterReview },
   { name: "complete benefits review", path: "/", run: completeBenefitsReview },
   { name: "complete benefits details", path: "/", run: completeBenefitsDetails },
+  { name: "retirement projection", path: "/", run: completeRetirementProjection },
   { name: "empty", path: "/", run: clearOffers },
   // Every sample with recommended on (the longest stubs: corrected amounts sit beside struck ones).
   ...CASES.slice(1).map((c) => ({
@@ -97,6 +99,15 @@ function inspect() {
   // Hidden content (sr-only, display:none, visibility:hidden) is not checked.
   const hidden = (el) => {
     for (let n = el; n && n !== document.body; n = n.parentElement) {
+      // Chromium can return layout boxes for unpainted descendants of closed details.
+      // Only the direct summary remains visible in that state.
+      if (
+        n.tagName === "DETAILS" &&
+        !n.open &&
+        n !== el &&
+        !n.querySelector(":scope > summary")?.contains(el)
+      )
+        return true;
       const cs = getComputedStyle(n);
       if (cs.display === "none" || cs.visibility === "hidden") return true;
       if (cs.clip && cs.clip !== "auto") return true;
@@ -234,6 +245,15 @@ async function selfTest(context) {
     box.style.cssText = "overflow-x:auto;width:100px";
     box.innerHTML = '<div style="width:400px">planted scroller</div>';
     document.body.append(box);
+    const closed = document.createElement("details");
+    closed.innerHTML =
+      "<summary>Closed disclosure self-test</summary><span>planted hidden disclosure text</span>";
+    Object.assign(closed.querySelector("span").style, {
+      position: "fixed",
+      left: `${perf.left}px`,
+      top: `${perf.top}px`,
+    });
+    document.body.append(closed);
   });
   const problems = await page.evaluate(inspect);
   await page.close();
@@ -245,6 +265,8 @@ async function selfTest(context) {
     /"planted wide".*runs off the screen/,
   ];
   const missed = expect.filter((re) => !problems.some((p) => re.test(p)));
+  if (problems.some((p) => p.includes("planted hidden disclosure text")))
+    missed.push(/closed disclosure content should be ignored/);
   console.log(
     `self-test: ${expect.length - missed.length} of ${expect.length} planted faults caught`,
   );

@@ -68,6 +68,16 @@ describe("Method page", () => {
       ["Medicare", /1\.45%.*0\.9% above \$200,000 single or \$250,000 joint/, "Taxes 4B, slide 6"],
       ["401(k) limit on your own contributions", /^\$24,500$/, "Retirement 7B, slide 33"],
       [
+        "Regular retirement annual additions limit",
+        /\$72,000 or 100% of compensation/,
+        "IRS, 2026 retirement plan contribution limits",
+      ],
+      [
+        "Compensation used for employer retirement funding",
+        /Capped at \$360,000/,
+        "IRS, 2026 retirement plan contribution limits",
+      ],
+      [
         "HSA limit, yours and the employer's combined",
         /\$4,400 just you, \$8,750 family/,
         "Taxes 4B, slide 47; Insurance 7A, slide 36",

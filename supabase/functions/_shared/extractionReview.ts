@@ -98,6 +98,8 @@ export interface ReviewTerm extends SourceTerm {
   selection?: "use" | "exclude";
   note?: string;
   originalContext?: TermContext;
+  /** Local confirmation binding; source validation never accepts this from a model. */
+  retirementModeled?: boolean;
 }
 export interface ExtractionReview {
   version: 1;
@@ -525,7 +527,8 @@ export function reviewLimitations(review: ExtractionReview): string[] {
       value !== null &&
       value !== false &&
       value !== 0 &&
-      excluded.has(t.category)
+      excluded.has(t.category) &&
+      !t.retirementModeled
     )
       notes.add(
         `${BENEFIT_CATEGORIES[t.category]} are recorded but not included in this estimate.`,
@@ -550,6 +553,7 @@ export function reviewLimitations(review: ExtractionReview): string[] {
     if (
       usableTerm(t) &&
       t.category === "retirement_match" &&
+      !t.retirementModeled &&
       (t.context.condition ||
         (t.context.basis &&
           !["salary", "base salary"].includes(normalizeText(t.context.basis).toLowerCase())))
@@ -560,6 +564,7 @@ export function reviewLimitations(review: ExtractionReview): string[] {
     if (
       usableTerm(t) &&
       t.category === "retirement_match" &&
+      !t.retirementModeled &&
       !["match", "rothAvailable"].includes(t.field)
     )
       notes.add(
@@ -567,7 +572,9 @@ export function reviewLimitations(review: ExtractionReview): string[] {
       );
     if (
       usableTerm(t) &&
-      (t.category === "enrollment" || t.category === "vesting" || t.category === "hsa") &&
+      (t.category === "enrollment" ||
+        (t.category === "vesting" && !t.retirementModeled) ||
+        t.category === "hsa") &&
       (t.context.condition ||
         [
           "delay",
@@ -590,6 +597,17 @@ export function reviewLimitations(review: ExtractionReview): string[] {
         "The documented default coverage differs from your selected coverage tier; that default coverage change is not included in the estimate.",
       );
   }
+  if (
+    review.terms.some(
+      (t) =>
+        t.retirementModeled &&
+        t.category === "retirement_match" &&
+        t.context.frequency === "paycheck",
+    )
+  )
+    notes.add(
+      "Per-paycheck matching is illustrated using level annual contributions. Payroll timing and plan true-up rules are not modeled.",
+    );
   const start = review.terms.find(
     (t) => t.category === "employment" && t.field === "startDate" && usableTerm(t),
   );

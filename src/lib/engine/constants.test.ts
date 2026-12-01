@@ -11,7 +11,8 @@ function keysOf<T>() {
   return <K extends keyof T>(keys: [K, ...K[]] & ([keyof T] extends [K] ? unknown : never)) => keys;
 }
 
-const CALC_KEYS = keysOf<CalcResult>()([
+// Optional component-model outputs have their own oracle; legacy JSON stays unchanged.
+const CALC_KEYS = keysOf<Omit<CalcResult, "retirementFunding">>()([
   "planId",
   "employeePct",
   "accountType",
@@ -50,7 +51,7 @@ const LIFE_KEYS = keysOf<LifeResult>()([
   "recommendedIndividualPolicy",
   "totalRecommendedCoverage",
 ]);
-const OFFER_RESULT_KEYS = keysOf<OfferResult>()([
+const OFFER_RESULT_KEYS = keysOf<Omit<OfferResult, "retirementTarget" | "vestingProjection">>()([
   "offerId",
   "dominatedPlanIds",
   "recommendedElections",

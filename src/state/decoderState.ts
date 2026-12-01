@@ -16,6 +16,7 @@ import {
   validateElections,
   runCase,
   runOffer,
+  projectVesting,
   type CalcResult,
   type Elections,
   type CustomElections,
@@ -366,6 +367,12 @@ export function deriveView(state: DecoderState): DecoderView {
       error = "Review this offer's document terms for the selected coverage before calculating.";
       calc = null;
     }
+    if (calc?.retirementFunding && offer) {
+      limitations.push(
+        ...calc.retirementFunding.issues,
+        ...projectVesting(offer, calc.employee401k).issues,
+      );
+    }
     return {
       slot,
       offer,
@@ -377,7 +384,7 @@ export function deriveView(state: DecoderState): DecoderView {
       divisor: periodMode === "perPaycheck" ? periods : 1,
       error,
       review,
-      limitations,
+      limitations: [...new Set(limitations)],
     };
   };
   const stubs: DecoderView["stubs"] = [stub(0), stub(1)];

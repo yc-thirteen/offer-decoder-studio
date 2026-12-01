@@ -32,6 +32,7 @@ import { ExtractionReview } from "./ExtractionReview";
 import type { ExtractionReview as Review } from "../../../supabase/functions/_shared/extractionReview";
 import { fieldsFromReview } from "../../../supabase/functions/_shared/reviewProjection";
 import { validateExtractResult } from "@/lib/ai/validate";
+import { retirementRange } from "@/components/why/retirementFormat";
 
 interface Panel {
   /** The offer on the stub when the panel opened. */
@@ -44,7 +45,7 @@ interface Panel {
 }
 
 type NumericKey = {
-  [K in keyof CalcResult]: CalcResult[K] extends number ? K : never;
+  [K in keyof CalcResult]-?: CalcResult[K] extends number ? K : never;
 }[keyof CalcResult];
 
 /** Part of a label that reflects an election: carbon when the recommendation changed it. */
@@ -163,16 +164,45 @@ function FilledStub({
 
       <h3 className="mb-1 mt-6 text-base font-semibold">Employer adds (not in your pay)</h3>
       <dl className="m-0">
+        {now.retirementFunding &&
+        (d.retirementFunding!.fixed > 0 || r.retirementFunding!.fixed > 0) ? (
+          <LineItem
+            label="Fixed retirement contribution"
+            amount={
+              <Amount
+                value={d.retirementFunding!.fixed / divisor}
+                next={r.retirementFunding!.fixed / divisor}
+                corrected={corrected}
+                cents={perPaycheck}
+              />
+            }
+            note="Confirmed fixed employer funding; no employee contribution required. Check each component's vesting below."
+          />
+        ) : null}
         {showMatch && (
           <LineItem
             label="401(k) match"
             amount={amount("employerMatch")}
             stamp={matchUnclaimed ? <Stamp kind="match-not-claimed" /> : undefined}
-            note={vestingNote(offer.retirement.vesting)}
+            note={
+              now.retirementFunding
+                ? "Earned matching only. Check each contribution's vesting in the retirement details."
+                : vestingNote(offer.retirement.vesting)
+            }
           />
         )}
         {showHsaDeposit && <LineItem label="HSA deposit" amount={amount("employerHsa")} />}
       </dl>
+      {now.retirementFunding?.components.some((c) => c.kind === "discretionary") ? (
+        <p className="text-sm">
+          Possible discretionary retirement funding:{" "}
+          {retirementRange(
+            now.retirementFunding.discretionaryMin,
+            now.retirementFunding.discretionaryMax,
+          )}{" "}
+          per year. At risk; excluded from baseline totals and the 15% target.
+        </p>
+      ) : null}
       <h3 className="mb-1 mt-6 text-base font-semibold">Cash plus savings</h3>
       <dl className="m-0">
         <LineItem
@@ -191,8 +221,8 @@ function FilledStub({
       </dl>
       <p className="m-0 mt-3 text-sm text-ink-soft">
         Estimated bottom line = take-home cash + savings after assumed future tax − expected medical
-        bills. This includes savings and assumes you keep the full employer match; leaving before
-        vesting can reduce it.
+        bills. This includes savings and assumes you keep all baseline employer retirement funding;
+        leaving before vesting can reduce it.
         {perPaycheck
           ? " Medical costs and savings are averaged across paychecks; this total is not your paycheck deposit."
           : " This total is not cash available to spend."}
@@ -369,6 +399,11 @@ export function OfferStub({
                 Some recorded benefits or conditions are outside these totals. Review the confirmed
                 terms below before comparing offers.
               </p>
+              <ul className="mt-2 mb-0 space-y-1 pl-5">
+                {view.limitations.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
             </div>
           ) : null}
           <FilledStub view={{ ...view, offer }} result={result} corrected={corrected} />

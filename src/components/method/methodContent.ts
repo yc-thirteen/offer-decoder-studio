@@ -11,6 +11,8 @@ import {
   LIMIT_401K,
   MEDICARE_RATE,
   RETIREMENT_TAX_RATE,
+  RETIREMENT_ANNUAL_ADDITIONS_LIMIT,
+  RETIREMENT_COMPENSATION_LIMIT,
   ROTH_MAX_MARGINAL,
   SS_RATE,
   SS_WAGE_CAP,
@@ -95,6 +97,16 @@ export const CONSTANT_ROWS: ConstantRow[] = [
     source: "Taxes 4B, slide 47; Insurance 7A, slide 36",
   },
   {
+    name: "Regular retirement annual additions limit",
+    value: `${formatMoney(RETIREMENT_ANNUAL_ADDITIONS_LIMIT)} or 100% of compensation, whichever is less`,
+    source: "IRS, 2026 retirement plan contribution limits",
+  },
+  {
+    name: "Compensation used for employer retirement funding",
+    value: `Capped at ${formatMoney(RETIREMENT_COMPENSATION_LIMIT)}`,
+    source: "IRS, 2026 retirement plan contribution limits",
+  },
+  {
     name: "Retirement savings target",
     value: `${formatRate(TARGET_SAVINGS_RATE)} of pay, yours and the employer's together`,
     source: "Retirement 7B, slides 24 and 49",
@@ -139,7 +151,8 @@ export const SIMPLIFICATIONS: string[] = [
   "No local or city income tax, such as New York City's or Maryland's county taxes.",
   "No HSA catch-up contribution for people 55 and older.",
   "No imputed income on group life coverage above $50,000, which shows up as a small taxable amount on real stubs.",
-  `Every traditional 401(k) and match dollar is taxed at ${formatRate(RETIREMENT_TAX_RATE)} when you take it out in retirement, whatever your real future rate turns out to be.`,
+  `Every traditional 401(k) and baseline employer retirement dollar is taxed at ${formatRate(RETIREMENT_TAX_RATE)} when you take it out in retirement, whatever your real future rate turns out to be.`,
   "The match is figured once a year on your capped contribution. There is no per-paycheck true-up.",
+  "Retirement projections assume a full year of confirmed eligibility, constant pay and contributions, current limits, and no investment growth. Discretionary funding is a separate range, excluded from baseline totals. Catch-ups, after-tax employee contributions, and contributions to other plans are not modeled.",
   "Expected medical spending is one number you choose. The site doesn't model a range of bad years except through the worst case it uses when you have no emergency fund.",
 ];

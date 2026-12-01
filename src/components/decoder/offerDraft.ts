@@ -6,6 +6,12 @@
  */
 import type { HealthPlan, MatchTier, Offer, StateCode, Vesting } from "@/lib/engine";
 import { groupDigits } from "./profileFormat";
+import {
+  componentDraft,
+  validateRetirementDraft,
+  type RetirementComponentDraft,
+} from "./retirementDraft";
+import { retirementFunding } from "@/lib/engine";
 
 export type VestingType = Vesting["type"];
 
@@ -56,6 +62,8 @@ export interface OfferDraft {
   vestingType: VestingType | "";
   cliffYears: string;
   steps: StepDraft[];
+  retirementComponents?: RetirementComponentDraft[];
+  contributionStepPct?: string;
   plans: PlanDraft[];
   defaultPlanId: string;
   basicMultiple: string;
@@ -138,6 +146,12 @@ export function draftFromOffer(offer: Offer): OfferDraft {
     rothAvailable: offer.retirement.rothAvailable,
     tiers: tierDrafts(offer.retirement.match),
     ...vestingDraft(offer.retirement.vesting),
+    ...(offer.retirement.contributions
+      ? {
+          retirementComponents: offer.retirement.contributions.map(componentDraft),
+          contributionStepPct: String(offer.retirement.contributionStepPct ?? 0.01),
+        }
+      : {}),
     plans: planDrafts(offer.healthPlans),
     defaultPlanId: offer.defaultPlanId,
     basicMultiple: num(offer.life.basicMultiple),
@@ -226,7 +240,8 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
   if (d.state === "") errors["state"] = "Choose the state the job is taxed in.";
   if (d.rothAvailable === null)
     errors["rothAvailable"] = "Choose whether the plan offers a Roth 401(k).";
-  if (d.vestingType === "") errors["vestingType"] = "Choose when the match vests.";
+  if (!d.retirementComponents && d.vestingType === "")
+    errors["vestingType"] = "Choose when the match vests.";
 
   const salary = check(
     "salary",
@@ -260,7 +275,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
 
   const match: MatchTier[] = [];
   let prevUpTo = 0;
-  for (const t of d.tiers) {
+  for (const t of d.retirementComponents ? [] : d.tiers) {
     const rate = check(
       `tier.${t.key}.ratePct`,
       parseNumber(t.ratePct),
@@ -284,7 +299,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
   }
 
   let vesting: Vesting = { type: "immediate" };
-  if (d.vestingType === "cliff") {
+  if (!d.retirementComponents && d.vestingType === "cliff") {
     const years = check(
       "cliffYears",
       parseWhole(d.cliffYears),
@@ -292,7 +307,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       "Type the years until the match vests, a whole number from 1 to 10.",
     );
     if (years !== null) vesting = { type: "cliff", years };
-  } else if (d.vestingType === "graded") {
+  } else if (!d.retirementComponents && d.vestingType === "graded") {
     const schedule: { year: number; pct: number }[] = [];
     let prevYear = -1;
     let prevPct = 0;
@@ -404,6 +419,19 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
     "Type the most extra coverage you can buy as a multiple of salary, 0 to 10.",
   );
 
+  const componentResult = d.retirementComponents
+    ? validateRetirementDraft(d.retirementComponents)
+    : undefined;
+  Object.assign(errors, componentResult?.errors);
+  const contributionStepPct = d.retirementComponents
+    ? parseNumber(d.contributionStepPct ?? "0.01")
+    : null;
+  if (
+    d.retirementComponents &&
+    (contributionStepPct === null || contributionStepPct <= 0 || contributionStepPct > 100)
+  )
+    errors["contributionStepPct"] =
+      "Enter a payroll increment above 0 and at most 100 percentage points.";
   if (Object.keys(errors).length > 0 || d.state === "" || d.rothAvailable === null) {
     return { offer: null, errors };
   }
@@ -421,10 +449,30 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       defaultEmployeePct: defaultEmployeePct!,
       vesting,
       rothAvailable: d.rothAvailable,
+      ...(componentResult
+        ? {
+            contributions: componentResult.contributions,
+            contributionStepPct: contributionStepPct!,
+          }
+        : {}),
     },
     healthPlans,
     defaultPlanId: d.defaultPlanId,
     life: { basicMultiple: basicMultiple!, supplementalMaxMultiple: supplementalMaxMultiple! },
   };
+  if (componentResult) {
+    const funding = retirementFunding(
+      offer,
+      Math.min((offer.salary * offer.retirement.defaultEmployeePct) / 100, 24500),
+    );
+    if (funding.exceedsLimit)
+      return {
+        offer: null,
+        errors: {
+          defaultEmployeePct:
+            "Default employee and baseline employer funding exceed the annual additions limit. Check the contribution rules or lower the default rate.",
+        },
+      };
+  }
   return { offer, errors };
 }

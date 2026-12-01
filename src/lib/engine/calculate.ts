@@ -6,7 +6,7 @@
  */
 import { LIMIT_401K, RETIREMENT_TAX_RATE } from "./constants";
 import { employerHsaDeposit, outOfPocket } from "./health";
-import { employee401kDollars, employerMatch } from "./retirement";
+import { employee401kDollars, employerMatch, retirementFunding } from "./retirement";
 import {
   federalMarginalRate,
   federalTaxOnJob,
@@ -51,6 +51,11 @@ export function calculate(offer: Offer, profile: Profile, elections: Elections):
   const plan = findPlan(offer, elections.planId);
 
   const k = employee401kDollars(offer, elections.employeePct);
+  const funding = offer.retirement.contributions ? retirementFunding(offer, k) : undefined;
+  if (funding?.exceedsLimit)
+    throw new Error(
+      "Employee and employer funding exceed the annual additions limit. Confirm the plan's allocation rules or lower employee contributions.",
+    );
   const trad = elections.accountType === "traditional" ? k : 0;
   const hsaEmp = plan.hsaEligible ? elections.employeeHsa : 0;
   // Section 125: premium + employee HSA are pre-tax for income AND payroll tax.
@@ -66,11 +71,13 @@ export function calculate(offer: Offer, profile: Profile, elections: Elections):
 
   const net = sal - k - plan.premium - hsaEmp - fed - ss - medicare - state;
   const match = employerMatch(offer, k);
+  const employer = funding?.baseline ?? match;
   const eHsa = employerHsaDeposit(plan);
   const expectedOop = outOfPocket(plan, profile.expectedMedicalSpend);
-  const savings = k + match + hsaEmp + eHsa;
+  const savings = k + employer + hsaEmp + eHsa;
   // Traditional dollars and the match are taxed on withdrawal (7B slide 7); Roth and HSA are not.
-  const savingsAfterTax = (trad + match) * (1 - RETIREMENT_TAX_RATE) + (k - trad) + hsaEmp + eHsa;
+  const savingsAfterTax =
+    (trad + employer) * (1 - RETIREMENT_TAX_RATE) + (k - trad) + hsaEmp + eHsa;
 
   return {
     planId: plan.id,
@@ -90,6 +97,7 @@ export function calculate(offer: Offer, profile: Profile, elections: Elections):
     netPay: r2(net),
     netPayPerPaycheck: r2(offer.payPeriods > 0 ? net / offer.payPeriods : net),
     employerMatch: r2(match),
+    ...(funding ? { retirementFunding: funding } : {}),
     employerHsa: r2(eHsa),
     savingsInYourName: r2(savings),
     savingsAfterFutureTax: r2(savingsAfterTax),

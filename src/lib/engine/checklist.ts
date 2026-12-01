@@ -38,6 +38,11 @@ export function checklist(
   items.push(r.accountType === "roth" ? "choose-roth" : "choose-traditional");
   items.push(lifeInsurance(offer, profile) ? "life-insurance" : "skip-extra-life-insurance");
   items.push("check-w4");
-  if (offer.retirement.vesting.type !== "immediate") items.push("note-vesting-date");
+  if (
+    offer.retirement.contributions
+      ? offer.retirement.contributions.some((c) => c.vesting?.type !== "immediate")
+      : offer.retirement.vesting.type !== "immediate"
+  )
+    items.push("note-vesting-date");
   return items;
 }

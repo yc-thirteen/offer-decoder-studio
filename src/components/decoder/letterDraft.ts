@@ -13,6 +13,7 @@ import {
 } from "../../../supabase/functions/_shared/extractionReview";
 import { projectMedicalPlans } from "../../../supabase/functions/_shared/reviewProjection";
 import { groupDigits } from "./profileFormat";
+import { retirementDraftFromReview } from "./retirementDraft";
 import {
   blankPlan,
   num,
@@ -137,6 +138,11 @@ export function draftFromLetter(
     ),
   };
   if (extraction && !extraction.legacy) {
+    const retirementComponents = retirementDraftFromReview(extraction);
+    if (retirementComponents) {
+      draft.retirementComponents = retirementComponents;
+      draft.contributionStepPct = "0.01";
+    }
     const partial = projectMedicalPlans(
       extraction,
       fields.payPeriods.source === "letter" ? fields.payPeriods.value : undefined,

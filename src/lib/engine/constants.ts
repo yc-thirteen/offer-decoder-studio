@@ -49,6 +49,9 @@ export const ADDL_MEDICARE_THRESHOLD: Readonly<Record<FilingStatus, number>> = {
 
 /** Employee 401(k) limit (7B slide 33). */
 export const LIMIT_401K = 24_500;
+/** 2026 regular annual additions and compensation limits (IRS 415(c), 401(a)(17)). */
+export const RETIREMENT_ANNUAL_ADDITIONS_LIMIT = 72_000;
+export const RETIREMENT_COMPENSATION_LIMIT = 360_000;
 
 /** HSA limit, employee + employer combined (4B slide 47, 7A slide 36). */
 export const HSA_LIMIT: Readonly<Record<CoverageTier, number>> = { self: 4_400, family: 8_750 };

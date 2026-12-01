@@ -41,6 +41,8 @@ import {
 import { ExtractionReview } from "./ExtractionReview";
 import { applyReviewToDraft, confirmReview } from "./reviewDraft";
 import type { ExtractionReview as Review } from "../../../supabase/functions/_shared/extractionReview";
+import { RetirementEditor } from "./RetirementEditor";
+import { upgradeRetirement } from "./retirementDraft";
 
 const CONTROL = "h-10 w-full min-w-0 border bg-stub px-2";
 const SMALL_BUTTON = "h-10 border border-ink bg-stub px-3 font-semibold";
@@ -365,11 +367,11 @@ export function OfferEditor({
 
   // After the first failed save, errors follow the draft so they clear as you fix them.
   const errors: DraftErrors = attempts > 0 ? validateDraft(draft).errors : {};
+  const hasMatch = draft.retirementComponents
+    ? draft.retirementComponents.some((c) => c.kind === "match")
+    : draft.tiers.length > 0;
   const missingMatch =
-    !!extraction &&
-    draft.tiers.length === 0 &&
-    !!initialMarks?.missing["tiers"] &&
-    !noMatchConfirmed;
+    !!extraction && !hasMatch && !!initialMarks?.missing["tiers"] && !noMatchConfirmed;
   if (attempts > 0 && missingMatch)
     errors["tiers"] = "Confirm that no retirement match is offered, or enter the match tiers.";
   if (attempts > 0 && extraction && !confirmed)
@@ -522,100 +524,122 @@ export function OfferEditor({
             onChange={(v) => set({ rothAvailable: v === "yes" })}
             error={errors["rothAvailable"]}
           />
-          <SectionNote name="tiers" />
-          {draft.tiers.length === 0 && !marks.missing["tiers"] ? (
-            <p className="m-0 text-sm text-ink-soft sm:col-span-2">
-              No employer match. Add a tier if the letter promises one.
-            </p>
-          ) : null}
-          {draft.tiers.map((t, i) => (
-            <Group
-              key={t.key}
-              title={`Match tier ${i + 1}`}
-              removeLabel={`Remove match tier ${i + 1}`}
-              onRemove={() => set({ tiers: draft.tiers.filter((x) => x.key !== t.key) })}
-            >
-              <TextField
-                name={`tier.${t.key}.ratePct`}
-                label="Employer match rate"
-                suffix="%"
-                value={t.ratePct}
-                onChange={(ratePct) => setTier(t.key, { ratePct })}
-                error={errors[`tier.${t.key}.ratePct`]}
-              />
-              <TextField
-                name={`tier.${t.key}.upToPct`}
-                label="On pay up to"
-                suffix="%"
-                value={t.upToPct}
-                onChange={(upToPct) => setTier(t.key, { upToPct })}
-                error={errors[`tier.${t.key}.upToPct`]}
-              />
-            </Group>
-          ))}
-          <AddButton onClick={() => set({ tiers: [...draft.tiers, blankTier()] })}>
-            Add match tier
-          </AddButton>
-          <SelectField
-            name="vestingType"
-            label="The match vests"
-            value={draft.vestingType}
-            options={VESTING}
-            placeholder="Choose when it vests"
-            error={errors["vestingType"]}
-            onChange={(vestingType) =>
-              set({
-                vestingType,
-                steps:
-                  vestingType === "graded" && draft.steps.length === 0
-                    ? [blankStep()]
-                    : draft.steps,
-              })
-            }
-          />
-          {draft.vestingType === "cliff" ? (
-            <TextField
-              name={"cliffYears"}
-              label="Years until it vests"
-              value={draft.cliffYears}
-              onChange={(cliffYears) => set({ cliffYears })}
-              error={errors["cliffYears"]}
+          {draft.retirementComponents ? (
+            <RetirementEditor
+              components={draft.retirementComponents}
+              step={draft.contributionStepPct ?? "0.01"}
+              errors={errors}
+              onChange={(retirementComponents) => set({ retirementComponents })}
+              onStep={(contributionStepPct) => set({ contributionStepPct })}
             />
-          ) : null}
-          {draft.vestingType === "graded" ? (
+          ) : (
             <>
-              {errors["steps"] ? (
-                <p className="m-0 text-xs text-correction sm:col-span-2">{errors["steps"]}</p>
+              <SectionNote name="tiers" />
+              {draft.tiers.length === 0 && !marks.missing["tiers"] ? (
+                <p className="m-0 text-sm text-ink-soft sm:col-span-2">
+                  No employer match. Add a tier if the letter promises one.
+                </p>
               ) : null}
-              {draft.steps.map((s, i) => (
+              {draft.tiers.map((t, i) => (
                 <Group
-                  key={s.key}
-                  title={`Vesting step ${i + 1}`}
-                  removeLabel={`Remove vesting step ${i + 1}`}
-                  onRemove={() => set({ steps: draft.steps.filter((x) => x.key !== s.key) })}
+                  key={t.key}
+                  title={`Match tier ${i + 1}`}
+                  removeLabel={`Remove match tier ${i + 1}`}
+                  onRemove={() => set({ tiers: draft.tiers.filter((x) => x.key !== t.key) })}
                 >
                   <TextField
-                    name={`step.${s.key}.year`}
-                    label="After years"
-                    value={s.year}
-                    onChange={(year) => setStep(s.key, { year })}
-                    error={errors[`step.${s.key}.year`]}
+                    name={`tier.${t.key}.ratePct`}
+                    label="Employer match rate"
+                    suffix="%"
+                    value={t.ratePct}
+                    onChange={(ratePct) => setTier(t.key, { ratePct })}
+                    error={errors[`tier.${t.key}.ratePct`]}
                   />
                   <TextField
-                    name={`step.${s.key}.pct`}
-                    label="Share vested"
+                    name={`tier.${t.key}.upToPct`}
+                    label="On pay up to"
                     suffix="%"
-                    value={s.pct}
-                    onChange={(pct) => setStep(s.key, { pct })}
-                    error={errors[`step.${s.key}.pct`]}
+                    value={t.upToPct}
+                    onChange={(upToPct) => setTier(t.key, { upToPct })}
+                    error={errors[`tier.${t.key}.upToPct`]}
                   />
                 </Group>
               ))}
-              <AddButton onClick={() => set({ steps: [...draft.steps, blankStep()] })}>
-                Add vesting step
+              <AddButton onClick={() => set({ tiers: [...draft.tiers, blankTier()] })}>
+                Add match tier
+              </AddButton>
+              <SelectField
+                name="vestingType"
+                label="The match vests"
+                value={draft.vestingType}
+                options={VESTING}
+                placeholder="Choose when it vests"
+                error={errors["vestingType"]}
+                onChange={(vestingType) =>
+                  set({
+                    vestingType,
+                    steps:
+                      vestingType === "graded" && draft.steps.length === 0
+                        ? [blankStep()]
+                        : draft.steps,
+                  })
+                }
+              />
+              {draft.vestingType === "cliff" ? (
+                <TextField
+                  name={"cliffYears"}
+                  label="Years until it vests"
+                  value={draft.cliffYears}
+                  onChange={(cliffYears) => set({ cliffYears })}
+                  error={errors["cliffYears"]}
+                />
+              ) : null}
+              {draft.vestingType === "graded" ? (
+                <>
+                  {errors["steps"] ? (
+                    <p className="m-0 text-xs text-correction sm:col-span-2">{errors["steps"]}</p>
+                  ) : null}
+                  {draft.steps.map((s, i) => (
+                    <Group
+                      key={s.key}
+                      title={`Vesting step ${i + 1}`}
+                      removeLabel={`Remove vesting step ${i + 1}`}
+                      onRemove={() => set({ steps: draft.steps.filter((x) => x.key !== s.key) })}
+                    >
+                      <TextField
+                        name={`step.${s.key}.year`}
+                        label="After years"
+                        value={s.year}
+                        onChange={(year) => setStep(s.key, { year })}
+                        error={errors[`step.${s.key}.year`]}
+                      />
+                      <TextField
+                        name={`step.${s.key}.pct`}
+                        label="Share vested"
+                        suffix="%"
+                        value={s.pct}
+                        onChange={(pct) => setStep(s.key, { pct })}
+                        error={errors[`step.${s.key}.pct`]}
+                      />
+                    </Group>
+                  ))}
+                  <AddButton onClick={() => set({ steps: [...draft.steps, blankStep()] })}>
+                    Add vesting step
+                  </AddButton>
+                </>
+              ) : null}
+              <AddButton
+                onClick={() =>
+                  set({
+                    retirementComponents: upgradeRetirement(draft),
+                    contributionStepPct: "0.01",
+                  })
+                }
+              >
+                Add fixed or discretionary contributions
               </AddButton>
             </>
-          ) : null}
+          )}
         </Section>
 
         <Section title="Health plans">
@@ -733,7 +757,7 @@ export function OfferEditor({
         </Section>
 
         <div className="mt-6 border-t-2 border-ink pt-4">
-          {extraction && draft.tiers.length === 0 && initialMarks?.missing["tiers"] ? (
+          {extraction && !hasMatch && initialMarks?.missing["tiers"] ? (
             <label className="mb-3 flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
