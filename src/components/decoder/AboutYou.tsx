@@ -14,6 +14,7 @@ import type { CoverageTier, FilingStatus, Profile } from "@/lib/engine";
 import { groupDigits, parseAge, parseDollars, profileSummary } from "./profileFormat";
 import { useDecoder } from "@/state/DecoderContext";
 import { LINK_CLASS, SIMPLIFICATIONS_HREF, SIMPLIFICATIONS_LINK_TEXT } from "./simplificationsLink";
+import { MedicalSpendingControl } from "./MedicalSpendingControl";
 
 const CONTROL = "h-10 border border-ink bg-stub px-2";
 const ERROR_ID = (id: string) => `${id}-error`;
@@ -268,12 +269,7 @@ export function AboutYou({ simplificationsLink }: { simplificationsLink?: ReactN
           options={COVERAGE}
           onChange={(coverage) => set({ coverage })}
         />
-        <MoneyField
-          label="Medical spending this year"
-          value={p.expectedMedicalSpend}
-          onCommit={(expectedMedicalSpend) => set({ expectedMedicalSpend })}
-          error="Type your expected medical bills in dollars, or 0."
-        />
+        <MedicalSpendingControl placement="profile" />
         <YesNoField
           label="Emergency fund"
           value={p.hasEmergencyFund}

@@ -21,6 +21,7 @@ import {
   bonusDefaultsComparison,
   manualTaxEditor,
   taxRothComparison,
+  medicalMultiPlanComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -70,6 +71,7 @@ const VIEWS = [
   { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
   { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
   { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
+  { name: "medical-multiple-plans", path: "/", run: medicalMultiPlanComparison },
   // Not in HARNESS.md's list: a sample where someone depends on your income, so the life
   // insurance panel shows (it is hidden for the first sample).
   { name: "home-life", path: "/", run: (page) => loadSample(page, "one-income-family") },

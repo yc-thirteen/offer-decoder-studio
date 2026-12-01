@@ -20,6 +20,7 @@ import {
   bonusDefaultsComparison,
   manualTaxEditor,
   taxRothComparison,
+  medicalMultiPlanComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -62,6 +63,7 @@ const VIEWS = [
   { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
   { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
   { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
+  { name: "medical-multiple-plans", path: "/", run: medicalMultiPlanComparison },
   { name: "empty", path: "/", run: clearOffers },
   // Every sample with recommended on (the longest stubs: corrected amounts sit beside struck ones).
   ...CASES.slice(1).map((c) => ({

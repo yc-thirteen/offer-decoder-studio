@@ -30,7 +30,7 @@ describe("checklistItems", () => {
       { id: "switch-health-plan", text: "Choose HSA Plan 3000 instead of the default PPO 500." },
       {
         id: "default-plan-dominated",
-        text: "The default PPO 500 costs more than HSA Plan 3000 at every level of medical spending.",
+        text: "HSA Plan 3000 is never more expensive than the default PPO 500 and is cheaper at some spending levels.",
       },
       {
         id: "open-hsa",

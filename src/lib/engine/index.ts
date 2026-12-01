@@ -23,6 +23,14 @@ import type {
 
 export * from "./types";
 export * from "./constants";
+export {
+  MEDICAL_SCENARIOS,
+  cheapestPlansAt,
+  healthComparison,
+  medicalScenarioCosts,
+  type CheapestRange,
+  type HealthComparison,
+} from "./healthComparison";
 export { jobTaxes, LOCAL_TAX_BASES, type JobTaxes, type TaxDollars } from "./jobTax";
 export {
   retirementTaxRate,
@@ -36,6 +44,7 @@ export { checklist } from "./checklist";
 export {
   breakpoints,
   dominatedPlanIds,
+  dominatesPlan,
   planCost,
   planCostCurves,
   recommendedPlan,

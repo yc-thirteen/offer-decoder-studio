@@ -259,13 +259,35 @@ export function MethodPage() {
         <Section id="health">
           <h3>What a plan costs you</h3>
           <p>
-            Out of pocket, you pay every dollar of care until you reach the deductible. After that
-            you pay your coinsurance share of each bill, until your payments reach the out-of-pocket
-            maximum. After that you pay nothing more that year.
+            In the covered in-network deductible/coinsurance model, you pay every dollar of care
+            until you reach the deductible. After that you pay your coinsurance share of each bill,
+            until your payments reach the out-of-pocket maximum. After that no further covered cost
+            is added in the model. At 0% coinsurance, payments stop at the deductible even if the
+            stated out-of-pocket maximum is higher.
           </p>
           <Formula>
             Plan cost = yearly premium + out-of-pocket at your spending − employer HSA deposit
           </Formula>
+          <p>
+            The medical comparison uses employee premiums and active-election employer HSA funding
+            before tax effects. Provider networks, unmodeled copays, HRA reimbursement rules and
+            provisions flagged in confirmed terms remain outside these totals.
+          </p>
+          <h3>Spending scenarios and crossover points</h3>
+          <p>
+            Healthy year ($500), a few visits ($2,000), and bad year ($20,000) are illustrative
+            annual bills before insurance for your selected coverage tier. The initial amount is
+            $2,000. You can enter a custom amount, including $0. Both controls edit the same
+            spending amount for both offers; My plan keeps a health plan you selected manually. A
+            bad-year preset does not necessarily reach a plan's modeled maximum.
+          </p>
+          <p>
+            Crossover ranges solve the straight-line cost intersections between every plan's bends,
+            then identify the lowest cost across all plans. A third plan can be cheaper than both
+            intersecting plans. Ties, repeated switches, and ranges continuing above the chart
+            window are retained. Boundaries are displayed approximately; calculation uses unrounded
+            costs. Tables repeat every plan's current cost and modeled maximum.
+          </p>
           <h3>Dominated plans</h3>
           <p>
             A plan is dominated when another plan costs the same or less at every level of medical
@@ -278,8 +300,8 @@ export function MethodPage() {
           <p>
             It is never a dominated plan. If you have an emergency fund, it is the plan that costs
             least at your expected spending. If you don&apos;t, it is the plan whose worst case
-            (premium plus out-of-pocket maximum, minus the HSA deposit) is lowest, because a high
-            deductible needs cash on hand. Ties go to the lower premium.
+            (premium plus highest reachable covered payment, minus the HSA deposit) is lowest,
+            because a high deductible needs cash on hand. Ties go to the lower premium.
           </p>
         </Section>
 

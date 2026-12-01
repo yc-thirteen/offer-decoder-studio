@@ -9,7 +9,7 @@ import { formatMoney } from "@/components/stub";
 import { planCost } from "@/lib/engine";
 import { niceTicks, scale, spreadLabels, tickMoney, yAxisLeft, type Box } from "./chartKit";
 import { placeValueLabels } from "./healthValueLabels";
-import { lineLabel, type HealthChartData, type PlanLineKind } from "./healthChart";
+import { lineLabel, wrapHealthLabel, type HealthChartData, type PlanLineKind } from "./healthChart";
 import { useElementWidth } from "./useElementWidth";
 
 const STROKE: Record<PlanLineKind, string> = {
@@ -27,18 +27,24 @@ const HALO = { stroke: "var(--stub)", strokeWidth: 4, paintOrder: "stroke" as co
 export function HealthCostChart({ data, title }: { data: HealthChartData; title: string }) {
   const [ref, width] = useElementWidth<HTMLDivElement>(560);
   const W = Math.max(280, width);
-  const H = W < 480 ? 260 : 300;
-  const m = { right: 12, top: 30, bottom: 44 };
-  const x1 = W - m.right;
-  const y0 = H - m.bottom;
-  const y1 = m.top;
-
   // Labels that don't fit the plot width in one line break after the plan name.
   const n = data.lines.length;
   const labels = data.lines.map((l) => ({
     name: lineLabel(l, n),
     most: `at most ${formatMoney(l.worstCase)}`,
   }));
+  const expanded = n > 2 || labels.some((label) => label.name.length * CHAR_PX > W - 92);
+  const expandedTicks = niceTicks(data.yMin, data.yMax, W < 480 ? 4 : 5);
+  const expandedLeft = yAxisLeft(expandedTicks.map(tickMoney));
+  const wrapped = labels.map((label) =>
+    wrapHealthLabel(`${label.name}, ${label.most}`, Math.max(100, W - expandedLeft - 28)),
+  );
+  const band = expanded ? wrapped.reduce((sum, lines) => sum + lines.length * 16 + 8, 0) + 28 : 0;
+  const H = (W < 480 ? 260 : 300) + band;
+  const m = { right: 12, top: 30 + band, bottom: 44 };
+  const x1 = W - m.right;
+  const y0 = H - m.bottom;
+  const y1 = m.top;
   const longest = Math.max(...labels.map((t) => t.name.length + t.most.length + 2));
   const twoLineAt = (left: number) => longest * CHAR_PX > x1 - left - 8;
   // Leave room above the highest line end for every line label, stacked labelGap apart.
@@ -58,9 +64,9 @@ export function HealthCostChart({ data, title }: { data: HealthChartData; title:
   // The plot starts where the widest y label fits. A narrower plot can push the line labels
   // onto two lines, which can change the ticks, so settle it in a second pass.
   let twoLine = twoLineAt(62);
-  let yTicks = ticksFor(twoLine ? 32 : 16);
+  let yTicks = expanded ? expandedTicks : ticksFor(twoLine ? 32 : 16);
   let x0 = yAxisLeft(yTicks.map(tickMoney));
-  if (twoLineAt(x0) !== twoLine) {
+  if (!expanded && twoLineAt(x0) !== twoLine) {
     twoLine = true;
     yTicks = ticksFor(32);
     x0 = Math.max(x0, yAxisLeft(yTicks.map(tickMoney)));
@@ -107,7 +113,19 @@ export function HealthCostChart({ data, title }: { data: HealthChartData; title:
   const stackYs = new Array<number>(n);
   rank.forEach(({ i }, k) => (stackYs[i] = highest - 8 - k * labelGap));
   const endYs = boxesAt(nearYs).some(crossesALine) ? stackYs : nearYs;
-  const labelBoxes = boxesAt(endYs);
+  if (expanded) {
+    let cursor = 30;
+    const order = data.lines
+      .map((l, i) => ({ i, cost: l.points[l.points.length - 1]![1] }))
+      .sort((a, b) => b.cost - a.cost || a.i - b.i);
+    for (const { i } of order) {
+      endYs[i] = cursor + wrapped[i]!.length * 16 - 3;
+      cursor += wrapped[i]!.length * 16 + 8;
+    }
+  }
+  const labelBoxes = expanded
+    ? wrapped.map((lines, i): Box => [x0, endYs[i]! + 3 - lines.length * 16, x1, endYs[i]! + 3])
+    : boxesAt(endYs);
   // Each cost sits beside its dot, off its own line (healthValueLabels).
   const values = placeValueLabels(
     data.lines.map((l) => ({
@@ -229,6 +247,7 @@ export function HealthCostChart({ data, title }: { data: HealthChartData; title:
         {data.lines.map((l, i) => (
           <text
             key={`label-${l.plan.id}`}
+            data-plan-label={l.plan.id}
             x={x1 - 2}
             y={endYs[i]}
             textAnchor="end"
@@ -236,7 +255,13 @@ export function HealthCostChart({ data, title }: { data: HealthChartData; title:
             fontWeight={600}
             {...HALO}
           >
-            {twoLine ? (
+            {expanded ? (
+              wrapped[i]!.map((text, k) => (
+                <tspan key={k} x={x1 - 2} dy={k === 0 ? -(wrapped[i]!.length - 1) * 16 : 16}>
+                  {text}
+                </tspan>
+              ))
+            ) : twoLine ? (
               <>
                 <tspan x={x1 - 2} dy={-16}>
                   {labels[i]!.name}
@@ -255,17 +280,19 @@ export function HealthCostChart({ data, title }: { data: HealthChartData; title:
         {data.lines.map((l, i) => (
           <g key={`value-${l.plan.id}`}>
             <circle cx={xs} cy={y(l.costAtSpend)} r={3.5} fill={STROKE[l.kind]} />
-            <text
-              data-value-label={l.plan.id}
-              x={values[i]!.x}
-              y={values[i]!.y}
-              textAnchor={values[i]!.anchor}
-              fill={STROKE[l.kind]}
-              fontWeight={600}
-              {...HALO}
-            >
-              {formatMoney(l.costAtSpend)}
-            </text>
+            {n <= 2 ? (
+              <text
+                data-value-label={l.plan.id}
+                x={values[i]!.x}
+                y={values[i]!.y}
+                textAnchor={values[i]!.anchor}
+                fill={STROKE[l.kind]}
+                fontWeight={600}
+                {...HALO}
+              >
+                {formatMoney(l.costAtSpend)}
+              </text>
+            ) : null}
           </g>
         ))}
       </svg>

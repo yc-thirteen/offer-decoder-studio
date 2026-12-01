@@ -27,6 +27,7 @@ import {
   bonusDefaultsComparison,
   manualTaxEditor,
   taxRothComparison,
+  medicalMultiPlanComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -58,6 +59,7 @@ const VIEWS = [
   { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
   { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
   { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
+  { name: "medical-multiple-plans", path: "/", run: medicalMultiPlanComparison },
   { name: "/ empty", path: "/", run: clearOffers },
   { name: "/method", path: "/method" },
   { name: "/dev/components", path: "/dev/components" },
@@ -133,6 +135,7 @@ const WALKS = [
   { name: "bonus-defaults-comparison", run: bonusDefaultsComparison },
   { name: "manual-tax-editor", run: manualTaxEditor },
   { name: "tax-roth-comparison", run: taxRothComparison },
+  { name: "medical-multiple-plans", run: medicalMultiPlanComparison },
 ];
 
 async function keyboardWalk(page, width, setup) {

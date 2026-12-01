@@ -9,6 +9,7 @@ import { memoName } from "@/components/decoder/memoText";
 import {
   planCost,
   worstCaseCost,
+  dominatesPlan,
   type CostPoint,
   type HealthPlan,
   type Offer,
@@ -27,7 +28,7 @@ export interface PlanLine {
   points: CostPoint[];
   /** Yearly cost at the profile's expected medical spending. */
   costAtSpend: number;
-  /** Premium + out-of-pocket max − employer HSA deposit: the most this plan can cost. */
+  /** Premium + highest reachable modeled payment − employer HSA deposit. */
   worstCase: number;
 }
 
@@ -43,7 +44,7 @@ export interface HealthChartData {
 const money = (v: number) => formatMoney(v);
 
 /**
- * The spending window: past the last bend (where every plan has hit its out-of-pocket max)
+ * The spending window: past the last bend (where every plan's modeled cost is flat)
  * and past your expected spending, rounded up to a nice step.
  */
 export function spendWindow(curves: Record<string, CostPoint[]>, spend: number): number {
@@ -105,7 +106,7 @@ export function healthSentence(
   if (lines.length === 1) {
     return (
       `${memoName(offer.employer, 0)} offers one plan, ${rec.plan.name}: ${at} it costs ` +
-      `${money(rec.costAtSpend)} a year, and never more than ${money(rec.worstCase)}.`
+      `${money(rec.costAtSpend)} a year, with a modeled maximum of ${money(rec.worstCase)}.`
     );
   }
 
@@ -116,7 +117,9 @@ export function healthSentence(
     ? others.reduce((best, l) => (score(l) < score(best) ? l : best))
     : (others.find((l) => l.isDefault) ?? others[0]!);
   const refName = ref.isDefault ? `the default ${ref.plan.name}` : ref.plan.name;
-  const refTail = ref.kind === "dominated" ? `, which costs more at every level of spending` : "";
+  const refTail = dominatesPlan(rec.plan, ref.plan)
+    ? `; ${rec.plan.name} is never more expensive than ${refName} and is cheaper at some spending levels`
+    : "";
   const lead = rec.isDefault ? `Keep the default ${rec.plan.name}` : `Choose ${rec.plan.name}`;
 
   if (byWorst) {
@@ -140,4 +143,48 @@ export function lineLabel(line: PlanLine, planCount: number): string {
   if (line.kind === "recommended") return `${line.plan.name}, recommended`;
   if (line.kind === "dominated") return `${line.plan.name}, dominated`;
   return line.plan.name;
+}
+
+/** Conservative 13px label widths, including wide capitals and long unbroken names. */
+export function healthLabelWidth(text: string): number {
+  return [...text].reduce(
+    (sum, c) =>
+      sum +
+      (/[MW@]/.test(c)
+        ? 14
+        : /[mw%]/.test(c)
+          ? 12
+          : /[A-Z0-9]/.test(c)
+            ? 10
+            : /[a-z]/.test(c)
+              ? 8.2
+              : c === " "
+                ? 4.5
+                : 6),
+    0,
+  );
+}
+
+export function wrapHealthLabel(text: string, width: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/)) {
+    if (line && healthLabelWidth(`${line} ${word}`) <= width) {
+      line += ` ${word}`;
+      continue;
+    }
+    if (line) {
+      lines.push(line);
+      line = "";
+    }
+    for (const char of word) {
+      if (line && healthLabelWidth(line + char) > width) {
+        lines.push(line);
+        line = "";
+      }
+      line += char;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
 }

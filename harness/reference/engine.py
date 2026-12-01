@@ -91,7 +91,8 @@ def dominated_plan_ids(plans):
 
 
 def worst_case_cost(plan):
-    return plan["premium"] + plan["oopMax"] - employer_hsa(plan)
+    reachable = min(plan["deductible"], plan["oopMax"]) if plan["coinsurance"] == 0 else plan["oopMax"]
+    return plan["premium"] + reachable - employer_hsa(plan)
 
 
 def recommended_plan(plans, spend, has_buffer):

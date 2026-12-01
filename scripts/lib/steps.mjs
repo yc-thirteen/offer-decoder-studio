@@ -262,3 +262,87 @@ export async function taxRothComparison(page) {
   if (!(await stub.textContent()).includes("35% future combined tax rate"))
     throw new Error("Future-tax assumption did not reach the stub");
 }
+
+/** Six fictional plans, two genuine winner changes, long names and shared scenario controls. */
+export async function medicalMultiPlanComparison(page) {
+  await loadSample(page);
+  const stub = page.locator('[data-slot="0"]');
+  await stub.getByRole("button", { name: "Edit offer", exact: true }).click();
+  const plans = [
+    { name: "Horizon HDHP", premium: 500, deductible: 5000, coins: 20, max: 6000, hsa: true },
+    { name: "Valley PPO", premium: 2000, deductible: 500, coins: 20, max: 6000, hsa: false },
+    ...[
+      "Regional Preferred Network Coverage With Expanded Family Services",
+      "Comprehensive Extended Medical Program With Specialist Access",
+      "Regional Catastrophic Coverage WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "Premier Community Medical Benefits With Additional Provider Options",
+    ].map((name, i) => ({
+      name,
+      premium: 6000 + i * 500,
+      deductible: 5000,
+      coins: 25,
+      max: 9000,
+      hsa: false,
+    })),
+  ];
+  for (const [i, p] of plans.entries()) {
+    if (i >= (await stub.getByLabel("Plan name", { exact: true }).count()))
+      await stub.getByRole("button", { name: "Add health plan", exact: true }).click();
+    await stub.getByLabel("Plan name", { exact: true }).nth(i).fill(p.name);
+    await stub.getByLabel("Your premium per year", { exact: true }).nth(i).fill(String(p.premium));
+    await stub.getByLabel("Deductible", { exact: true }).nth(i).fill(String(p.deductible));
+    await stub
+      .getByLabel("Your share after the deductible", { exact: true })
+      .nth(i)
+      .fill(String(p.coins));
+    await stub.getByLabel("Out-of-pocket max", { exact: true }).nth(i).fill(String(p.max));
+    await stub
+      .getByLabel("Works with an HSA", { exact: true })
+      .nth(i)
+      .selectOption(p.hsa ? "yes" : "no");
+    if (p.hsa) await stub.getByLabel("Employer HSA deposit", { exact: true }).first().fill("500");
+  }
+  await stub
+    .getByLabel("Plan you get if you elect nothing", { exact: true })
+    .selectOption({ label: "Horizon HDHP" });
+  await stub.getByRole("button", { name: "Save offer", exact: true }).click();
+  await stub.getByRole("button", { name: "Edit offer", exact: true }).waitFor();
+  await turnOnRecommended(page);
+  await page.getByLabel("Compare a medical spending scenario", { exact: true }).selectOption("bad");
+  await page.getByLabel("Comparison medical spending this year", { exact: true }).fill("10000");
+  const figure = page.locator('[data-health-offer="0"]');
+  if (
+    (await figure.locator("polyline[data-plan-id]").count()) !== 6 ||
+    (await figure.locator("[data-medical-plan-row]").count()) !== 6
+  )
+    throw new Error("A medical plan disappeared");
+  const ranges = await figure.locator("[data-medical-ranges]").textContent();
+  if (!ranges.includes("$3,000") || !ranges.includes("$18,000"))
+    throw new Error("Medical crossover ranges missing");
+  await page.evaluate(() => document.fonts.ready);
+  const errors = await figure.getByRole("img").evaluate((svg) => {
+    const { width, height } = svg.viewBox.baseVal;
+    const boxes = [...svg.querySelectorAll("[data-plan-label]")].map((el) => ({
+      text: el.textContent,
+      b: el.getBBox(),
+    }));
+    const errors = [];
+    for (const { text, b } of boxes)
+      if (b.x < -1 || b.y < -1 || b.x + b.width > width + 1 || b.y + b.height > height + 1)
+        errors.push(`Label outside chart: ${text}`);
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].b,
+          b = boxes[j].b;
+        if (
+          a.x < b.x + b.width &&
+          a.x + a.width > b.x &&
+          a.y < b.y + b.height &&
+          a.y + a.height > b.y
+        )
+          errors.push(`Overlapping plan labels: ${i}/${j}`);
+      }
+    return errors;
+  });
+  if (errors.length) throw new Error(errors.join("; "));
+}

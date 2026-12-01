@@ -103,7 +103,7 @@ export function checklistSentence(
     case "default-plan-dominated": {
       const better = dominatingPlan(offer, d.planId, r.planId);
       if (!better) return null;
-      return `The default ${planName(offer, d.planId)} costs more than ${better.name} at every level of medical spending.`;
+      return `${better.name} is never more expensive than the default ${planName(offer, d.planId)} and is cheaper at some spending levels.`;
     }
     case "open-hsa": {
       if (isZero(r.employeeHsa))
