@@ -38,7 +38,10 @@ export function Amount({ value, next, corrected = false, cents = false, classNam
 
   return (
     <span
-      className={cn("amount inline-flex flex-wrap items-baseline justify-end gap-x-2", className)}
+      className={cn(
+        "amount inline-flex max-w-full flex-wrap items-baseline justify-end gap-x-2",
+        className,
+      )}
       data-state={showNew ? "corrected" : "static"}
     >
       {showNew && <span className="sr-only">{`was ${was}, now ${now}`}</span>}

@@ -3,6 +3,7 @@
  * sentence with the conclusion, then the chart of every plan's yearly cost against medical
  * spending. A screen-reader list repeats the values written on the chart.
  */
+import { medicalElectionCost } from "@/lib/engine";
 import { formatMoney } from "@/components/stub";
 import { memoName } from "@/components/decoder/memoText";
 import { useDecoder } from "@/state/DecoderContext";
@@ -35,6 +36,22 @@ export function HealthCostsPanel() {
                 <figure key={stub.slot} className="m-0 min-w-0" data-health-offer={stub.slot}>
                   <h4 className="m-0 mb-1 text-base font-semibold">{name}</h4>
                   <p className="m-0 mb-4 max-w-prose">{data.sentence}</p>
+                  {stub.offer!.defaults ? (
+                    <p className="text-sm">
+                      Ongoing no-action health cost at this spending:{" "}
+                      {medicalElectionCost(stub.result!.default) === null
+                        ? "unknown — confirm funding or outside coverage"
+                        : formatMoney(medicalElectionCost(stub.result!.default)!)}
+                      . With the suggested active elections:{" "}
+                      {formatMoney(medicalElectionCost(stub.result!.recommended) ?? 0)}. The curves
+                      below show active elections for each offered plan; waiting periods are
+                      separate callouts.
+                      {stub.offer!.defaults.medical === "waived" &&
+                      stub.offer!.defaults.outsideCoverage === "uninsured"
+                        ? " The no-action alternative is uninsured and has no insurance cap."
+                        : ""}
+                    </p>
+                  ) : null}
                   <HealthCostChart data={data} title={title} />
                   <ul className="sr-only">
                     {data.lines.map((l) => (

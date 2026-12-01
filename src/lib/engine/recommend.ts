@@ -29,7 +29,8 @@ export function recommend(offer: Offer, profile: Profile): Elections {
   const cap = matchCapPct(offer);
   let pct = cap;
   if (ready) pct = Math.max(cap, Math.ceil(100 * TARGET_SAVINGS_RATE - maxMatchPct(offer) - 1e-9));
-  if (offer.retirement.contributions) pct = solveRetirementTarget(offer, ready).employeePct;
+  if (offer.retirement.contributions || offer.bonuses)
+    pct = solveRetirementTarget(offer, ready).employeePct;
 
   const employeeHsa =
     plan.hsaEligible && ready
@@ -41,6 +42,7 @@ export function recommend(offer: Offer, profile: Profile): Elections {
     employeePct: pct,
     accountType: "traditional",
     employeeHsa,
+    ...(offer.defaults ? { hsaActive: true } : {}),
   });
   const roth = offer.retirement.rothAvailable && probe.federalMarginalRate <= ROTH_MAX_MARGINAL;
   return {
@@ -48,5 +50,6 @@ export function recommend(offer: Offer, profile: Profile): Elections {
     employeePct: pct,
     accountType: roth ? "roth" : "traditional",
     employeeHsa,
+    ...(offer.defaults || offer.bonuses ? { hsaActive: true, defaultMode: false } : {}),
   };
 }

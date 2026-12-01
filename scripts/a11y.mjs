@@ -23,6 +23,8 @@ import {
   completeBenefitsReview,
   completeBenefitsDetails,
   completeRetirementProjection,
+  bonusDefaultsEditor,
+  bonusDefaultsComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -50,6 +52,8 @@ const VIEWS = [
   { name: "/ complete benefits review", path: "/", run: completeBenefitsReview },
   { name: "/ complete benefits details", path: "/", run: completeBenefitsDetails },
   { name: "/ retirement projection", path: "/", run: completeRetirementProjection },
+  { name: "bonus-defaults-editor", path: "/", run: bonusDefaultsEditor },
+  { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
   { name: "/ empty", path: "/", run: clearOffers },
   { name: "/method", path: "/method" },
   { name: "/dev/components", path: "/dev/components" },
@@ -121,6 +125,8 @@ const WALKS = [
   { name: "letter review", run: letterReview },
   { name: "complete benefits review", run: completeBenefitsReview },
   { name: "retirement projection", run: completeRetirementProjection },
+  { name: "bonus-defaults-editor", run: bonusDefaultsEditor },
+  { name: "bonus-defaults-comparison", run: bonusDefaultsComparison },
 ];
 
 async function keyboardWalk(page, width, setup) {

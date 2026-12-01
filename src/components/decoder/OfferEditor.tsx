@@ -41,6 +41,9 @@ import {
 import { ExtractionReview } from "./ExtractionReview";
 import { applyReviewToDraft, confirmReview } from "./reviewDraft";
 import type { ExtractionReview as Review } from "../../../supabase/functions/_shared/extractionReview";
+import { BonusEditor, DefaultsEditor } from "./RewardsEditors";
+import { defaultsDraft } from "./rewardsDraft";
+import { legacyDefaults } from "@/lib/engine";
 import { RetirementEditor } from "./RetirementEditor";
 import { upgradeRetirement } from "./retirementDraft";
 
@@ -731,12 +734,59 @@ export function OfferEditor({
             label="Plan you get if you elect nothing"
             placeholder="Choose a plan"
             value={draft.defaultPlanId}
-            options={draft.plans.map((p, i) => ({ value: p.id, label: planLabel(p, i) }))}
+            options={[
+              ...draft.plans.map((p, i) => ({ value: p.id, label: planLabel(p, i) })),
+              ...(draft.defaults && draft.defaults.medical !== "plan"
+                ? [
+                    {
+                      value: draft.defaultPlanId || "",
+                      label: "See no-action medical election below",
+                    },
+                  ]
+                : []),
+            ]}
             onChange={(defaultPlanId) => set({ defaultPlanId })}
             error={errors["defaultPlanId"]}
           />
         </Section>
 
+        <BonusEditor
+          bonuses={draft.bonuses ?? []}
+          errors={errors}
+          onChange={(bonuses) => set({ bonuses })}
+          employers={
+            draft.retirementComponents
+              ? draft.retirementComponents.map((c) => ({ id: c.id, name: c.name, kind: c.kind }))
+              : draft.tiers.length
+                ? [{ id: "legacy-match", name: "Employer match", kind: "match" }]
+                : []
+          }
+        />
+        {draft.defaults ? (
+          <DefaultsEditor
+            value={draft.defaults}
+            errors={errors}
+            onChange={(defaults) => set({ defaults })}
+          />
+        ) : (
+          <div className="mt-4">
+            <button
+              type="button"
+              className={SMALL_BUTTON}
+              onClick={() =>
+                set({
+                  defaults: defaultsDraft(
+                    legacyDefaults({
+                      retirement: { defaultEmployeePct: Number(draft.defaultEmployeePct) },
+                    } as Offer),
+                  ),
+                })
+              }
+            >
+              Review no-action defaults
+            </button>
+          </div>
+        )}
         <Section title="Life insurance">
           <TextField
             name={"basicMultiple"}

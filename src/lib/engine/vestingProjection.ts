@@ -5,6 +5,8 @@ import type {
   RetirementContribution,
   VestingProjection,
   VestingProjectionRow,
+  RetirementFunding,
+  CalcResult,
 } from "./types";
 
 const cents = (n: number) => Math.round((n + 1e-9) * 100) / 100;
@@ -30,10 +32,14 @@ function projectionPct(c: RetirementContribution, years: number, prior: boolean)
   return Math.max(h.priorVestedPct, vestedPct(v, h.creditedServiceYears + added));
 }
 
-export function projectVesting(offer: Offer, employeeDollars: number): VestingProjection {
-  const funding = retirementFunding(offer, employeeDollars);
+export function projectVesting(
+  offer: Offer,
+  employeeDollars: number,
+  ledger?: { annual: RetirementFunding; once: RetirementFunding },
+): VestingProjection {
+  const funding = ledger?.annual ?? retirementFunding(offer, employeeDollars);
   const contributions = retirementContributions(offer);
-  const issues = [...funding.issues];
+  const issues = [...funding.issues, ...(ledger?.once.issues ?? [])];
   const rows = [1, 2, 3].map((year) => {
     const components = contributions.map((c, i) => {
       const f = funding.components[i]!;
@@ -42,8 +48,11 @@ export function projectVesting(offer: Offer, employeeDollars: number): VestingPr
       const rangeUnallocated = c.kind === "discretionary" && funding.discretionaryMax === null;
       const min = rangeUnallocated ? null : f.min;
       const max = rangeUnallocated ? null : f.max;
-      const fundedMin = min === null ? null : cents(min * year);
-      const fundedMax = max === null ? null : cents(max * year);
+      const once = ledger?.once.components[i];
+      const fundedMin =
+        min === null || once?.min === null ? null : cents(min * year + (once?.min ?? 0));
+      const fundedMax =
+        max === null || once?.max === null ? null : cents(max * year + (once?.max ?? 0));
       const amount = (n: number | null, rate: number | null) =>
         n === 0 ? 0 : n === null || rate === null ? null : cents((n * rate) / 100);
       if (pct === null && f.max !== 0)
@@ -95,4 +104,14 @@ export function projectVesting(offer: Offer, employeeDollars: number): VestingPr
     } satisfies VestingProjectionRow;
   });
   return { rows, issues: [...new Set(issues)] };
+}
+
+export function projectCalcVesting(offer: Offer, calc: CalcResult): VestingProjection {
+  return projectVesting(
+    offer,
+    calc.bonuses?.regularEmployee401k ?? calc.employee401k,
+    calc.bonuses
+      ? { annual: calc.bonuses.annualFunding, once: calc.bonuses.oneTimeFunding }
+      : undefined,
+  );
 }

@@ -18,7 +18,7 @@ const LEAD: Record<ElectionsMode, string> = {
 };
 
 /** The memo sentences for the current view, or a direction when there is nothing to compare. */
-export function memoText(view: DecoderView, mode: PlanMode): string {
+function baseMemoText(view: DecoderView, mode: PlanMode): string {
   const [a, b] = view.stubs;
   if (a.error || b.error) return "Fix the offer marked in red to see which one is worth more.";
   if (view.stubs.some((s) => s.limitations?.length))
@@ -72,4 +72,17 @@ export function memoText(view: DecoderView, mode: PlanMode): string {
   const flips = now.gap > 0 && then.gap > 0 && now.slot !== then.slot;
   if (!flips) return sentence(mode, false);
   return `${sentence(mode, false)} ${sentence(other, mode === "default")}`;
+}
+
+export function memoText(view: DecoderView, mode: PlanMode): string {
+  const text = baseMemoText(view, mode);
+  const risk = view.stubs.some((s) => s.calc?.bonuses?.atRiskIncluded);
+  const joining = view.stubs.some(
+    (s) => s.calc?.bonuses?.joining && s.calc.bonuses.items.some((b) => b.kind === "signing"),
+  );
+  return (
+    text +
+    (risk ? " This illustration includes selected at-risk bonus assumptions." : "") +
+    (joining ? " Selected joining payments are counted once." : "")
+  );
 }

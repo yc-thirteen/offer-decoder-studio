@@ -11,6 +11,13 @@ import {
   validateRetirementDraft,
   type RetirementComponentDraft,
 } from "./retirementDraft";
+import {
+  bonusDraft,
+  defaultsDraft,
+  validateRewards,
+  type BonusDraft,
+  type DefaultsDraft,
+} from "./rewardsDraft";
 import { retirementFunding } from "@/lib/engine";
 
 export type VestingType = Vesting["type"];
@@ -46,6 +53,8 @@ export interface StepDraft {
 
 export interface OfferDraft {
   id: string;
+  bonuses?: BonusDraft[];
+  defaults?: DefaultsDraft;
   employer: string;
   city: string;
   /** "" until chosen (a letter that doesn't name the state). */
@@ -135,6 +144,8 @@ export function planDrafts(plans: readonly HealthPlan[]): PlanDraft[] {
 export function draftFromOffer(offer: Offer): OfferDraft {
   return {
     id: offer.id,
+    ...(offer.bonuses ? { bonuses: offer.bonuses.map(bonusDraft) } : {}),
+    ...(offer.defaults ? { defaults: defaultsDraft(offer.defaults) } : {}),
     employer: offer.employer,
     city: offer.city,
     state: offer.state,
@@ -402,7 +413,11 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       });
     }
   }
-  if (d.plans.length > 0 && !d.plans.some((p) => p.id === d.defaultPlanId)) {
+  if (
+    (!d.defaults || d.defaults.medical === "plan") &&
+    d.plans.length > 0 &&
+    !d.plans.some((p) => p.id === d.defaultPlanId)
+  ) {
     errors["defaultPlanId"] = "Choose the plan you get if you elect nothing.";
   }
 
@@ -419,6 +434,8 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
     "Type the most extra coverage you can buy as a multiple of salary, 0 to 10.",
   );
 
+  const rewards = validateRewards(d.bonuses, d.defaults);
+  Object.assign(errors, rewards.errors);
   const componentResult = d.retirementComponents
     ? validateRetirementDraft(d.retirementComponents)
     : undefined;
@@ -438,6 +455,8 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
 
   const offer: Offer = {
     id: d.id,
+    ...(rewards.bonuses ? { bonuses: rewards.bonuses } : {}),
+    ...(rewards.defaults ? { defaults: rewards.defaults } : {}),
     employer,
     city,
     state: d.state,

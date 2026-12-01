@@ -72,7 +72,12 @@ export function healthChartData(
     return {
       plan,
       kind: plan.id === recId ? "recommended" : dominated.has(plan.id) ? "dominated" : "other",
-      isDefault: plan.id === offer.defaultPlanId,
+      isDefault:
+        plan.id === offer.defaultPlanId &&
+        (!offer.defaults ||
+          (offer.defaults.medical === "plan" &&
+            !result.default.hsaFundingUnknown &&
+            result.default.employerHsa === (plan.hsaEligible ? plan.employerHsa : 0))),
       points,
       costAtSpend: planCost(plan, spend),
       worstCase: worstCaseCost(plan),

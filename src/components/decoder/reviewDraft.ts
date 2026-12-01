@@ -35,7 +35,13 @@ export function applyReviewToDraft(
   const comparable = (value: unknown) =>
     JSON.stringify(value, (key, v) => (key === "key" ? undefined : v));
   for (const key of Object.keys(next) as (keyof OfferDraft)[]) {
-    if (key === "plans" || key === "retirementComponents") continue;
+    if (
+      key === "plans" ||
+      key === "retirementComponents" ||
+      key === "bonuses" ||
+      key === "defaults"
+    )
+      continue;
     if (comparable(old[key]) !== comparable(next[key])) Object.assign(result, { [key]: next[key] });
   }
   result.plans = draft.plans.map((p) => {
@@ -81,6 +87,31 @@ export function applyReviewToDraft(
       )
         result.retirementComponents.push(c);
   }
+  if (next.bonuses || old.bonuses) {
+    const previous = old.bonuses ?? [],
+      updated = next.bonuses ?? [];
+    result.bonuses = (draft.bonuses ?? [])
+      .filter((c) => !previous.some((p) => p.id === c.id) || updated.some((p) => p.id === c.id))
+      .map((c) => {
+        const a = previous.find((p) => p.id === c.id),
+          b = updated.find((p) => p.id === c.id);
+        if (!a || !b) return c;
+        const merged = { ...c };
+        for (const key of Object.keys(b) as (keyof typeof b)[])
+          if (key !== "id" && comparable(a[key]) !== comparable(b[key]))
+            Object.assign(merged, { [key]: b[key] });
+        return merged;
+      });
+    for (const c of updated)
+      if (!previous.some((p) => p.id === c.id) && !result.bonuses.some((p) => p.id === c.id))
+        result.bonuses.push(c);
+  }
+  if (next.defaults) {
+    result.defaults = { ...(draft.defaults ?? next.defaults) };
+    for (const key of Object.keys(next.defaults) as (keyof typeof next.defaults)[])
+      if (comparable(old.defaults?.[key]) !== comparable(next.defaults[key]))
+        Object.assign(result.defaults, { [key]: next.defaults[key] });
+  }
   return result;
 }
 
@@ -116,6 +147,8 @@ export function confirmReview(review: ExtractionReview, offer: Offer): Extractio
   const terms = review.terms.map((t) => {
     const copy = { ...t };
     delete copy.retirementModeled;
+    delete copy.bonusModeled;
+    delete copy.defaultModeled;
     return copy;
   });
   const projected = fieldsFromReview(review);
@@ -209,5 +242,60 @@ export function confirmReview(review: ExtractionReview, offer: Offer): Extractio
         t.resolved = true;
       }
     }
+  for (const t of terms) {
+    if (t.selection === "exclude") continue;
+    const b = offer.bonuses?.find((b) => b.sourceTermIds.includes(t.id));
+    if (b) {
+      const value =
+        t.field === "amount"
+          ? b.amount
+          : t.field === "guarantee"
+            ? b.certainty === "unknown"
+              ? undefined
+              : b.certainty === "guaranteed"
+            : t.field === "paymentTiming"
+              ? b.paymentTiming
+              : /repay|clawback/i.test(t.field)
+                ? b.repayment
+                : t.field === "eligibility"
+                  ? effectiveValue(t)
+                  : undefined;
+      if (value !== undefined) {
+        t.bonusModeled = true;
+        if (JSON.stringify(effectiveValue(t)) !== JSON.stringify(value)) {
+          t.editedValue = value;
+          t.resolved = true;
+        }
+      }
+    }
+    const d = offer.defaults;
+    if (!d?.sourceTermIds.includes(t.id)) continue;
+    const modeled =
+      (t.category === "enrollment" &&
+        ((t.field === "defaultPlanId" && d.medical !== "unknown") ||
+          (t.field === "defaultEmployeePct" && d.retirementEnrollment !== "unknown") ||
+          (t.field === "delay" && !!d.retirementDelay) ||
+          (t.field === "coverageStart" && !!d.coverageDelay))) ||
+      (t.category === "hsa" && t.field === "electionRequired" && d.hsaElectionRequired !== null);
+    if (modeled) {
+      t.defaultModeled = true;
+      const value =
+        t.field === "electionRequired"
+          ? d.hsaElectionRequired
+          : t.field === "delay"
+            ? d.retirementDelay
+            : t.field === "coverageStart"
+              ? d.coverageDelay
+              : t.field === "defaultEmployeePct" && d.retirementEnrollment === "none"
+                ? 0
+                : t.field === "defaultPlanId" && d.medical === "waived"
+                  ? "Waived"
+                  : undefined;
+      if (value !== undefined && JSON.stringify(effectiveValue(t)) !== JSON.stringify(value)) {
+        t.editedValue = value;
+        t.resolved = true;
+      }
+    }
+  }
   return { ...review, terms, confirmed: true };
 }

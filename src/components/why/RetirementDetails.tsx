@@ -1,6 +1,6 @@
 import { formatMoney } from "@/components/stub";
 import {
-  projectVesting,
+  projectCalcVesting,
   retirementFundingCurve,
   type CalcResult,
   type Offer,
@@ -13,6 +13,8 @@ import { niceTicks, tickMoney, yAxisLeft } from "./chartKit";
 function FundingChart({ offer, result }: { offer: Offer; result: OfferResult }) {
   const [ref, width] = useElementWidth<HTMLDivElement>(500);
   const W = Math.max(280, width);
+  const salaryDefault = result.default.regularPay ?? result.default,
+    salaryRecommended = result.recommended.regularPay ?? result.recommended;
   const points = retirementFundingCurve(offer, [
     result.default.employeePct,
     result.recommended.employeePct,
@@ -74,19 +76,19 @@ function FundingChart({ offer, result }: { offer: Offer; result: OfferResult }) 
           fill="none"
         />
         {[
-          { label: "Default", calc: result.default, color: "var(--ink)" },
-          { label: "Suggested", calc: result.recommended, color: "var(--carbon)" },
+          { label: "Default", calc: salaryDefault, color: "var(--ink)" },
+          { label: "Suggested", calc: salaryRecommended, color: "var(--carbon)" },
         ].map((m) => (
           <circle
             key={m.label}
             cx={x(m.calc.employeePct)}
-            cy={y(m.calc.retirementFunding!.baseline)}
+            cy={y(m.calc.retirementFunding?.baseline ?? m.calc.employerMatch)}
             r="4"
             fill={m.color}
           >
             <title>
-              {m.label} {m.calc.employeePct}%: {formatMoney(m.calc.retirementFunding!.baseline)}{" "}
-              baseline
+              {m.label} {m.calc.employeePct}%:{" "}
+              {formatMoney(m.calc.retirementFunding?.baseline ?? m.calc.employerMatch)} baseline
             </title>
           </circle>
         ))}
@@ -106,7 +108,8 @@ function FundingChart({ offer, result }: { offer: Offer; result: OfferResult }) 
         </text>
       </svg>
       <p className="m-0 text-xs text-ink-soft">
-        Solid: fixed + earned match. {hasRange ? "Shaded: possible discretionary funding. " : ""}
+        Solid: salary-based fixed + earned match; bonus funding is listed separately.{" "}
+        {hasRange ? "Shaded: possible discretionary funding. " : ""}
         Dots: defaults {result.default.employeePct}%, suggested {result.recommended.employeePct}%.{" "}
         Employee dollars stop at applicable limits. Unknown components are omitted from the line.
       </p>
@@ -125,7 +128,7 @@ export function RetirementDetails({
 }) {
   const funding = calc.retirementFunding!,
     target = result.retirementTarget!;
-  const projection = projectVesting(offer, calc.employee401k);
+  const projection = projectCalcVesting(offer, calc);
   return (
     <div className="space-y-4" data-testid="retirement-details">
       <p className="m-0">

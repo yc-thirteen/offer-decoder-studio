@@ -31,7 +31,7 @@ export function MatchVestingPanel() {
         <>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
             {ready.map((stub) => {
-              if (stub.offer!.retirement.contributions)
+              if (stub.offer!.retirement.contributions || stub.offer!.bonuses)
                 return (
                   <section key={stub.slot} className="min-w-0" data-match-offer={stub.slot}>
                     <h4 className="m-0 mb-3 text-base font-semibold">{names[stub.slot]}</h4>
@@ -85,7 +85,7 @@ export function MatchVestingPanel() {
               );
             })}
           </div>
-          {ready.some((s) => !s.offer!.retirement.contributions) ? (
+          {ready.some((s) => !s.offer!.retirement.contributions && !s.offer!.bonuses) ? (
             <p className="m-0 mt-6 max-w-prose text-sm text-ink-soft">
               The line is what the employer adds to your 401(k) in a year at each contribution. It
               bends where a match tier ends and goes flat once you have the whole match. Vesting is

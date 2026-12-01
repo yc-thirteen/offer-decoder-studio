@@ -68,7 +68,13 @@ export function PlainSummary() {
   const single =
     singleOfferSummary(view, state.electionsMode) ??
     (state.electionsMode === "custom" ||
-    view.stubs.some((s) => s.limitations?.length || s.offer?.retirement.contributions)
+    view.stubs.some(
+      (s) =>
+        s.limitations?.length ||
+        s.offer?.retirement.contributions ||
+        s.offer?.bonuses ||
+        s.offer?.defaults,
+    )
       ? customComparisonSummary(view)
       : null);
   if (!request)

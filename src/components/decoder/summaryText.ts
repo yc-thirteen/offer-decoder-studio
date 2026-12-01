@@ -24,20 +24,29 @@ export function singleOfferSummary(view: DecoderView, mode: PlanMode): string | 
   const stub = ready[0]!;
   const calc = mode === "custom" ? stub.calc : stub.result![mode];
   if (!calc) return null;
+  if (calc.cashPayUnknown)
+    return `At ${stub.offer!.employer}, confirm the no-action medical and retirement elections before estimating take-home pay or comparing totals.`;
+  if (calc.medicalCostUnknown)
+    return `At ${stub.offer!.employer}, annual take-home pay can be estimated, but the total comparison is incomplete until outside medical costs or coverage are confirmed.`;
   if (stub.limitations?.length)
     return `At ${stub.offer!.employer}, the partial annual estimate shows ${formatMoney(calc.netPay)} in take-home pay and ${formatMoney(calc.bottomLine)} including modeled savings and medical bills. Recorded benefits and conditions outside these totals are listed in the confirmed terms. This estimate does not establish the full value of the offer.`;
   return (
     `At ${stub.offer!.employer}, estimated annual take-home pay is ${formatMoney(calc.netPay)}. ` +
     `Your retirement and HSA savings, including employer contributions and the assumed future tax adjustment, are ${formatMoney(calc.savingsAfterFutureTax)}. ` +
     `After ${formatMoney(calc.expectedOutOfPocket)} in expected medical bills, the estimated yearly bottom line is ${formatMoney(calc.bottomLine)}. ` +
-    "That total includes savings and assumes all baseline employer retirement funding is retained; it is not cash available to spend."
+    "That total includes savings and assumes all baseline employer retirement funding is retained; it is not cash available to spend. Selected joining payments are counted once, and selected target awards remain at risk."
   );
 }
 
 /** The explain request for the current view, or null unless both offers have results. */
 export function summaryRequest(view: DecoderView, mode: PlanMode): ExplainRequest | null {
   const [a, b] = view.stubs;
-  if (view.stubs.some((s) => s.offer?.retirement.contributions)) return null;
+  if (
+    view.stubs.some(
+      (s) => s.offer?.retirement.contributions || s.offer?.bonuses || s.offer?.defaults,
+    )
+  )
+    return null;
   if (mode === "custom" || !view.winners || !a.offer || !a.result || !b.offer || !b.result)
     return null;
   return buildExplainRequest(

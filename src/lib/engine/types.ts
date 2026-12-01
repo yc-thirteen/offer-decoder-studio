@@ -246,6 +246,69 @@ export interface LifeBenefit {
   supplementalMaxMultiple: number;
 }
 
+export type ConfirmedEligibility = "eligible" | "ineligible" | "unknown";
+export interface Bonus {
+  id: string;
+  name: string;
+  kind: "signing" | "recurring";
+  amount: number;
+  unit: "dollars" | "percent";
+  certainty: "guaranteed" | "at_risk" | "unknown";
+  eligibility: ConfirmedEligibility;
+  included: boolean;
+  award: string;
+  paymentTiming: string;
+  condition: string;
+  repayment: string;
+  /** Explicit contribution rate on an eligible bonus; salary elections are independent. */
+  employeePct: number;
+  employeeEligible: boolean | null;
+  defaultTiming: "before_enrollment" | "after_enrollment" | "unknown";
+  employerRules: Record<
+    string,
+    { eligibility: ConfirmedEligibility; matchMethod: "separate" | "annual_true_up" | "unknown" }
+  >;
+  sourceTermIds: string[];
+}
+export interface EmployerDefaults {
+  medical: "plan" | "waived" | "unknown";
+  outsideCoverage: "uninsured" | "other" | "unknown";
+  /** User-confirmed annual outside premiums plus medical bills; no assumed tax deduction. */
+  outsideAnnualCost: number | null;
+  hsaElectionRequired: boolean | null;
+  hsaActive: boolean | null;
+  retirementEnrollment: "automatic" | "none" | "unknown";
+  retirementDelay: string;
+  coverageDelay: string;
+  dental: "enrolled" | "waived" | "unknown";
+  vision: "enrolled" | "waived" | "unknown";
+  sourceTermIds: string[];
+}
+export interface ComparisonScenario {
+  includeSigning?: boolean;
+}
+export interface BonusResult {
+  items: {
+    id: string;
+    name: string;
+    kind: Bonus["kind"];
+    gross: number;
+    employee401k: number;
+    atRisk: boolean;
+  }[];
+  gross: number;
+  employee401k: number;
+  incrementalNetPay: number;
+  incrementalBottomLine: number;
+  regularNetPay: number;
+  regularEmployee401k: number;
+  regularEmployerFunding: number;
+  joining: boolean;
+  atRiskIncluded: boolean;
+  annualFunding: RetirementFunding;
+  oneTimeFunding: RetirementFunding;
+}
+
 export interface Offer {
   id: string;
   employer: string;
@@ -260,6 +323,8 @@ export interface Offer {
   /** The plan you get if you elect nothing. */
   defaultPlanId: string;
   life: LifeBenefit;
+  bonuses?: Bonus[];
+  defaults?: EmployerDefaults;
 }
 
 export interface Elections {
@@ -269,6 +334,8 @@ export interface Elections {
   accountType: AccountType;
   /** Employee HSA payroll contribution per year; ignored unless the plan is HSA-eligible. */
   employeeHsa: number;
+  hsaActive?: boolean | null;
+  defaultMode?: boolean;
 }
 
 /** Output of the full pay calculation for one offer under one set of elections. */
@@ -302,6 +369,12 @@ export interface CalcResult {
   federalMarginalRate: number;
   /** Federal tax attributed to this job ÷ salary, in percent (e.g. 15.39). */
   federalAverageRateOnJob: number;
+  bonuses?: BonusResult;
+  regularPay?: CalcResult;
+  estimateIssues?: string[];
+  medicalCostUnknown?: boolean;
+  cashPayUnknown?: boolean;
+  hsaFundingUnknown?: boolean;
 }
 
 /** Life insurance sizing (7A slides 27–28). Null when nobody depends on your income. */

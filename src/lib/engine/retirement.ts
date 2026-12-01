@@ -129,7 +129,7 @@ export function retirementContributions(offer: Offer): RetirementContribution[] 
         eligibleCompensation: null,
         eligibility: "eligible",
         condition: "",
-        tiers: offer.retirement.match,
+        tiers: [...offer.retirement.match].sort((a, b) => a.upToPct - b.upToPct),
         vesting: offer.retirement.vesting,
         history: newHireHistory(),
         sourceTermIds: [],
@@ -162,7 +162,7 @@ export function tierMatch(
   return dollars;
 }
 
-function componentFunding(
+export function componentFunding(
   offer: Offer,
   c: RetirementContribution,
   employee: number,

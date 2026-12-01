@@ -16,6 +16,8 @@ import {
   completeBenefitsReview,
   completeBenefitsDetails,
   completeRetirementProjection,
+  bonusDefaultsEditor,
+  bonusDefaultsComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -54,6 +56,8 @@ const VIEWS = [
   { name: "complete benefits review", path: "/", run: completeBenefitsReview },
   { name: "complete benefits details", path: "/", run: completeBenefitsDetails },
   { name: "retirement projection", path: "/", run: completeRetirementProjection },
+  { name: "bonus-defaults-editor", path: "/", run: bonusDefaultsEditor },
+  { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
   { name: "empty", path: "/", run: clearOffers },
   // Every sample with recommended on (the longest stubs: corrected amounts sit beside struck ones).
   ...CASES.slice(1).map((c) => ({
@@ -136,6 +140,17 @@ function inspect() {
     .filter((p) => !hidden(p))
     .map((p) => p.getBoundingClientRect());
   const stubs = [...document.querySelectorAll("[data-stub]")];
+  for (const row of document.querySelectorAll("[data-stub] dl > div")) {
+    const term = row.querySelector(":scope > dt"),
+      amount = row.querySelector(":scope > dd.amount");
+    if (
+      term &&
+      amount &&
+      !hidden(term) &&
+      overlaps(term.getBoundingClientRect(), amount.getBoundingClientRect())
+    )
+      add(`stub amount overlaps its label ${snippet(term.textContent || "")}`);
+  }
 
   // Boxes to check: each line of each visible text node, and each control.
   const items = [];
@@ -254,6 +269,11 @@ async function selfTest(context) {
       top: `${perf.top}px`,
     });
     document.body.append(closed);
+    const financial = document.createElement("dl");
+    financial.style.cssText = "position:absolute;left:20px;top:80px";
+    financial.innerHTML =
+      '<div style="display:grid"><dt style="grid-area:1/1">planted financial overlap</dt><dd class="amount" style="grid-area:1/1;margin:0">$123,456</dd></div>';
+    stub.append(financial);
   });
   const problems = await page.evaluate(inspect);
   await page.close();
@@ -263,6 +283,7 @@ async function selfTest(context) {
     /"planted over the perforation".*overlaps the perforation/,
     /"planted across the stub edge".*crosses its stub's edge/,
     /"planted wide".*runs off the screen/,
+    /stub amount overlaps its label "planted financial overlap"/,
   ];
   const missed = expect.filter((re) => !problems.some((p) => re.test(p)));
   if (problems.some((p) => p.includes("planted hidden disclosure text")))

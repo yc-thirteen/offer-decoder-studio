@@ -106,7 +106,10 @@ export function checklistSentence(
       return `The default ${planName(offer, d.planId)} costs more than ${better.name} at every level of medical spending.`;
     }
     case "open-hsa": {
-      if (isZero(r.employeeHsa)) return null;
+      if (isZero(r.employeeHsa))
+        return r.hsaActive && offer.defaults?.hsaElectionRequired
+          ? `Actively elect the HSA even at $0 to receive the employer deposit, subject to the confirmed plan conditions.`
+          : null;
       const limit = formatMoney(HSA_LIMIT[profile.coverage]);
       const employerHsa = result.recommended.employerHsa;
       const reach = isZero(employerHsa)

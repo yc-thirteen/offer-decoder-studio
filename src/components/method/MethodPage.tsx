@@ -193,6 +193,30 @@ export function MethodPage() {
             compensation limits. If a discretionary award could exceed a limit, its available
             allocation stays unknown until confirmed with the plan.
           </p>
+          <h3>Bonuses and no-action elections</h3>
+          <p>
+            Bonuses are separate from regular salary. Guaranteed and at-risk awards retain their
+            payment conditions, performance-year labels, and repayment terms. Target awards start
+            excluded and can be selected explicitly. The normal annual comparison excludes joining
+            payments; the joining-payment illustration adds selected one-time cash once. These are
+            full-year illustrations using the supported tax parameters, not forecasts of your first
+            calendar year.
+          </p>
+          <p>
+            Selected bonus cash enters the same income and payroll tax calculation as salary. Bonus
+            deferrals and employer funding require confirmed plan eligibility and matching rules.
+            Salary and bonus contributions share applicable limits; unresolved payment-order
+            allocation is not guessed. The monthly budget uses regular salary, and bonus cash
+            remains separate. Vesting projections repeat annual funding but credit selected
+            joining-payment funding once.
+          </p>
+          <p>
+            The defaults describe making no elections: medical may be waived, an HSA election may be
+            inactive, and retirement auto-enrollment may start after a wait. Waiting periods are
+            relative callouts; annual totals illustrate ongoing settings. Unknown coverage costs
+            keep the total incomplete. Without other insurance, medical spending is self-pay with no
+            insurance cap.
+          </p>
           <h3>The 401(k) match</h3>
           <p>
             A match is a set of bands of your pay. &ldquo;100% on the first 3%, then 50% on the next
@@ -202,8 +226,8 @@ export function MethodPage() {
           </p>
           <h3>The employer&apos;s HSA deposit</h3>
           <p>
-            The deposit only counts if the plan you choose is HSA-eligible. Choose a different plan
-            and it is gone.
+            The deposit requires an HSA-eligible plan and any confirmed active-election requirement.
+            Electing the HSA at $0 can preserve employer funding; doing nothing may forfeit it.
           </p>
           <h3>Vesting</h3>
           <p>

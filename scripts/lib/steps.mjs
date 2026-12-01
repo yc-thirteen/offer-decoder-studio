@@ -167,3 +167,75 @@ export function clearOffers(page) {
     "Clear offers button",
   );
 }
+
+/** Fictional opt-in choices exercise bonus tax, delayed enrollment and HSA defaults. */
+export async function bonusDefaultsEditor(page) {
+  await completeBenefitsReview(page);
+  const stub = page.locator('[data-slot="0"]');
+  await stub
+    .locator("summary")
+    .filter({ hasText: /^Bonuses$/ })
+    .click();
+  await stub.getByLabel("Bonus name").first().waitFor();
+  await stub
+    .locator("summary")
+    .filter({ hasText: /^What happens if I do nothing\?$/ })
+    .click();
+  await stub.getByLabel("No-action medical election").waitFor();
+}
+export async function bonusDefaultsComparison(page) {
+  await completeRetirementProjection(page);
+  const stub = page.locator('[data-slot="0"]');
+  await stub.getByRole("button", { name: "Edit offer", exact: true }).click();
+  await stub
+    .locator("summary")
+    .filter({ hasText: /^Bonuses$/ })
+    .click();
+  const signing = stub.getByRole("group", { name: "Signing bonus", exact: true });
+  await signing.getByLabel("Bonus guarantee").selectOption("guaranteed");
+  await signing.getByLabel("Eligibility for this award").selectOption("eligible");
+  await signing
+    .locator("summary")
+    .filter({ hasText: /^Conditions and retirement contributions$/ })
+    .click();
+  await signing
+    .getByLabel("Bonus eligible for employee 401(k) contributions", { exact: true })
+    .selectOption("yes");
+  await signing.getByLabel("Your elected bonus 401(k) contribution (%)", { exact: true }).fill("4");
+  await signing
+    .getByLabel("Bonus payment relative to auto-enrollment", { exact: true })
+    .selectOption("before_enrollment");
+  for (const name of ["Basic retirement account", "Retirement plan"])
+    await signing.getByLabel(`${name}: bonus eligible`, { exact: true }).selectOption("eligible");
+  await signing
+    .getByLabel("Retirement plan: bonus matching method", { exact: true })
+    .selectOption("separate");
+  await signing
+    .getByLabel("Variable retirement account: bonus eligible", { exact: true })
+    .selectOption("ineligible");
+  const target = stub.getByRole("group", { name: "Annual target bonus", exact: true }).first();
+  await target.getByLabel("Eligibility for this award").selectOption("eligible");
+  await target.getByRole("checkbox", { name: /Include this award/ }).check();
+  await target
+    .locator("summary")
+    .filter({ hasText: /^Conditions and retirement contributions$/ })
+    .click();
+  await target
+    .getByLabel("Bonus eligible for employee 401(k) contributions", { exact: true })
+    .selectOption("no");
+  await target
+    .getByLabel("Bonus payment relative to auto-enrollment", { exact: true })
+    .selectOption("after_enrollment");
+  for (const name of ["Basic retirement account", "Retirement plan", "Variable retirement account"])
+    await target.getByLabel(`${name}: bonus eligible`, { exact: true }).selectOption("ineligible");
+  await stub.getByLabel(/^I have checked/).check();
+  await stub.getByRole("button", { name: "Confirm terms and calculate" }).click();
+  await stub.getByRole("button", { name: "Edit offer", exact: true }).waitFor();
+  await page
+    .getByRole("radio", { name: "Include joining payments", exact: true })
+    .locator("..")
+    .click();
+  await stub.getByTestId("bonus-default-details").waitFor();
+  if (!(await stub.textContent()).includes("AT RISK"))
+    throw new Error("At-risk bonus label was not rendered");
+}

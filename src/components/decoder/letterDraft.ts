@@ -12,6 +12,7 @@ import {
   type ExtractionReview,
 } from "../../../supabase/functions/_shared/extractionReview";
 import { projectMedicalPlans } from "../../../supabase/functions/_shared/reviewProjection";
+import { rewardsFromReview } from "./rewardsDraft";
 import { groupDigits } from "./profileFormat";
 import { retirementDraftFromReview } from "./retirementDraft";
 import {
@@ -138,6 +139,7 @@ export function draftFromLetter(
     ),
   };
   if (extraction && !extraction.legacy) {
+    Object.assign(draft, rewardsFromReview(extraction));
     const retirementComponents = retirementDraftFromReview(extraction);
     if (retirementComponents) {
       draft.retirementComponents = retirementComponents;

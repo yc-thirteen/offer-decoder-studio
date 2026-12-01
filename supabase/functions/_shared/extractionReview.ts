@@ -100,6 +100,8 @@ export interface ReviewTerm extends SourceTerm {
   originalContext?: TermContext;
   /** Local confirmation binding; source validation never accepts this from a model. */
   retirementModeled?: boolean;
+  bonusModeled?: boolean;
+  defaultModeled?: boolean;
 }
 export interface ExtractionReview {
   version: 1;
@@ -528,7 +530,8 @@ export function reviewLimitations(review: ExtractionReview): string[] {
       value !== false &&
       value !== 0 &&
       excluded.has(t.category) &&
-      !t.retirementModeled
+      !t.retirementModeled &&
+      !t.bonusModeled
     )
       notes.add(
         `${BENEFIT_CATEGORIES[t.category]} are recorded but not included in this estimate.`,
@@ -572,6 +575,7 @@ export function reviewLimitations(review: ExtractionReview): string[] {
       );
     if (
       usableTerm(t) &&
+      !t.defaultModeled &&
       (t.category === "enrollment" ||
         (t.category === "vesting" && !t.retirementModeled) ||
         t.category === "hsa") &&
@@ -615,7 +619,7 @@ export function reviewLimitations(review: ExtractionReview): string[] {
   const startYear = match ? Number(match[1]) : null;
   if (start)
     notes.add(
-      "The start date is recorded; salary, premiums, and contribution timing still use a full-year estimate.",
+      "The source start date is retained for context. Totals illustrate a full year; waiting periods are shown separately.",
     );
   const guideYears = new Set(
     review.terms.flatMap((t) =>
@@ -634,7 +638,7 @@ export function reviewLimitations(review: ExtractionReview): string[] {
     );
   if (startYear && startYear !== 2026)
     notes.add(
-      `The calculator uses 2026 tax parameters; the ${startYear} start is recorded for later timing support.`,
+      `The calculator uses 2026 tax parameters; the ${startYear} start date does not change the supported tax parameters.`,
     );
   return [...notes];
 }

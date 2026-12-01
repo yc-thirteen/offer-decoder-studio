@@ -24,6 +24,8 @@ import {
   stateTaxRowLabel,
   vestingNote,
 } from "./stubFormat";
+import { RewardsSummary } from "./RewardsSummary";
+import { WAIVED_PLAN_ID, UNKNOWN_PLAN_ID } from "@/lib/engine";
 import { LetterReader } from "./LetterReader";
 import { draftFromLetter, type LetterReview } from "./letterDraft";
 import { OfferEditor } from "./OfferEditor";
@@ -88,19 +90,30 @@ function FilledStub({
   corrected: boolean;
 }) {
   const { offer, divisor } = view;
-  const d = result.default;
-  const r = corrected ? (view.calc ?? result.recommended) : result.recommended;
-  const now = view.calc ?? (corrected ? r : d);
+  const selectedD = result.default;
+  const selectedR = corrected ? (view.calc ?? result.recommended) : result.recommended;
+  const selectedNow = view.calc ?? (corrected ? selectedR : selectedD);
+  const d = divisor !== 1 ? (selectedD.regularPay ?? selectedD) : selectedD;
+  const r = divisor !== 1 ? (selectedR.regularPay ?? selectedR) : selectedR;
+  const now = divisor !== 1 ? (selectedNow.regularPay ?? selectedNow) : selectedNow;
   const perPaycheck = divisor !== 1;
 
-  const amount = (key: NumericKey, sign = 1) => (
-    <Amount
-      value={(sign * d[key]) / divisor}
-      next={(sign * r[key]) / divisor}
-      corrected={corrected}
-      cents={perPaycheck}
-    />
-  );
+  const amount = (key: NumericKey, sign = 1) =>
+    key === "employerMatch" &&
+    now.retirementFunding?.components.some((c) => c.kind === "match" && c.baseline === null) ? (
+      <span>Unknown</span>
+    ) : now.cashPayUnknown && key !== "grossPay" ? (
+      <span>Unknown</span>
+    ) : corrected && d.cashPayUnknown ? (
+      <Amount value={(sign * r[key]) / divisor} cents={perPaycheck} />
+    ) : (
+      <Amount
+        value={(sign * d[key]) / divisor}
+        next={(sign * r[key]) / divisor}
+        corrected={corrected}
+        cents={perPaycheck}
+      />
+    );
   const changed = (key: keyof CalcResult) => corrected && d[key] !== r[key];
 
   const plan = offer.healthPlans.find((p) => p.id === now.planId);
@@ -115,10 +128,23 @@ function FilledStub({
     <>
       {perPaycheck && (
         <p className="m-0 mb-2 text-sm text-ink-soft">
-          Per paycheck, {offer.payPeriods} paychecks a year
+          {selectedNow.bonuses ? "Regular salary per paycheck" : "Per paycheck"}, {offer.payPeriods}{" "}
+          paychecks a year
         </p>
       )}
       <dl className="m-0">
+        {now.bonuses ? (
+          <>
+            <LineItem label="Base salary" amount={<Amount value={offer.salary / divisor} />} />
+            {now.bonuses.items.map((b) => (
+              <LineItem
+                key={b.id}
+                label={`${b.name}${b.atRisk ? " (at risk)" : ""}`}
+                amount={<Amount value={b.gross} />}
+              />
+            ))}
+          </>
+        ) : null}
         <LineItem label="Gross pay" amount={amount("grossPay")} />
         <LineItem
           label={
@@ -134,7 +160,15 @@ function FilledStub({
         <LineItem
           label={
             <>
-              Health plan: <Elected changed={changed("planId")}>{plan?.name ?? now.planId}</Elected>
+              Health plan:{" "}
+              <Elected changed={changed("planId")}>
+                {plan?.name ??
+                  (now.planId === WAIVED_PLAN_ID
+                    ? "Employer coverage waived"
+                    : now.planId === UNKNOWN_PLAN_ID
+                      ? "Default needs confirmation"
+                      : now.planId)}
+              </Elected>
             </>
           }
           amount={amount("healthPremium")}
@@ -191,7 +225,12 @@ function FilledStub({
             }
           />
         )}
-        {showHsaDeposit && <LineItem label="HSA deposit" amount={amount("employerHsa")} />}
+        {showHsaDeposit && (
+          <LineItem
+            label="HSA deposit"
+            amount={now.hsaFundingUnknown ? <span>Unknown</span> : amount("employerHsa")}
+          />
+        )}
       </dl>
       {now.retirementFunding?.components.some((c) => c.kind === "discretionary") ? (
         <p className="text-sm">
@@ -211,12 +250,15 @@ function FilledStub({
           amount={amount("savingsAfterFutureTax")}
           note="Your contributions plus the employer's; these are savings, not take-home cash. Traditional retirement dollars use an assumed 15% future tax rate."
         />
-        <LineItem label="Expected medical bills" amount={amount("expectedOutOfPocket", -1)} />
+        <LineItem
+          label={now.planId === WAIVED_PLAN_ID ? "Expected health costs" : "Expected medical bills"}
+          amount={now.medicalCostUnknown ? <span>Unknown</span> : amount("expectedOutOfPocket", -1)}
+        />
         <LineItem
           variant="grand"
           rule="heavy"
           label={perPaycheck ? "Your bottom line per paycheck" : "Your yearly bottom line"}
-          amount={amount("bottomLine")}
+          amount={now.medicalCostUnknown ? <span>Incomplete</span> : amount("bottomLine")}
         />
       </dl>
       <p className="m-0 mt-3 text-sm text-ink-soft">
@@ -421,6 +463,7 @@ export function OfferStub({
       ) : (
         <EmptyStub perPaycheck={perPaycheck} />
       )}
+      {!open && offer ? <RewardsSummary view={view} /> : null}
     </StubShell>
   );
 }

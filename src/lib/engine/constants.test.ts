@@ -12,7 +12,18 @@ function keysOf<T>() {
 }
 
 // Optional component-model outputs have their own oracle; legacy JSON stays unchanged.
-const CALC_KEYS = keysOf<Omit<CalcResult, "retirementFunding">>()([
+const CALC_KEYS = keysOf<
+  Omit<
+    CalcResult,
+    | "retirementFunding"
+    | "bonuses"
+    | "estimateIssues"
+    | "medicalCostUnknown"
+    | "hsaFundingUnknown"
+    | "regularPay"
+    | "cashPayUnknown"
+  >
+>()([
   "planId",
   "employeePct",
   "accountType",
