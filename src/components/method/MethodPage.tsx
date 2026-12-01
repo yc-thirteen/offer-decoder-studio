@@ -10,7 +10,6 @@ import {
   LIFE,
   LIMIT_401K,
   RETIREMENT_TAX_RATE,
-  ROTH_MAX_MARGINAL,
   SS_WAGE_CAP,
   TARGET_SAVINGS_RATE,
 } from "@/lib/engine";
@@ -69,7 +68,6 @@ const headCell = "border-b-2 border-ink py-2 pr-4 align-bottom font-semibold las
 export function MethodPage() {
   const ret = formatRate(RETIREMENT_TAX_RATE);
   const keep = formatRate(1 - RETIREMENT_TAX_RATE);
-  const roth = formatRate(ROTH_MAX_MARGINAL);
   const target = formatRate(TARGET_SAVINGS_RATE);
 
   return (
@@ -107,10 +105,10 @@ export function MethodPage() {
           </Formula>
           <p>
             Savings in your name after future tax is your traditional 401(k) plus the employer
-            baseline employer retirement funding, times {keep} (using an assumed {ret} tax rate at
-            withdrawal), plus your Roth 401(k), your HSA contributions, and the employer&apos;s HSA
-            deposit. Roth and HSA dollars aren&apos;t taxed again when you spend them as the rules
-            allow.
+            retirement funding, times one minus your assumed combined withdrawal tax rate (initially{" "}
+            {ret}, keeping {keep}). You can change that assumption in the Roth comparison. Then add
+            your Roth 401(k), your HSA contributions, and the employer&apos;s HSA deposit. Roth and
+            HSA dollars aren&apos;t taxed again when you spend them as the rules allow.
           </p>
           <p>
             This total is not cash available to spend. It includes savings and assumes you keep the
@@ -126,8 +124,8 @@ export function MethodPage() {
           <h3>Pre-tax deductions</h3>
           <p>
             Your health premium and any HSA contribution you make through payroll come out before
-            every tax: federal income tax, Social Security, Medicare, and state tax. This is the
-            section 125 rule.
+            federal income tax, Social Security and Medicare under the modeled section 125 rule.
+            State exclusions and your selected local tax base can differ.
           </p>
           <p>
             A traditional 401(k) comes out before income tax only. You still pay Social Security and
@@ -172,10 +170,26 @@ export function MethodPage() {
             states and DC, choose &ldquo;Somewhere else&rdquo; and type a flat rate.
           </p>
           <h3>Net pay</h3>
+          <p>
+            County/city tax is entered manually in each offer. Choose a combined flat rate and
+            whether it applies to state taxable income, wages after pre-tax deductions, payroll
+            wages before 401(k), or gross wages. For state taxable income on a joint return, the
+            local estimate is the rate times the increase in household state taxable income. Blank
+            means excluded; enter 0 when none applies. Jurisdiction lookup, graduated local rates
+            and workplace/residence credits are not automatic. Use the rate applicable to your
+            living and working situation. The selected state remains the single state used for the
+            state-tax estimate; cross-state tax returns are outside this illustration.
+          </p>
           <Formula>
             Net pay = salary − your 401(k) − health premium − your HSA contribution − federal tax −
-            Social Security − Medicare − state tax
+            Social Security − Medicare − state tax − county/city tax
           </Formula>
+          <p>
+            The extra $1,000 pay example recalculates all applicable taxes while holding dollar
+            deductions and other compensation fixed. HSA savings compare the same pay with and
+            without the employee payroll HSA contribution. These use actual modeled brackets,
+            phase-outs and payroll caps; the federal bracket chart remains federal-only.
+          </p>
           <p>Per paycheck is net pay divided by the number of paychecks in the year.</p>
         </Section>
 
@@ -295,9 +309,16 @@ export function MethodPage() {
               the savings target or debt and cash-buffer priorities call for it.
             </li>
             <li>
-              Pick Roth if the plan offers it and your federal marginal rate is {roth} or less. You
-              pay tax at a low rate now instead of a likely higher one later. Otherwise pick
-              traditional.
+              Compare the current income tax saved by traditional contributions with your assumed
+              future combined withdrawal-tax rate. The break-even rate is total current tax saved
+              divided by the employee contribution, including applicable state and manual local
+              taxes. Traditional does not save Social Security or Medicare tax. The suggested
+              account type is conditional on that assumption; either available type can be chosen in
+              My plan. At equal take-home cost, the illustration puts the traditional tax savings
+              toward a larger employee contribution. It assumes equal investment growth and
+              qualified withdrawals, and excludes employer funding; keep the full match before
+              reducing contributions. Strong expected income growth early in a career can be a
+              reason to consider Roth, but age does not determine a future tax rate.
             </li>
           </ol>
         </Section>

@@ -83,8 +83,16 @@ describe("Method page", () => {
         "Taxes 4B, slide 47; Insurance 7A, slide 36",
       ],
       ["Retirement savings target", /15% of pay/, "Retirement 7B, slides 24 and 49"],
-      ["Tax rate in retirement", /^15%$/, "Retirement 7B, slide 7"],
-      ["Roth or traditional", /12% or less/, "Retirement 7B, slide 40"],
+      [
+        "Tax rate in retirement",
+        /^15% initially; editable combined withdrawal-tax assumption$/,
+        "Retirement 7B, slide 7; adjustable illustration",
+      ],
+      [
+        "Roth or traditional",
+        /Compare current federal, state and local tax savings/,
+        "Retirement 7B, slides 7 and 40; employee-only tax comparison",
+      ],
       ["Markup on life insurance", /20% through work, 100% on your own/, "Insurance 7A, slide 28"],
       ["Risk aversion", /^3$/, "Insurance 7A, slide 27"],
       [
@@ -118,10 +126,10 @@ describe("Method page", () => {
     expect(text).toMatch(
       /2026 brackets, standard deduction, and exemptions, but leaves out dependents/,
     );
-    expect(text).toMatch(/No local or city income tax/);
+    expect(text).toMatch(/County\/city income tax is a manual flat-rate estimate/);
     expect(text).toMatch(/No HSA catch-up/);
     expect(text).toMatch(/imputed income on group life/);
-    expect(text).toMatch(/taxed at 15% when you take it out in retirement/);
+    expect(text).toMatch(/assumed future combined income tax rate, initially 15%/);
   });
 
   it("explains the bottom line, the marginal method, dominance, and the life formula", () => {
@@ -130,7 +138,7 @@ describe("Method page", () => {
     expect(page).toMatch(
       /Your yearly bottom line = net pay \+ savings in your name after future tax − expected medical bills/,
     );
-    expect(page).toMatch(/times 85%/);
+    expect(page).toMatch(/times one minus your assumed combined withdrawal tax rate/);
     expect(page).toMatch(/minus the tax on your spouse's wages alone/);
     expect(page).toMatch(/costs the same or less at every level of medical spending/);
     expect(page).toMatch(/Share worth insuring = 1 − \(markup ÷ risk aversion\)/);

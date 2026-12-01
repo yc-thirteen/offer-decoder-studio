@@ -4,7 +4,7 @@
  * Rates the engine keeps as 0–1 (match rate, coinsurance, custom state rate) are typed
  * as percents. Kept apart from the component so it is testable and fast-refresh safe.
  */
-import type { HealthPlan, MatchTier, Offer, StateCode, Vesting } from "@/lib/engine";
+import type { HealthPlan, LocalTax, MatchTier, Offer, StateCode, Vesting } from "@/lib/engine";
 import { groupDigits } from "./profileFormat";
 import {
   componentDraft,
@@ -61,6 +61,9 @@ export interface OfferDraft {
   state: StateCode | "";
   customStatePct: string;
   customStateExact?: number | undefined;
+  localTaxPct?: string;
+  localTaxBasis?: LocalTax["basis"];
+  localTaxExact?: number;
   salary: string;
   payPeriods: string;
   defaultEmployeePct: string;
@@ -151,6 +154,13 @@ export function draftFromOffer(offer: Offer): OfferDraft {
     state: offer.state,
     customStatePct: offer.customStateRate !== undefined ? rateToPct(offer.customStateRate) : "",
     customStateExact: offer.customStateRate,
+    ...(offer.localTax
+      ? {
+          localTaxPct: num(offer.localTax.rate * 100),
+          localTaxBasis: offer.localTax.basis,
+          localTaxExact: offer.localTax.rate,
+        }
+      : {}),
     salary: groupDigits(offer.salary),
     payPeriods: String(offer.payPeriods),
     defaultEmployeePct: num(offer.retirement.defaultEmployeePct),
@@ -275,6 +285,27 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       "Type the state's flat income tax rate, 0 to 15%.",
     );
     if (p !== null) customStateRate = pctToRate(d.customStatePct, d.customStateExact, p);
+  }
+
+  let localTax: LocalTax | undefined;
+  if (d.localTaxPct?.trim()) {
+    const p = check(
+      "localTaxPct",
+      parseNumber(d.localTaxPct),
+      (n) => Number.isFinite(n) && n <= 15,
+      "Enter a county/city tax rate from 0 to 15%, or leave it blank.",
+    );
+    const basis = d.localTaxBasis ?? "state_taxable";
+    if (!["state_taxable", "federal_wages", "payroll_wages", "gross"].includes(basis))
+      errors["localTaxBasis"] = "Choose the income base for this manual tax estimate.";
+    if (p !== null)
+      localTax = {
+        rate:
+          d.localTaxExact !== undefined && d.localTaxPct.trim() === num(d.localTaxExact * 100)
+            ? d.localTaxExact
+            : p / 100,
+        basis,
+      };
   }
 
   const defaultEmployeePct = check(
@@ -461,6 +492,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
     city,
     state: d.state,
     ...(customStateRate !== undefined ? { customStateRate } : {}),
+    ...(localTax ? { localTax } : {}),
     salary: salary!,
     payPeriods: payPeriods!,
     retirement: {

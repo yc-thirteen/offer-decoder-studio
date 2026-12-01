@@ -18,7 +18,6 @@ ADDL_MEDICARE_THRESHOLD = {"single": 200000, "mfj": 250000}
 LIMIT_401K = 24500
 HSA_LIMIT = {"self": 4400, "family": 8750}
 TARGET_SAVINGS_RATE = 0.15
-ROTH_MAX_MARGINAL = 0.12
 RETIREMENT_TAX_RATE = 0.15   # Lecture 7B slide 7: tau_R = 15%
 STATE_RATES = {"IL": 0.0495, "TX": 0, "FL": 0, "WA": 0, "NV": 0, "TN": 0, "SD": 0, "WY": 0, "AK": 0, "NH": 0}
 LIFE = {"employerMarkup": 0.20, "individualMarkup": 1.00, "riskAversion": 3,
@@ -166,7 +165,7 @@ def calculate(offer, profile, elections):
     savings = k_dollars + match + hsa_emp + e_hsa
     # Traditional 401(k) dollars and the employer match are taxed on withdrawal; Roth and HSA
     # (used for medical bills) are not. Value them after tax so the bottom line is apples to apples.
-    savings_after_tax = (trad + match) * (1 - RETIREMENT_TAX_RATE) + (k_dollars - trad) + hsa_emp + e_hsa
+    savings_after_tax = (trad + match) * (1 - profile.get("retirementTaxRate", RETIREMENT_TAX_RATE)) + (k_dollars - trad) + hsa_emp + e_hsa
     return {
         "planId": plan["id"], "employeePct": elections["employeePct"], "accountType": elections["accountType"],
         "grossPay": r2(sal), "employee401k": r2(k_dollars), "hitsLimit401k": sal * elections["employeePct"] / 100 > LIMIT_401K, "traditional401k": r2(trad), "roth401k": r2(k_dollars - trad),
@@ -198,7 +197,17 @@ def recommend(offer, profile):
     if plan["hsaEligible"] and ready:
         hsa = max(0, HSA_LIMIT[profile["coverage"]] - employer_hsa(plan))
     probe = calculate(offer, profile, {"planId": plan["id"], "employeePct": pct, "accountType": "traditional", "employeeHsa": hsa})
-    roth = offer["retirement"]["rothAvailable"] and probe["federalMarginalRate"] <= ROTH_MAX_MARGINAL
+    # Approved batch-four policy: effective tax relief over the whole contribution,
+    # rather than the old federal-only bracket threshold. No FICA relief from 401(k).
+    k = probe["employee401k"]
+    other = profile.get("otherHouseholdWages", 0) if profile["filingStatus"] == "mfj" else 0
+    wages = offer["salary"] - plan["premium"] - hsa
+    deduction = STD_DEDUCTION[profile["filingStatus"]]
+    relief = income_tax(max(0, wages + other - deduction), profile["filingStatus"]) - income_tax(max(0, wages - k + other - deduction), profile["filingStatus"])
+    state_rate = offer["customStateRate"] if offer["state"] == "OTHER" else STATE_RATES[offer["state"]]
+    relief += state_rate * k
+    future = profile.get("retirementTaxRate", RETIREMENT_TAX_RATE)
+    roth = offer["retirement"]["rothAvailable"] and k > 0 and (future * k - relief) > 0.005
     return {"planId": plan["id"], "employeePct": pct, "accountType": "roth" if roth else "traditional", "employeeHsa": hsa}
 
 

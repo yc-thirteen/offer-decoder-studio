@@ -4,19 +4,14 @@
  * default_elections() in harness/reference/engine.py. Dollar outputs are rounded to
  * cents exactly like engine.py's r2().
  */
-import { LIMIT_401K, RETIREMENT_TAX_RATE } from "./constants";
+import { LIMIT_401K } from "./constants";
+import { jobTaxes } from "./jobTax";
+import { retirementTaxRate } from "./taxImpact";
 import { outOfPocket } from "./health";
 import { employee401kDollars, employerMatch, retirementFunding } from "./retirement";
 import { WAIVED_PLAN_ID, UNKNOWN_PLAN_ID, healthElection } from "./defaults";
 import { bonusFunding, selectedBonuses } from "./bonuses";
-import {
-  federalMarginalRate,
-  federalTaxOnJob,
-  medicareTax,
-  socialSecurityTax,
-  stateIncomeTax,
-  stateWages,
-} from "./tax";
+import { federalMarginalRate } from "./tax";
 import type {
   CalcResult,
   ComparisonScenario,
@@ -101,14 +96,15 @@ function calculateCore(
   const sec125 = health.premium + hsaEmp;
   // A traditional 401(k) is pre-tax for income tax only.
   const fedWages = sal - trad - sec125;
-  const fed = federalTaxOnJob(fedWages, other, status);
-  const payrollWages = sal - sec125;
-  const ss = socialSecurityTax(payrollWages);
-  const medicare = medicareTax(payrollWages, other, status);
-  const stWages = stateWages(offer.state, fedWages, trad, hsaEmp);
-  const state = stateIncomeTax(stWages, other, status, offer.state, offer.customStateRate);
+  const taxes = jobTaxes(offer, profile, {
+    grossPay: sal,
+    traditional401k: trad,
+    healthPremium: health.premium,
+    employeeHsa: hsaEmp,
+  });
+  const { federal: fed, socialSecurity: ss, medicare, state } = taxes;
 
-  const net = sal - k - health.premium - hsaEmp - fed - ss - medicare - state;
+  const net = sal - k - health.premium - hsaEmp - taxes.total;
   const match = funding?.match ?? employerMatch(offer, k);
   const employer = funding?.baseline ?? match;
   const eHsa = health.employerHsa;
@@ -118,7 +114,7 @@ function calculateCore(
   const savings = k + employer + hsaEmp + eHsa;
   // Traditional dollars and the match are taxed on withdrawal (7B slide 7); Roth and HSA are not.
   const savingsAfterTax =
-    (trad + employer) * (1 - RETIREMENT_TAX_RATE) + (k - trad) + hsaEmp + eHsa;
+    (trad + employer) * (1 - retirementTaxRate(profile)) + (k - trad) + hsaEmp + eHsa;
 
   return {
     planId: elections.planId,
@@ -135,6 +131,10 @@ function calculateCore(
     socialSecurity: r2(ss),
     medicare: r2(medicare),
     stateIncomeTax: r2(state),
+    ...(offer.localTax ? { localIncomeTax: r2(taxes.local) } : {}),
+    ...(profile.retirementTaxRate !== undefined
+      ? { assumedRetirementTaxRate: profile.retirementTaxRate }
+      : {}),
     netPay: r2(net),
     netPayPerPaycheck: r2(offer.payPeriods > 0 ? net / offer.payPeriods : net),
     employerMatch: r2(match),

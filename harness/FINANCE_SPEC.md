@@ -16,8 +16,8 @@ Lecture references: 4B = Taxes, 7A = Insurance, 7B = Retirement (Pascal Noel, Pe
 | 401(k) employee limit                    | 24,500                                                                                                         | 7B slide 33                        |
 | HSA limit (employee + employer combined) | 4,400 self, 8,750 family                                                                                       | 4B slide 47, 7A slide 36           |
 | Retirement savings target                | 15% of pay, employee + employer                                                                                | 7B slides 24, 49                   |
-| Tax rate in retirement                   | 15%                                                                                                            | 7B slide 7                         |
-| Roth threshold                           | Roth if federal marginal rate ≤ 12%                                                                            | 7B slide 40                        |
+| Tax rate in retirement                   | Editable combined withdrawal-tax assumption, initially 15%                                                     | 7B slide 7; batch-four policy      |
+| Roth comparison                          | Current income-tax savings / employee contribution = break-even future combined rate                           | 7B slides 7, 40; batch-four policy |
 | Life insurance markup                    | 20% through employer, 100% individually                                                                        | 7A slide 28                        |
 | Risk aversion γ                          | 3                                                                                                              | 7A slide 27                        |
 | Human capital                            | wage growth 5%, discount 10%, retire at 67                                                                     | 7A slide 27 (reproduces its $1.6M) |
@@ -38,8 +38,8 @@ Filing statuses supported: single and married filing jointly. Head of household 
 3. Federal wages = salary − traditional 401(k) − section 125.
 4. Federal income tax attributed to this job = tax(federal wages + spouse wages − standard deduction) − tax(spouse wages − standard deduction). Both are floored at 0. This is the marginal method: the job's tax is what it adds to the household bill.
 5. Payroll wages = salary − section 125. Social Security = 6.2% × min(payroll wages, 184,500). Medicare = 1.45% × payroll wages + 0.9% × (household wages above the threshold − spouse wages above the threshold).
-6. State tax = state rate × federal wages. This simplification ignores state exemptions and credits; the Method page must say so.
-7. Net pay = salary − employee 401(k) − premium − employee HSA − federal − Social Security − Medicare − state. Per paycheck = net ÷ pay periods.
+6. State tax uses the existing 2026 state schedule, modeled deductions/exemptions/credits and contribution addbacks in `stateTax.ts`. The legacy fixture oracle covers Illinois's lecture flat rate, zero-tax states and OTHER's entered flat rate. Manual local tax follows batch four below.
+7. Net pay = salary − employee 401(k) − premium − employee HSA − federal − Social Security − Medicare − state − manual county/city tax. Per paycheck = net ÷ pay periods.
 
 ## Employer money
 
@@ -51,7 +51,7 @@ Filing statuses supported: single and married filing jointly. Head of household 
 
 `bottomLine = net pay + savings after future tax − expected out-of-pocket medical costs`
 
-Savings after future tax = (traditional 401(k) + employer match) × (1 − 15%) + Roth 401(k) + employee HSA + employer HSA. The UI label is "Your yearly bottom line", with an explanation available on the Method page.
+Savings after future tax = (traditional 401(k) + baseline employer retirement funding) × (1 − assumed combined retirement tax rate) + Roth 401(k) + employee HSA + employer HSA. The assumption is editable, initially 15%. The UI label is "Your yearly bottom line", with an explanation available on the Method page.
 
 ## Health plans (7A slides 36–37)
 
@@ -66,7 +66,7 @@ Savings after future tax = (traditional 401(k) + employer match) × (1 − 15%) 
 2. "Ready" means an emergency fund and no high-interest debt. If not ready, stop at the full match, with no HSA contribution, and the checklist says to pay down the debt and build the buffer first.
 3. If ready: employee % = max(match cap %, ceil(15 − employer match % at the cap)). Dollars are capped at 24,500, and `hitsLimit401k` is true when the cap binds. HSA employee contribution = tier limit − employer deposit.
 4. Employer defaults are a comparison, not a minimum recommendation. The suggested percentage may be lower when the target or debt/buffer priority calls for it. This is the monthly-plan milestone policy change.
-5. Roth if offered and the federal marginal rate (under traditional elections) is ≤ 12%; otherwise traditional.
+5. Account type is conditional on the editable future combined tax assumption. Current tax relief is the actual modeled tax difference on the entire employee contribution, under traditional versus Roth treatment. Divide relief by the contribution for the break-even future rate. Suggest Roth when available and the assumed future rate is higher; otherwise traditional (including ties). See batch four for the employee-only equal-cash-cost illustration and caveats.
 
 ## Life insurance (7A slides 27–28), only when someone depends on your income
 
@@ -114,7 +114,7 @@ Fixed funding = compensation × fixed rate + flat annual dollars + max(0, compen
 
 For component offers, first seek all matching, then (when ready) the smallest employee contribution that reaches 15% of base salary with fixed funding and earned matching. Round up to the specified payroll increment (default illustration 0.01 percentage points). Stop at the regular employee limit of $24,500 and combined annual additions limit of the lesser of $72,000 or modeled salary. If the increment would exceed a limit, round down and show the savings/full-match shortfall. No catch-ups, other plans, or after-tax employee contributions. Invalid baseline allocations are rejected, not arbitrarily clipped. If a discretionary interval breaches the additions limit, its available upper bound and allocation remain unknown; quoted component ranges remain inspectable.
 
-Baseline employer funding enters retirement savings and the bottom line after the same assumed 15% withdrawal tax. It never enters take-home cash. Monthly retirement savings include employee dollars plus all baseline employer funding. The annual estimate assumes the employer funding is retained; the departure projection shows forfeiture risk separately.
+Baseline employer funding enters retirement savings and the bottom line after the same editable assumed combined withdrawal tax (initially 15%). It never enters take-home cash. Monthly retirement savings include employee dollars plus all baseline employer funding. The annual estimate assumes the employer funding is retained; the departure projection shows forfeiture risk separately.
 
 Vesting projections repeat annual funding for 1, 2, and 3 years at constant salary/elections, current limits, and no growth. New funded amount = annual funding × years, with kept and at-risk amounts computed on the entire accumulated employer amount. Each component has its own schedule; discretionary funding carries its interval through the projection. The scenario assumes each year's eligibility conditions are satisfied as confirmed in the editor and that annual deposits have been credited before departure. Actual deposit timing, partial years, and calendar-year service are deferred to the timing batch.
 
@@ -143,3 +143,19 @@ HSA activation is independent of employee dollars. An active $0 election receive
 The independent reference is `harness/reference/bonuses_defaults.py`, generating `harness/fixtures/bonus-defaults-expected.json` from varied fictional inputs. It uses the Python tax/retirement references and consistent cent rounding. Never hand-edit golden outputs. Source evidence, manual overrides, unresolved fields, and intentional selections remain distinct. Gateway contracts and no-login handlers remain unchanged.
 
 Primary sources: [IRS wages and bonuses](https://www.irs.gov/publications/p15), [IRS taxable income](https://www.irs.gov/publications/p525).
+
+## Batch four: manual local tax, shared tax effects, and Roth comparison
+
+Approved scope: county/city tax is manually entered per offer, never extracted from documents. No jurisdiction database, residence/address extraction, or automatic tax-year/start-date selection is added. Existing 2026 state/federal parameters and the annualized illustration remain in use. The selected state still drives the single-state estimate; cross-state returns remain outside scope.
+
+An optional manual local estimate has a 0–15% rate and a confirmed income base: state taxable income (after modeled exclusions/deductions/exemptions), federal wages (after payroll exclusions, before the standard deduction), payroll wages (before 401(k), after premium/payroll HSA), or gross wages. Blank explicitly excludes local tax; entered zero explicitly confirms none. Input precision is retained. State-taxable local tax on a joint return is rate times the increase in household state taxable income attributable to the job. OTHER uses wages without a state deduction. A combined effective local rate is entered after any applicable workplace/residence credits; no local graduated brackets or credits are computed automatically. Local tax is a separate stub row and enters net pay, selected bonuses, regular monthly cash and all bottom lines through the same unrounded tax function.
+
+The raise illustration adds $1,000 of wages with contribution dollars, premiums, HSA and all other compensation fixed. It recomputes federal, state, local, Social Security and Medicare taxes across brackets, phase-outs and caps. The stated combined rate is the effective rate on those extra dollars. HSA savings compare identical wages and deductions with versus without the actual payroll HSA contribution, including state addbacks and applicable payroll caps. Traditional 401(k) relief excludes FICA because both treatments pay the same payroll taxes. The federal bracket chart remains explicitly federal-only.
+
+The adjustable retirement tax assumption (0–100%, default 15%) means combined federal/state/local income tax on retirement withdrawals, not payroll tax or a forecast. Every traditional employee and baseline employer retirement dollar uses this assumption in after-tax savings and bottom lines. My plan preserves an explicitly chosen account type when the assumption changes. Suggested account type uses the selected bonus scenario and current whole-contribution tax relief instead of the removed federal-only 12% rule. Ties use traditional. The original fictional Chicago new-grad offer now conditionally uses traditional: 12% federal plus 4.95% state relief exceeds the initial 15% future assumption. This approved product-policy change is regenerated in the legacy Python fixtures.
+
+Roth panel: compare the same employee contribution under both tax treatments, show actual current tax relief and break-even future combined rate (relief/contribution), and offer an employee-only equal-take-home-cost illustration. If traditional contribution is C and relief is S, current cash cost and equal-cost Roth contribution are C−S; traditional withdrawal value before growth is C×(1−future rate), versus Roth C−S. Equal growth cancels. This assumes qualified withdrawals and excludes employer contributions and taxes on outside investments. Reducing the Roth contribution can reduce matching; users should preserve the full match, and actual plans still use their actual elected contribution dollars. Age/income-growth guidance is qualitative. A zero contribution has no break-even rate. No-Roth plans remain traditional.
+
+New math uses independent fictional goldens from `harness/reference/tax_roth.py`, including all four local bases, federal bracket crossings, state addbacks/exemption phase-outs, joint households, payroll thresholds, and future-rate/tax-treatment cases. Fixtures must be regenerated, never hand-edited. Extended summaries stay local rather than changing the legacy Gateway contract.
+
+Primary sources: [IRS 401(k) tax treatment](https://www.irs.gov/taxtopics/tc424), [IRS HSA treatment](https://www.irs.gov/publications/p969). Existing state parameters and their documented approximations remain those in `stateTax.ts`.

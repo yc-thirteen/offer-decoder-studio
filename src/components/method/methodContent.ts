@@ -13,7 +13,6 @@ import {
   RETIREMENT_TAX_RATE,
   RETIREMENT_ANNUAL_ADDITIONS_LIMIT,
   RETIREMENT_COMPENSATION_LIMIT,
-  ROTH_MAX_MARGINAL,
   SS_RATE,
   SS_WAGE_CAP,
   STATE_CODES,
@@ -113,13 +112,14 @@ export const CONSTANT_ROWS: ConstantRow[] = [
   },
   {
     name: "Tax rate in retirement",
-    value: formatRate(RETIREMENT_TAX_RATE),
-    source: "Retirement 7B, slide 7",
+    value: `${formatRate(RETIREMENT_TAX_RATE)} initially; editable combined withdrawal-tax assumption`,
+    source: "Retirement 7B, slide 7; adjustable illustration",
   },
   {
     name: "Roth or traditional",
-    value: `Roth when your federal marginal rate is ${formatRate(ROTH_MAX_MARGINAL)} or less`,
-    source: "Retirement 7B, slide 40",
+    value:
+      "Compare current federal, state and local tax savings with your assumed future combined rate",
+    source: "Retirement 7B, slides 7 and 40; employee-only tax comparison",
   },
   {
     name: "Markup on life insurance",
@@ -148,10 +148,10 @@ export const CONSTANT_ROWS: ConstantRow[] = [
 export const SIMPLIFICATIONS: string[] = [
   "No head of household filing status. The lectures don't give its standard deduction, so the site offers only single and married filing jointly.",
   STATE_TAX_LEFT_OUT,
-  "No local or city income tax, such as New York City's or Maryland's county taxes.",
+  "County/city income tax is a manual flat-rate estimate with a selected income base. Blank excludes local tax; enter 0 to confirm none applies. There is no automatic jurisdiction lookup, graduated local schedule, workplace/residence credit calculation, or cross-state return. Local tax is never extracted from documents.",
   "No HSA catch-up contribution for people 55 and older.",
   "No imputed income on group life coverage above $50,000, which shows up as a small taxable amount on real stubs.",
-  `Every traditional 401(k) and baseline employer retirement dollar is taxed at ${formatRate(RETIREMENT_TAX_RATE)} when you take it out in retirement, whatever your real future rate turns out to be.`,
+  `Traditional 401(k) and baseline employer retirement dollars use your assumed future combined income tax rate, initially ${formatRate(RETIREMENT_TAX_RATE)}. This is an editable illustration, not a prediction of retirement taxes. Roth comparisons assume equal growth and qualified withdrawals; employer funding and taxes on outside investments are excluded from the equal-cash-cost illustration.`,
   "The match is figured once a year on your capped contribution. There is no per-paycheck true-up.",
   "Retirement projections assume a full year of confirmed eligibility, constant pay and contributions, current limits, and no investment growth. Discretionary funding is a separate range, excluded from baseline totals. Catch-ups, after-tax employee contributions, and contributions to other plans are not modeled.",
   "Expected medical spending is one number you choose. The site doesn't model a range of bad years except through the worst case it uses when you have no emergency fund.",

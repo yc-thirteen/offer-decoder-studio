@@ -17,7 +17,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { CoverageTier, Offer, StateCode } from "@/lib/engine";
+import { LOCAL_TAX_BASES, type CoverageTier, type Offer, type StateCode } from "@/lib/engine";
 import {
   blankPlan,
   blankStep,
@@ -507,6 +507,35 @@ export function OfferEditor({
             onChange={(payPeriods) => set({ payPeriods })}
             error={errors["payPeriods"]}
           />
+        </Section>
+
+        <Section title="County/city tax (manual)">
+          <p className="m-0 text-sm text-ink-soft sm:col-span-2">
+            Enter the combined local rate that applies where you will live and work, after any
+            workplace/residence credits. Blank means local tax is not included; enter 0 if none
+            applies. This flat estimate is entered by you and is never read from documents.
+          </p>
+          <TextField
+            label="County/city income tax rate"
+            suffix="%"
+            value={draft.localTaxPct ?? ""}
+            onChange={(localTaxPct) => set({ localTaxPct })}
+            error={errors["localTaxPct"]}
+          />
+          <SelectField
+            label="Local tax applies to"
+            value={draft.localTaxBasis ?? "state_taxable"}
+            options={LOCAL_TAX_BASES}
+            onChange={(localTaxBasis) => set({ localTaxBasis })}
+            error={errors["localTaxBasis"]}
+          />
+          <p className="m-0 text-sm text-ink-soft sm:col-span-2">
+            {
+              LOCAL_TAX_BASES.find((b) => b.value === (draft.localTaxBasis ?? "state_taxable"))
+                ?.description
+            }{" "}
+            Graduated local brackets and cross-state tax credits are not calculated automatically.
+          </p>
         </Section>
 
         <Section title="401(k)">

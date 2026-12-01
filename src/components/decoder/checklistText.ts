@@ -5,7 +5,7 @@
  */
 import {
   HSA_LIMIT,
-  calculate,
+  rothComparison,
   dominatedPlanIds,
   fullMatchDollars,
   type ChecklistId,
@@ -115,16 +115,17 @@ export function checklistSentence(
       const reach = isZero(employerHsa)
         ? `That reaches the ${limit} limit`
         : `With the employer's ${formatMoney(employerHsa)} you reach the ${limit} limit`;
-      return `Open the HSA and contribute ${formatMoney(r.employeeHsa)} a year through payroll. ${reach}, and payroll contributions skip Social Security and Medicare tax.`;
+      return `Open the HSA and contribute ${formatMoney(r.employeeHsa)} a year through payroll. ${reach}. See the tax panel for savings under the applicable income and payroll tax rules.`;
     }
     case "choose-roth":
     case "choose-traditional": {
-      // The bracket the engine compared: the recommended elections with traditional dollars.
-      const probe = calculate(offer, profile, { ...r, accountType: "traditional" });
-      const rate = Math.round(probe.federalMarginalRate * 100);
-      return id === "choose-roth"
-        ? `Pick Roth. Your federal bracket is ${rate}%, likely lower than it will be later.`
-        : `Pick traditional. At a ${rate}% federal bracket, deducting now is worth more.`;
+      if (!offer.retirement.rothAvailable)
+        return "This plan offers traditional contributions only; a Roth 401(k) is not available.";
+      const c = rothComparison(offer, profile, result.recommended);
+      if (c.breakEvenRate === null)
+        return "Compare Roth and traditional once you choose a positive contribution.";
+      const rate = (n: number) => `${Number((n * 100).toFixed(2))}%`;
+      return `Compare Roth and traditional. The suggested plan uses ${r.accountType === "roth" ? "Roth" : "traditional"} under your ${rate(c.futureRate)} future combined tax assumption; the employee-only break-even rate is ${rate(c.breakEvenRate)}. Review the comparison and choose either available type in My plan.`;
     }
     case "life-insurance": {
       const life = result.lifeInsurance;

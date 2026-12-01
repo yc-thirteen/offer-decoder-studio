@@ -25,6 +25,8 @@ import {
   completeRetirementProjection,
   bonusDefaultsEditor,
   bonusDefaultsComparison,
+  manualTaxEditor,
+  taxRothComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -54,6 +56,8 @@ const VIEWS = [
   { name: "/ retirement projection", path: "/", run: completeRetirementProjection },
   { name: "bonus-defaults-editor", path: "/", run: bonusDefaultsEditor },
   { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
+  { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
+  { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
   { name: "/ empty", path: "/", run: clearOffers },
   { name: "/method", path: "/method" },
   { name: "/dev/components", path: "/dev/components" },
@@ -127,6 +131,8 @@ const WALKS = [
   { name: "retirement projection", run: completeRetirementProjection },
   { name: "bonus-defaults-editor", run: bonusDefaultsEditor },
   { name: "bonus-defaults-comparison", run: bonusDefaultsComparison },
+  { name: "manual-tax-editor", run: manualTaxEditor },
+  { name: "tax-roth-comparison", run: taxRothComparison },
 ];
 
 async function keyboardWalk(page, width, setup) {

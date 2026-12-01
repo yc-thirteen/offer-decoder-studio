@@ -6,6 +6,7 @@ import { HealthCostsPanel } from "./HealthCostsPanel";
 import { LifeInsurancePanel } from "./LifeInsurancePanel";
 import { MatchVestingPanel } from "./MatchVestingPanel";
 import { TaxPanel } from "./TaxPanel";
+import { RothComparisonPanel } from "./RothComparisonPanel";
 
 export function WhyElections() {
   return (
@@ -22,6 +23,7 @@ export function WhyElections() {
         <MatchVestingPanel />
         <LifeInsurancePanel />
         <TaxPanel />
+        <RothComparisonPanel />
       </div>
     </section>
   );

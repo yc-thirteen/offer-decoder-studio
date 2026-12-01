@@ -43,7 +43,12 @@ export function summaryRequest(view: DecoderView, mode: PlanMode): ExplainReques
   const [a, b] = view.stubs;
   if (
     view.stubs.some(
-      (s) => s.offer?.retirement.contributions || s.offer?.bonuses || s.offer?.defaults,
+      (s) =>
+        s.offer?.retirement.contributions ||
+        s.offer?.bonuses ||
+        s.offer?.defaults ||
+        s.offer?.localTax ||
+        s.calc?.assumedRetirementTaxRate !== undefined,
     )
   )
     return null;

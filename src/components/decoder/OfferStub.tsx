@@ -8,6 +8,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Amount, LineItem, Perforation, Stamp, StubShell } from "@/components/stub";
 import {
   fullMatchDollars,
+  LOCAL_TAX_BASES,
+  RETIREMENT_TAX_RATE,
   type CalcResult,
   type CoverageTier,
   type Offer,
@@ -47,7 +49,7 @@ interface Panel {
 }
 
 type NumericKey = {
-  [K in keyof CalcResult]-?: CalcResult[K] extends number ? K : never;
+  [K in keyof CalcResult]-?: NonNullable<CalcResult[K]> extends number ? K : never;
 }[keyof CalcResult];
 
 /** Part of a label that reflects an election: carbon when the recommendation changed it. */
@@ -105,11 +107,11 @@ function FilledStub({
     ) : now.cashPayUnknown && key !== "grossPay" ? (
       <span>Unknown</span>
     ) : corrected && d.cashPayUnknown ? (
-      <Amount value={(sign * r[key]) / divisor} cents={perPaycheck} />
+      <Amount value={(sign * (r[key] ?? 0)) / divisor} cents={perPaycheck} />
     ) : (
       <Amount
-        value={(sign * d[key]) / divisor}
-        next={(sign * r[key]) / divisor}
+        value={(sign * (d[key] ?? 0)) / divisor}
+        next={(sign * (r[key] ?? 0)) / divisor}
         corrected={corrected}
         cents={perPaycheck}
       />
@@ -188,6 +190,15 @@ function FilledStub({
           note={stateTaxNote(offer) ?? undefined}
         />
         <LineItem
+          label="County/city income tax"
+          amount={amount("localIncomeTax")}
+          note={
+            offer.localTax
+              ? `Manual ${Number((offer.localTax.rate * 100).toFixed(4))}% estimate on ${LOCAL_TAX_BASES.find((b) => b.value === offer.localTax!.basis)?.label.toLowerCase()}.`
+              : "Local tax not entered; this estimate uses $0. Add a rate in Edit offer if county/city tax applies."
+          }
+        />
+        <LineItem
           variant="total"
           rule="heavy"
           label="Net pay"
@@ -248,7 +259,7 @@ function FilledStub({
           rule="light"
           label="Savings in your name, after future tax"
           amount={amount("savingsAfterFutureTax")}
-          note="Your contributions plus the employer's; these are savings, not take-home cash. Traditional retirement dollars use an assumed 15% future tax rate."
+          note={`Your contributions plus the employer's; these are savings, not take-home cash. Traditional retirement dollars use an assumed ${Number(((now.assumedRetirementTaxRate ?? RETIREMENT_TAX_RATE) * 100).toFixed(2))}% future combined tax rate. Change it in the Roth comparison.`}
         />
         <LineItem
           label={now.planId === WAIVED_PLAN_ID ? "Expected health costs" : "Expected medical bills"}
@@ -298,6 +309,7 @@ function EmptyStub({ perPaycheck }: { perPaycheck: boolean }) {
           <LineItem label="Social Security" amount={blank} />
           <LineItem label="Medicare" amount={blank} />
           <LineItem label="State income tax" amount={blank} />
+          <LineItem label="County/city income tax" amount={blank} />
           <LineItem variant="total" rule="heavy" label="Net pay" amount={blank} />
         </dl>
         <h3 className="mb-1 mt-6 text-base font-semibold">Employer adds (not in your pay)</h3>
@@ -417,11 +429,18 @@ export function OfferStub({
       ) : open ? (
         <OfferEditor
           key={coverage}
-          initial={
-            open.review?.draft ??
-            coverageDraft?.draft ??
-            (offer ? draftFromOffer(offer) : blankDraft(view.slot))
-          }
+          initial={{
+            ...(open.review?.draft ??
+              coverageDraft?.draft ??
+              (offer ? draftFromOffer(offer) : blankDraft(view.slot))),
+            ...(offer?.localTax
+              ? {
+                  localTaxPct: draftFromOffer(offer).localTaxPct!,
+                  localTaxBasis: offer.localTax.basis,
+                  localTaxExact: offer.localTax.rate,
+                }
+              : {}),
+          }}
           coverage={coverage}
           marks={open.review?.marks ?? coverageDraft?.marks}
           extraction={open.review?.extraction ?? changedCoverageReview ?? view.review ?? undefined}

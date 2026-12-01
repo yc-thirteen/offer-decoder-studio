@@ -140,7 +140,7 @@ function customPlanning(state: DecoderState): DecoderState["planning"] {
     const offer = state.offers[slot];
     if (p.custom || !offer) return p;
     try {
-      const result = runOffer(offer, state.profile);
+      const result = runOffer(offer, state.profile, { includeSigning: state.includeSigning });
       const preset = state.electionsMode === "default" ? result.default : result.recommended;
       return {
         ...p,
@@ -258,7 +258,8 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
         const p = state.planning[action.slot];
         const custom = editableElections(
           offer,
-          runOffer(offer, state.profile).recommendedElections,
+          runOffer(offer, state.profile, { includeSigning: state.includeSigning })
+            .recommendedElections,
         );
         const base = {
           ...state,

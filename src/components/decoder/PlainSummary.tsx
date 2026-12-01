@@ -73,7 +73,9 @@ export function PlainSummary() {
         s.limitations?.length ||
         s.offer?.retirement.contributions ||
         s.offer?.bonuses ||
-        s.offer?.defaults,
+        s.offer?.defaults ||
+        s.offer?.localTax ||
+        s.calc?.assumedRetirementTaxRate !== undefined,
     )
       ? customComparisonSummary(view)
       : null);

@@ -85,6 +85,14 @@ export interface Profile {
   hasDependents: boolean;
   age: number;
   currentSavings: number;
+  /** Assumed combined income tax on retirement withdrawals, 0–1; omitted uses 15%. */
+  retirementTaxRate?: number;
+}
+
+/** Manual flat estimate only. Never populated by the document reader. */
+export interface LocalTax {
+  rate: number;
+  basis: "state_taxable" | "federal_wages" | "payroll_wages" | "gross";
 }
 
 export interface HealthPlan {
@@ -316,6 +324,7 @@ export interface Offer {
   state: StateCode;
   /** Flat state rate (0–1), used only when state is OTHER. */
   customStateRate?: number;
+  localTax?: LocalTax;
   salary: number;
   payPeriods: number;
   retirement: Retirement;
@@ -354,6 +363,10 @@ export interface CalcResult {
   socialSecurity: number;
   medicare: number;
   stateIncomeTax: number;
+  /** Omitted when no manual local-tax rate has been entered. */
+  localIncomeTax?: number;
+  /** The profile's explicit withdrawal-tax assumption; omitted uses 15%. */
+  assumedRetirementTaxRate?: number;
   netPay: number;
   netPayPerPaycheck: number;
   employerMatch: number;

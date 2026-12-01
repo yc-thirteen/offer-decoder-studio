@@ -239,3 +239,26 @@ export async function bonusDefaultsComparison(page) {
   if (!(await stub.textContent()).includes("AT RISK"))
     throw new Error("At-risk bonus label was not rendered");
 }
+
+/** Manual local-tax inputs stay outside extraction; inspect the conditional tax comparison. */
+export async function manualTaxEditor(page) {
+  await loadSample(page);
+  const stub = page.locator('[data-slot="0"]');
+  await stub.getByRole("button", { name: "Edit offer", exact: true }).click();
+  await stub.getByLabel("County/city income tax rate", { exact: true }).fill("3.2");
+  await stub.getByLabel("Local tax applies to", { exact: true }).selectOption("state_taxable");
+}
+
+export async function taxRothComparison(page) {
+  await manualTaxEditor(page);
+  const stub = page.locator('[data-slot="0"]');
+  await stub.getByRole("button", { name: "Save offer", exact: true }).click();
+  await turnOnRecommended(page);
+  await page.getByLabel("Assumed combined tax rate in retirement", { exact: true }).fill("35");
+  const details = page.getByText("Compare at the same take-home cost", { exact: true });
+  for (let i = 0; i < (await details.count()); i++) await details.nth(i).click();
+  const taxes = page.getByText("Taxes on the extra $1,000", { exact: true });
+  for (let i = 0; i < (await taxes.count()); i++) await taxes.nth(i).click();
+  if (!(await stub.textContent()).includes("35% future combined tax rate"))
+    throw new Error("Future-tax assumption did not reach the stub");
+}

@@ -23,6 +23,14 @@ import type {
 
 export * from "./types";
 export * from "./constants";
+export { jobTaxes, LOCAL_TAX_BASES, type JobTaxes, type TaxDollars } from "./jobTax";
+export {
+  retirementTaxRate,
+  raiseTaxImpact,
+  hsaTaxSavings,
+  rothComparison,
+  type RothComparison,
+} from "./taxImpact";
 export { calculate, defaultElections, findPlan, r2 } from "./calculate";
 export { checklist } from "./checklist";
 export {
@@ -82,7 +90,7 @@ export function runOffer(
   scenario: ComparisonScenario = {},
 ): OfferResult {
   const d = defaultElections(offer);
-  const r = recommend(offer, profile);
+  const r = recommend(offer, profile, scenario);
   const dc = calculate(offer, profile, d, scenario);
   const rc = calculate(offer, profile, r, scenario);
 

@@ -59,9 +59,6 @@ export const HSA_LIMIT: Readonly<Record<CoverageTier, number>> = { self: 4_400, 
 /** Retirement savings target, employee + employer, as a share of pay (7B slides 24, 49). */
 export const TARGET_SAVINGS_RATE = 0.15;
 
-/** Choose Roth when the federal marginal rate is at most this (7B slide 40). */
-export const ROTH_MAX_MARGINAL = 0.12;
-
 /** Tax rate in retirement, applied to traditional 401(k) and match dollars (7B slide 7). */
 export const RETIREMENT_TAX_RATE = 0.15;
 

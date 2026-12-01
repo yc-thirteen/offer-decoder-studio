@@ -22,6 +22,8 @@ const CALC_KEYS = keysOf<
     | "hsaFundingUnknown"
     | "regularPay"
     | "cashPayUnknown"
+    | "localIncomeTax"
+    | "assumedRetirementTaxRate"
   >
 >()([
   "planId",
@@ -75,7 +77,7 @@ const OFFER_RESULT_KEYS = keysOf<Omit<OfferResult, "retirementTarget" | "vesting
   "lifeInsurance",
   "checklist",
 ]);
-const PROFILE_KEYS = keysOf<Profile>()([
+const PROFILE_KEYS = keysOf<Omit<Profile, "retirementTaxRate">>()([
   "filingStatus",
   "otherHouseholdWages",
   "coverage",

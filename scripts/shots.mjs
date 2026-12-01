@@ -19,6 +19,8 @@ import {
   completeRetirementProjection,
   bonusDefaultsEditor,
   bonusDefaultsComparison,
+  manualTaxEditor,
+  taxRothComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -66,6 +68,8 @@ const VIEWS = [
   { name: "home-retirement-projection", path: "/", run: completeRetirementProjection },
   { name: "bonus-defaults-editor", path: "/", run: bonusDefaultsEditor },
   { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
+  { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
+  { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
   // Not in HARNESS.md's list: a sample where someone depends on your income, so the life
   // insurance panel shows (it is hidden for the first sample).
   { name: "home-life", path: "/", run: (page) => loadSample(page, "one-income-family") },

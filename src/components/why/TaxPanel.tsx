@@ -10,10 +10,11 @@ import { pct } from "@/components/decoder/stubFormat";
 import { useDecoder } from "@/state/DecoderContext";
 import { TaxChart } from "./TaxChart";
 import { taxChartData } from "./taxData";
+import { raiseTaxImpact, hsaTaxSavings } from "@/lib/engine";
 
 export function TaxPanel() {
   const { state, view } = useDecoder();
-  const ready = view.stubs.filter((s) => s.offer && s.calc);
+  const ready = view.stubs.filter((s) => s.offer && s.calc && !s.calc.cashPayUnknown);
   let names = view.stubs.map((s) => memoName(s.offer?.employer, s.slot));
   if (names[0] === names[1]) names = names.map((n, i) => `${n} (offer ${i + 1})`);
   const elections =
@@ -40,13 +41,55 @@ export function TaxPanel() {
               const household = data.spouseWages > 0;
               const name = names[stub.slot]!;
               const own = data.steps.find((s) => s.yours)!;
+              const raise = raiseTaxImpact(stub.offer!, state.profile, stub.calc!);
+              const hsa = hsaTaxSavings(stub.offer!, state.profile, stub.calc!);
               return (
                 <figure key={stub.slot} className="m-0 min-w-0" data-tax-offer={stub.slot}>
                   <h4 className="m-0 mb-1 text-base font-semibold">{name}</h4>
                   <p className="m-0 mb-2 max-w-prose" data-tax-sentence="">
                     {data.sentence}
                   </p>
-                  <p className="m-0 mb-4 max-w-prose">{data.raiseSentence}</p>
+                  <p className="m-0 mb-2 max-w-prose" data-raise-sentence="">
+                    Another $1,000 of pay adds {formatMoney(raise.total, { cents: true })} in
+                    modeled federal, state, county/city and payroll taxes, leaving{" "}
+                    {formatMoney(1000 - raise.total, { cents: true })}. The combined rate on those
+                    new dollars is {Number((raise.total / 10).toFixed(2))}%.
+                  </p>
+                  <details className="mb-4 text-sm">
+                    <summary className="cursor-pointer font-semibold">
+                      Taxes on the extra $1,000
+                    </summary>
+                    <dl>
+                      <LineItem
+                        label="Federal income tax"
+                        amount={formatMoney(raise.federal, { cents: true })}
+                      />
+                      <LineItem
+                        label="State income tax"
+                        amount={formatMoney(raise.state, { cents: true })}
+                      />
+                      <LineItem
+                        label="County/city income tax"
+                        amount={formatMoney(raise.local, { cents: true })}
+                      />
+                      <LineItem
+                        label="Social Security and Medicare"
+                        amount={formatMoney(raise.socialSecurity + raise.medicare, { cents: true })}
+                      />
+                    </dl>
+                    <p>
+                      Dollar deductions, bonus amounts and other compensation are held fixed. Local
+                      tax uses your manual entry; blank means excluded.
+                    </p>
+                  </details>
+                  {stub.calc!.employeeHsa > 0 ? (
+                    <p className="mb-4 text-sm">
+                      Your {formatMoney(stub.calc!.employeeHsa)} payroll HSA contribution reduces
+                      modeled taxes by {formatMoney(hsa.total)}: federal {formatMoney(hsa.federal)},
+                      state {formatMoney(hsa.state)}, local {formatMoney(hsa.local)}, and Social
+                      Security/Medicare {formatMoney(hsa.socialSecurity + hsa.medicare)}.
+                    </p>
+                  ) : null}
                   <TaxChart
                     data={data}
                     household={household}
@@ -101,10 +144,12 @@ export function TaxPanel() {
             })}
           </div>
           <p className="m-0 mt-6 max-w-prose text-sm text-ink-soft">
-            Figures use {elections}. Each bracket&apos;s rate applies only to the income inside it,
-            so your marginal rate is the rate on your last dollar and your average rate is the tax
-            divided by your pay. A traditional 401(k), health premiums, and HSA contributions come
-            out before tax and lower your taxable income.
+            Figures use {elections}. The chart shows federal income tax only. Each bracket&apos;s
+            rate applies only to the income inside it, so your marginal rate is the rate on your
+            last dollar and your average rate is the tax divided by your pay. A traditional 401(k),
+            health premiums, and HSA contributions come out before federal income tax. State/local
+            exclusions and payroll taxes differ; the extra-pay and tax-savings figures use their
+            applicable bases and thresholds.
           </p>
         </>
       )}
