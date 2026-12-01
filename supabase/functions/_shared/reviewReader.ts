@@ -1,4 +1,4 @@
-import { callModel, FunctionError, type FailureCopy } from "./anthropic.ts";
+import { callModel, DOCUMENT_MODEL, FunctionError, type FailureCopy } from "./anthropic.ts";
 import {
   documentSectionRanges,
   readSections,
@@ -178,6 +178,7 @@ export async function readReviewDocuments(
             : { document: section.document, sourceText: section.sourceText },
         );
         const raw = await callModel({
+          model: DOCUMENT_MODEL,
           apiKey: deps.apiKey,
           system: REVIEW_SYSTEM,
           user,
@@ -200,6 +201,7 @@ export async function readReviewDocuments(
     }));
     const reconciled = await reconcilePlanNames(verified, (user, schema) =>
       callModel({
+        model: DOCUMENT_MODEL,
         apiKey: deps.apiKey,
         system:
           "Resolve only medical plan aliases from the supplied source evidence. Preserve distinct or uncertain plan identities.",

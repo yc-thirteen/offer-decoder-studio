@@ -12,6 +12,7 @@ import {
   calculateMonthlyPlan,
   blankMonthlyBudget,
   editableElections,
+  employee401kDollars,
   hsaAllowance,
   validateElections,
   runCase,
@@ -142,24 +143,31 @@ function customPlanning(state: DecoderState): DecoderState["planning"] {
     try {
       const result = runOffer(offer, state.profile, { includeSigning: state.includeSigning });
       const preset = state.electionsMode === "default" ? result.default : result.recommended;
+      const custom = editableElections(offer, {
+        planId: preset.planId,
+        employeePct: preset.employeePct,
+        accountType: preset.accountType,
+        employeeHsa: preset.employeeHsa,
+        ...(offer.defaults || offer.bonuses
+          ? {
+              hsaActive: preset.hsaFundingUnknown
+                ? null
+                : state.electionsMode === "default"
+                  ? (offer.defaults?.hsaActive ?? null)
+                  : true,
+              defaultMode: false,
+            }
+          : {}),
+      });
+      const adjusted =
+        employee401kDollars(offer, custom.employeePct!) <
+        employee401kDollars(offer, preset.employeePct) - 0.01;
       return {
         ...p,
-        custom: editableElections(offer, {
-          planId: preset.planId,
-          employeePct: preset.employeePct,
-          accountType: preset.accountType,
-          employeeHsa: preset.employeeHsa,
-          ...(offer.defaults || offer.bonuses
-            ? {
-                hsaActive: preset.hsaFundingUnknown
-                  ? null
-                  : state.electionsMode === "default"
-                    ? (offer.defaults?.hsaActive ?? null)
-                    : true,
-                defaultMode: false,
-              }
-            : {}),
-        }),
+        custom,
+        notice: adjusted
+          ? `My plan starts at ${custom.employeePct}% to fit the annual contribution limits and the entered payroll increment. Review this setting before using the plan.`
+          : p.notice,
       };
     } catch {
       return p;

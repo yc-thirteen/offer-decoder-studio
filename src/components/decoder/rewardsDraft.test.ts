@@ -10,6 +10,13 @@ import { applyReviewToDraft, confirmReview } from "./reviewDraft";
 import { rewardsFromReview } from "./rewardsDraft";
 import type { Offer } from "@/lib/engine";
 describe("bonus and default review drafts", () => {
+  it("requires confirmation when the no-action medical tier differs from household coverage", () => {
+    const review = completeExampleReview();
+    review.coverage = "family";
+    const medicalDefault = review.terms.find((t) => t.field === "defaultPlanId")!;
+    medicalDefault.context.coverage = "self";
+    expect(rewardsFromReview(review).defaults?.medical).toBe("unknown");
+  });
   for (const c of oracle.cases)
     it(`round-trips ${c.id}`, () =>
       expect(validateDraft(draftFromOffer(c.offer as Offer)).offer).toEqual(c.offer));

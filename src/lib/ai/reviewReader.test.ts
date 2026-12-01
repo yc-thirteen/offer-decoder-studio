@@ -5,6 +5,7 @@ vi.mock("@lovable.dev/ai-gateway", async (original) => ({
   generateMessage: vi.fn(),
 }));
 import { handleDecodeOffer } from "../../../supabase/functions/_shared/decodeOffer";
+import { DOCUMENT_MODEL } from "../../../supabase/functions/_shared/anthropic";
 import {
   CATEGORY_KEYS,
   EMPTY_CONTEXT,
@@ -50,6 +51,7 @@ describe("expanded reader endpoint", () => {
     const text =
       "Medical options are Harbor PPO (also called Aetna Harbor PPO) and Select PPO. Harbor deductible $700; Select deductible $900.";
     vi.mocked(generateMessage).mockImplementation(async (payload) => {
+      expect(payload.model).toBe(DOCUMENT_MODEL);
       const data = JSON.parse(String(payload.messages[0]!.content));
       if (data.planCandidates)
         return {
@@ -122,6 +124,7 @@ describe("expanded reader endpoint", () => {
     const offer = "Annual salary $82000; paid twice monthly.";
     const guide = "Harbor PPO has a $700 deductible. An HDHP is also available.";
     vi.mocked(generateMessage).mockImplementation(async (payload) => {
+      expect(payload.model).toBe(DOCUMENT_MODEL);
       expect(payload.tools?.[0]).toMatchObject({ input_schema: REVIEW_SECTION_SCHEMA });
       const source = JSON.parse(String(payload.messages[0]!.content));
       if (source.document === "offerLetter")

@@ -42,10 +42,15 @@ export function hsaAllowance(
     : 0;
 }
 
-/** Seed the effective percentage at the annual cap without changing contribution dollars. */
+/** Seed an editable election within the annual limits and confirmed payroll increment. */
 export function editableElections(offer: Offer, elections: Elections): CustomElections {
-  const maxPct = offer.salary > 0 ? (100 * LIMIT_401K) / offer.salary : 0;
-  return { ...elections, employeePct: Math.min(elections.employeePct, maxPct) };
+  const maxPct = offer.salary > 0 ? (100 * maximumEmployeeDollars(offer)) / offer.salary : 0;
+  let employeePct = Math.min(elections.employeePct, maxPct);
+  if (offer.retirement.contributions) {
+    const step = offer.retirement.contributionStepPct ?? 0.01;
+    employeePct = Number((Math.floor((employeePct + 1e-8) / step) * step).toFixed(8));
+  }
+  return { ...elections, employeePct };
 }
 
 export function validateElections(

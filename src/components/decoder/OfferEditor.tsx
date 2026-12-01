@@ -48,7 +48,7 @@ import { RetirementEditor } from "./RetirementEditor";
 import { upgradeRetirement } from "./retirementDraft";
 
 const CONTROL = "h-10 w-full min-w-0 border bg-stub px-2";
-const SMALL_BUTTON = "h-10 border border-ink bg-stub px-3 font-semibold";
+const SMALL_BUTTON = "min-h-10 border border-ink bg-stub px-3 py-2 font-semibold";
 
 const STATES: { value: StateCode; label: string }[] = [
   ...(Object.entries(STATE_NAMES) as [StateCode, string][]).map(([value, label]) => ({

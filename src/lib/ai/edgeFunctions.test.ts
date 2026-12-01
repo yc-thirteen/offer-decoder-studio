@@ -28,6 +28,9 @@ import {
   factsText,
   handleExplainStub,
   readExplainRequest,
+  summaryFigures,
+  resolveSummaryFigures,
+  checkExplainOutput,
 } from "../../../supabase/functions/_shared/explainStub.ts";
 import { HttpAIClient } from "./HttpAIClient";
 import { buildExplainRequest, explainTemplate } from "./explainTemplate";
@@ -117,6 +120,67 @@ describe("edge function contracts match the app", () => {
 });
 
 describe("gateway failures", () => {
+  it("accepts the observed extra input envelope for combined document sections and reconciliation", async () => {
+    const fields = allMissing("");
+    fields.salary = { source: "letter", value: 120000 };
+    fields.payPeriods = { source: "letter", value: 26 };
+    const stages = new Set<string>();
+    vi.mocked(generateMessage).mockImplementation(async (payload) => {
+      const message = payload.messages[0];
+      if (!message) throw new Error("Missing source message");
+      const data = JSON.parse(String(message.content));
+      const section = typeof data.sourceText === "string";
+      stages.add(section ? data.document : "reconciliation");
+      return {
+        stop_reason: "tool_use",
+        content: [
+          {
+            type: "tool_use",
+            name: "answer",
+            input: {
+              input: { fields, ...(section ? { conflicts: [] } : {}) },
+            },
+          },
+        ],
+      } as never;
+    });
+    const response = await handleDecodeOffer(
+      post("decode-offer", {
+        text: buildOfferDocumentText({
+          offerLetter: "Annual salary $120,000, paid biweekly.\n" + "Offer policy. ".repeat(1700),
+          benefitsGuide: "Benefits policy. ".repeat(1700),
+          coverage: "self",
+        }),
+      }),
+      { apiKey: KEY },
+    );
+    expect(response.status).toBe(200);
+    const result = validateExtractResult(await response.json());
+    expect(result?.fields.salary).toEqual({ source: "letter", value: 120000 });
+    expect(result?.fields.payPeriods).toEqual({ source: "letter", value: 26 });
+    expect(stages).toEqual(new Set(["offer letter", "benefits guide", "reconciliation"]));
+  });
+
+  it.each(["invalid value", "extra envelope keys", "nested envelope"])(
+    "rejects a wrapped tool answer with %s",
+    async (scenario) => {
+      const fields = allMissing("");
+      const answer = { fields: { ...fields, salary: { source: "letter", value: 120000 } } };
+      const input =
+        scenario === "invalid value"
+          ? { input: { fields: { ...fields, salary: { source: "letter", value: "120000" } } } }
+          : scenario === "extra envelope keys"
+            ? { input: answer, extra: true }
+            : { input: { input: answer } };
+      fakeAnthropic(() => modelReply(JSON.stringify(input)));
+      const response = await handleDecodeOffer(post("decode-offer", { text: "Offer" }), {
+        apiKey: KEY,
+      });
+      expect(response.status).toBe(502);
+      expect(await response.json()).toEqual({ error: DECODE_COPY.invalid });
+    },
+  );
+
   it.each([
     [429, "busy"],
     [402, "noCredits"],
@@ -247,7 +311,7 @@ describe("decode-offer", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("calls Claude on the gateway with structured JSON and the existing budget", async () => {
+  it("uses Claude Opus for document filling with structured JSON", async () => {
     const text = letterText("cascade.txt");
     const fetch = fakeAnthropic(() => modelReply(JSON.stringify({ fields: parseLetter(text) })));
     await handleDecodeOffer(post("decode-offer", { text }), { apiKey: KEY, fetch });
@@ -255,8 +319,8 @@ describe("decode-offer", () => {
     const latest = calls.at(-1);
     if (!latest) throw new Error("No model call");
     const [body, options] = latest;
-    expect(body.model).toBe(MODEL);
-    expect(body.max_tokens).toBe(16000);
+    expect(body.model).toBe("anthropic/claude-opus-5");
+    expect(body.max_tokens).toBe(128000);
     expect(body.tools?.[0]).toMatchObject({ name: "answer", input_schema: EXTRACT_SCHEMA });
     expect(body.tool_choice).toEqual({
       type: "tool",
@@ -268,6 +332,17 @@ describe("decode-offer", () => {
     expect(options?.maxRetries).toBe(0);
     expect(options?.signal).toBeInstanceOf(AbortSignal);
     expect(options?.apiKey).toBe(KEY);
+  });
+
+  it("preserves the summary writer's Sonnet model and budget", async () => {
+    fakeAnthropic(() => modelReply(JSON.stringify({ summary: "A comparison." })));
+    await handleExplainStub(post("explain-stub", requestFor("chicago-vs-austin", "recommended")), {
+      apiKey: KEY,
+    });
+    const latest = vi.mocked(generateMessage).mock.calls.at(-1);
+    if (!latest) throw new Error("No summary model call");
+    expect(latest[0].model).toBe(MODEL);
+    expect(latest[0].max_tokens).toBe(16000);
   });
 
   it.each(extractions.letters)(
@@ -438,7 +513,7 @@ describe("explain-stub", () => {
     expect(body.system).toBe(EXPLAIN_SYSTEM);
     expect(EXPLAIN_SYSTEM).toContain("Use only the facts given");
     expect(EXPLAIN_SYSTEM).toContain("do not mention any number that isn't in the facts");
-    const facts = factsText(readExplainRequest(req));
+    const facts = summaryFigures(readExplainRequest(req)).facts;
     expect(body.messages[0].content).toContain(facts);
     expect(facts).toContain("comes out ahead by $");
     expect(facts).toContain(`$${Math.round(req.offers[0]!.netPay).toLocaleString("en-US")}`);
@@ -470,6 +545,38 @@ describe("explain-stub", () => {
       expect(res.status).toBe(502);
       expect(await res.json()).toEqual({ error: EXPLAIN_COPY.offStub });
     }
+  });
+
+  it("resolves model references to the exact supplied dollar and percentage figures", () => {
+    const req = readExplainRequest(requestFor("chicago-vs-austin", "recommended"));
+    const { figures } = summaryFigures(req);
+    const dollar = [...figures].find(([, value]) => value === "$1,894");
+    const percentage = [...figures].find(([, value]) => value === "24%");
+    if (!dollar || !percentage) throw new Error("Missing fixture figures");
+    const result = resolveSummaryFigures(
+      {
+        summary: `You come out ahead by ${dollar[0]}, with a marginal federal rate of ${percentage[0]}.`,
+      },
+      figures,
+    );
+    expect(checkExplainOutput(result, req)).toEqual({
+      summary: "You come out ahead by $1,894, with a marginal federal rate of 24%.",
+    });
+  });
+
+  it("rejects an invented numeric reference instead of inserting a model-authored amount", () => {
+    const req = readExplainRequest(requestFor("chicago-vs-austin", "recommended"));
+    expect(
+      resolveSummaryFigures({ summary: "You save [[figure_9999]]." }, summaryFigures(req).figures),
+    ).toBeNull();
+  });
+
+  it("still rejects invented amounts after resolving valid references", () => {
+    const req = readExplainRequest(requestFor("chicago-vs-austin", "recommended"));
+    const { figures } = summaryFigures(req);
+    expect(
+      checkExplainOutput(resolveSummaryFigures({ summary: "You save $1,234,567." }, figures), req),
+    ).toBeNull();
   });
 
   it("works end to end behind HttpAIClient", async () => {

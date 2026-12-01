@@ -19,7 +19,15 @@ export function buildForPreview() {
   const res = spawnSync("npx", ["vite", "build"], {
     cwd: ROOT,
     stdio: ["ignore", "ignore", "inherit"],
-    env: { ...process.env, NITRO_PRESET: "node-server" },
+    // UI checks use deterministic samples even when Lovable's public .env is committed.
+    // Live extraction is measured separately by evaluate:reader.
+    env: {
+      ...process.env,
+      NITRO_PRESET: "node-server",
+      VITE_SUPABASE_URL: "",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "",
+      VITE_SUPABASE_ANON_KEY: "",
+    },
   });
   if (res.status !== 0) throw new Error("[serve] build failed");
 }

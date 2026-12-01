@@ -11,6 +11,7 @@ import {
   retirementFundingCurve,
   retirementRuleIssues,
   runOffer,
+  runCase,
   solveRetirementTarget,
   validateElections,
   blankMonthlyBudget,
@@ -58,6 +59,14 @@ describe("independent Python retirement oracle", () => {
 });
 
 describe("retirement funding integration", () => {
+  it("withholds engine winners when employer funding is unconfirmed", () => {
+    const incomplete = offer();
+    incomplete.retirement.contributions![0]!.eligibility = "unknown";
+    const result = runCase({ id: "incomplete-funding", profile, offers: [incomplete, offer()] });
+    expect(result.offers[0]!.default.retirementFunding?.complete).toBe(false);
+    expect(result.winnerBy_default).toBe("");
+    expect(result.winnerBy_recommended).toBe("");
+  });
   it("4.5% fixed + 50% of first 4% needs 8.5% employee; 0–6% discretionary stays separate", () => {
     const o = offer(),
       r = runOffer(o, profile);

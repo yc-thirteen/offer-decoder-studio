@@ -114,8 +114,9 @@ const shortName = (o: ExplainOffer, slot: number) =>
 
 /** The gap between the winner's and the other offer's bottom line, as on the memo line. */
 export function gap(req: ExplainRequest): number {
-  const w = req.offers.find((o) => o.offerId === req.winnerId)!;
-  const l = req.offers.find((o) => o.offerId !== req.winnerId)!;
+  const w = req.offers.find((o) => o.offerId === req.winnerId);
+  const l = req.offers.find((o) => o.offerId !== req.winnerId);
+  if (!w || !l) throw new FunctionError(400, EXPLAIN_COPY.badRequest);
   return Math.round(w.bottomLine - l.bottomLine);
 }
 
@@ -164,6 +165,35 @@ Use only the facts given. Copy every dollar amount and percent exactly as writte
 
 Plain, active voice. No exclamation points, no headings, no lists, no markdown, and no marketing words such as "unlock", "supercharge", "seamless", or "empower".`;
 
+/** Bind generated numeric references to the exact formatted engine facts. */
+export function summaryFigures(req: ExplainRequest) {
+  const values = new Map<string, string>();
+  const facts = factsText(req).replace(/-?\$\d[\d,]*|\d+(?:\.\d+)?%/g, (value) => {
+    let token = values.get(value);
+    if (!token) {
+      token = `[[figure_${values.size}]]`;
+      values.set(value, token);
+    }
+    return `${value} (${token})`;
+  });
+  return { facts, figures: new Map([...values].map(([value, token]) => [token, value])) };
+}
+
+/** Unknown references fail closed; no model-authored arithmetic is substituted. */
+export function resolveSummaryFigures(out: unknown, figures: ReadonlyMap<string, string>): unknown {
+  if (!isRec(out) || typeof out["summary"] !== "string") return out;
+  let unknown = false;
+  const summary = out["summary"].replace(/\[\[figure_[^\]]*\]\]/g, (token) => {
+    const value = figures.get(token);
+    if (value === undefined) {
+      unknown = true;
+      return token;
+    }
+    return value;
+  });
+  return unknown || summary.includes("[[") ? null : { summary };
+}
+
 /** Dollar amounts and percents the summary may contain. */
 function allowed(req: ExplainRequest) {
   const dollars = new Set<number>([Math.abs(gap(req))]);
@@ -193,12 +223,15 @@ export function checkExplainOutput(out: unknown, req: ExplainRequest): { summary
 
   const { dollars, pcts } = allowed(req);
   for (const m of summary.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)) {
-    const n = Math.round(Number(m[1]!.replace(/,/g, "")));
+    const digits = m[1];
+    if (!digits) return null;
+    const n = Math.round(Number(digits.replace(/,/g, "")));
     if (![n - 1, n, n + 1].some((d) => dollars.has(d))) return null;
   }
   // Bare thousands like "58,000" count as dollar amounts too.
   for (const m of summary.matchAll(/(?<![$\d,.])(\d{1,3}(?:,\d{3})+)(?![\d,]*%)/g)) {
-    if (!dollars.has(Number(m[1]!.replace(/,/g, "")))) return null;
+    const digits = m[1];
+    if (!digits || !dollars.has(Number(digits.replace(/,/g, "")))) return null;
   }
   for (const m of summary.matchAll(/(\d+(?:\.\d+)?)\s?(?:%|percent)/g)) {
     const n = Number(m[1]);
@@ -217,13 +250,14 @@ export interface ExplainDeps {
 export function handleExplainStub(req: Request, deps: ExplainDeps): Promise<Response> {
   return serve(req, EXPLAIN_COPY, async (body) => {
     const request = readExplainRequest(body);
+    const { facts, figures } = summaryFigures(request);
     const out = await callModel({
       apiKey: deps.apiKey,
       system: EXPLAIN_SYSTEM,
-      user: `Write the summary from these facts.\n\n<facts>\n${factsText(request)}\n</facts>\n\nAnswer as JSON: {"summary": "..."}.`,
+      user: `Write the summary from these facts.\n\n<facts>\n${facts}\n</facts>\n\nFor every dollar amount or percentage in your summary, write ONLY its adjacent [[figure_N]] reference, not the numeric value. The application inserts the exact displayed number. Never create a reference, compute a difference, or write a dollar amount or percentage yourself. You may write 401(k). Only the supplied winner statement establishes which offer is ahead. Describe other figures neutrally ("A has X; B has Y"), without claiming higher, lower, bigger, smaller, more, or less: do not compare numeric references. Explicitly say the estimated bottom line includes savings, is not take-home cash, and assumes the full employer match is retained. Use 3 or 4 short sentences, under 900 characters, and mention only the figures needed to explain the winner. Answer as JSON: {"summary": "..."}.`,
       schema: {
         type: "object",
-        properties: { summary: { type: "string" } },
+        properties: { summary: { type: "string", maxLength: 1200 } },
         required: ["summary"],
         additionalProperties: false,
       },
@@ -231,7 +265,7 @@ export function handleExplainStub(req: Request, deps: ExplainDeps): Promise<Resp
       ...(deps.fetch ? { fetch: deps.fetch } : {}),
       ...(deps.timeoutMs ? { timeoutMs: deps.timeoutMs } : {}),
     });
-    const result = checkExplainOutput(out, request);
+    const result = checkExplainOutput(resolveSummaryFigures(out, figures), request);
     if (!result) throw new FunctionError(502, EXPLAIN_COPY.offStub);
     return result;
   });

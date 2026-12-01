@@ -133,7 +133,11 @@ export function runOffer(
 function winner(offers: OfferResult[], key: "default" | "recommended"): string {
   if (
     offers.some(
-      (o) => o[key].estimateIssues?.length || o[key].medicalCostUnknown || o[key].cashPayUnknown,
+      (o) =>
+        o[key].estimateIssues?.length ||
+        o[key].retirementFunding?.complete === false ||
+        o[key].medicalCostUnknown ||
+        o[key].cashPayUnknown,
     )
   )
     return "";
