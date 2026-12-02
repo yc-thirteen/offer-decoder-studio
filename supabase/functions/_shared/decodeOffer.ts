@@ -6,6 +6,7 @@
  * missing-field notes, so this function blanks the model's notes.
  */
 import { callModel, DOCUMENT_MODEL, FunctionError, serve, type FailureCopy } from "./anthropic.ts";
+import { ReaderTrace } from "./readerBudget.ts";
 import { MAX_LETTER_CHARS, readOfferDocuments } from "./offerDocuments.ts";
 import { readReviewDocuments } from "./reviewReader.ts";
 import {
@@ -252,15 +253,16 @@ export interface DecodeDeps {
 }
 
 /** The whole decode-offer request handler. The letter text is never logged. */
-export function handleDecodeOffer(req: Request, deps: DecodeDeps): Promise<Response> {
-  return serve(req, DECODE_COPY, async (body) => {
+export async function handleDecodeOffer(req: Request, deps: DecodeDeps): Promise<Response> {
+  const trace = new ReaderTrace();
+  const response = await serve(req, DECODE_COPY, async (body) => {
     const text = readLetter(body);
     const documents = readOfferDocuments(text);
     if (documents && !documents.offerLetter.trim() && !documents.benefitsGuide.trim()) {
       throw new FunctionError(400, DECODE_COPY.empty);
     }
     if (documents?.reviewVersion === 1)
-      return readReviewDocuments(documents, deps, req.signal, DECODE_COPY);
+      return readReviewDocuments(documents, deps, req.signal, DECODE_COPY, trace);
     if (text.length > SINGLE_READ_CHARS) {
       return readLongDocuments(
         documents ?? {
@@ -293,6 +295,7 @@ export function handleDecodeOffer(req: Request, deps: DecodeDeps): Promise<Respo
     if (!result) throw new FunctionError(502, DECODE_COPY.invalid);
     return result;
   });
+  return trace.finish(response);
 }
 
 const SECTION_SCHEMA = {

@@ -8,6 +8,14 @@ import { OfferStubs } from "./OfferStub";
 import { MemoLine } from "./MemoLine";
 import { ExtractionReview } from "./ExtractionReview";
 import { completeExampleReview } from "@/data/completeReviewExample";
+import { OfferEditor } from "./OfferEditor";
+import { draftFromOffer } from "./offerDraft";
+import {
+  mergeReviewSections,
+  CATEGORY_KEYS,
+  EMPTY_CONTEXT,
+  type SourceTerm,
+} from "../../../supabase/functions/_shared/extractionReview";
 
 function AddSecondOffer() {
   const { dispatch } = useDecoder();
@@ -21,6 +29,55 @@ function AddSecondOffer() {
 }
 
 describe("document confirmation flow", () => {
+  it("requires a separate medical inventory check, invalidates it after edits, and preserves evidence on save", () => {
+    const offer = SAMPLE_CASES[0]!.offers[0]!;
+    const terms: SourceTerm[] = offer.healthPlans.map((plan) => ({
+      category: "medical",
+      benefit: plan.name,
+      field: "name",
+      label: "Plan name",
+      status: "found",
+      value: plan.name,
+      unit: "text",
+      context: { ...EMPTY_CONTEXT },
+      evidence: [{ document: "benefitsGuide", page: 4, quote: `${plan.name} is available.` }],
+    }));
+    const review = mergeReviewSections([{ checkedCategories: [...CATEGORY_KEYS], terms }], "self");
+    review.medicalPlanIdentity = { names: offer.healthPlans.map((p) => p.name), confirmed: false };
+    const onSave = vi.fn();
+    render(
+      <OfferEditor
+        initial={draftFromOffer(offer)}
+        extraction={review}
+        onSave={onSave}
+        onCancel={() => {}}
+      />,
+    );
+    expect(screen.getByText("Check medical plan names before calculating")).toBeVisible();
+    const general = screen.getByLabelText(/^I have checked the extracted/);
+    const inventory = screen.getByLabelText(/^I have matched the source medical plan names/);
+    fireEvent.click(general);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm terms and calculate" }));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(inventory).toHaveAttribute("aria-invalid", "true");
+    fireEvent.click(inventory);
+    expect(general).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Add health plan" }));
+    expect(inventory).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Plan 3" }));
+    fireEvent.click(inventory);
+    fireEvent.change(screen.getByLabelText("Yearly salary"), { target: { value: "141000" } });
+    expect(inventory).not.toBeChecked();
+    fireEvent.click(inventory);
+    fireEvent.click(general);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm terms and calculate" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0]![1]).toMatchObject({
+      confirmed: true,
+      medicalPlanIdentity: { confirmed: true },
+    });
+    expect(onSave.mock.calls[0]![1].terms[0].evidence).toEqual(terms[0]!.evidence);
+  });
   it("requires explicit confirmation, retains manual corrections and evidence, and qualifies results", async () => {
     const client = new MockAIClient();
     const explain = vi.spyOn(client, "explainStub");

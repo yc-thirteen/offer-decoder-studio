@@ -21,7 +21,7 @@ import {
 } from "@/data/completeReviewExample";
 import { draftFromLetter } from "@/components/decoder/letterDraft";
 import { applyReviewToDraft, confirmReview } from "@/components/decoder/reviewDraft";
-import { validateDraft } from "@/components/decoder/offerDraft";
+import { draftFromOffer, validateDraft } from "@/components/decoder/offerDraft";
 import { validateExtractResult } from "./ai/validate";
 import {
   decoderReducer,
@@ -49,6 +49,86 @@ function term(patch: Partial<SourceTerm> = {}): SourceTerm {
 const section = (...terms: SourceTerm[]) => ({ checkedCategories: [...CATEGORY_KEYS], terms });
 
 describe("complete benefits review", () => {
+  it("does not erase a manual medical election when identity confirmation is reset", () => {
+    const offer = SAMPLE_CASES[0]!.offers[0]!;
+    const review = mergeReviewSections(
+      [
+        section(
+          ...offer.healthPlans.map((p) =>
+            term({ benefit: p.name, field: "name", value: p.name, unit: "text" }),
+          ),
+          term({
+            category: "enrollment",
+            benefit: "Medical",
+            field: "defaultPlanId",
+            value: offer.healthPlans[0]!.name,
+            unit: "text",
+          }),
+        ),
+      ],
+      "self",
+    );
+    const names = offer.healthPlans.map((p) => p.name);
+    review.medicalPlanIdentity = { names, confirmed: true };
+    const draft = draftFromOffer(offer);
+    draft.defaultPlanId = offer.healthPlans[1]!.id;
+    const next = applyReviewToDraft(
+      review,
+      { ...review, medicalPlanIdentity: { names, confirmed: false } },
+      draft,
+      0,
+    );
+    expect(next.defaultPlanId).toBe(draft.defaultPlanId);
+    expect(next.plans).toEqual(draft.plans);
+  });
+  it("withholds every recommendation and comparison until a provisional medical inventory is explicitly confirmed", () => {
+    const offer = SAMPLE_CASES[0]!.offers[0]!;
+    const review = mergeReviewSections(
+      [
+        section(
+          ...offer.healthPlans.map((p) =>
+            term({ benefit: p.name, field: "name", value: p.name, unit: "text" }),
+          ),
+        ),
+      ],
+      "self",
+    );
+    review.medicalPlanIdentity = { names: offer.healthPlans.map((p) => p.name), confirmed: false };
+    review.confirmed = true; // General confirmation alone cannot bypass the separate gate.
+    expect(confirmReview(review, offer).confirmed).toBe(false);
+    let state = decoderReducer(initialDecoderState(), { type: "setOffer", slot: 0, offer, review });
+    for (const mode of ["default", "recommended", "custom"] as const) {
+      state = decoderReducer(state, { type: "setElectionsMode", mode });
+      const view = deriveView(state);
+      expect(view.stubs[0].calc).toBeNull();
+      expect(view.stubs[0].result).toBeNull();
+      expect(view.activeWinnerSlot).toBeNull();
+      expect(view.winners).toBeNull();
+      expect(summaryRequest(view, mode)).toBeNull();
+    }
+    const checked = confirmReview(
+      { ...review, medicalPlanIdentity: { ...review.medicalPlanIdentity, confirmed: true } },
+      offer,
+    );
+    state = decoderReducer(state, { type: "setOffer", slot: 0, offer, review: checked });
+    expect(deriveView(state).stubs[0].calc).not.toBeNull();
+  });
+
+  it("never trusts a server-supplied local confirmation and rejects malformed identity warnings", () => {
+    const review = completeExampleReview();
+    const names = [review.terms.find((t) => t.category === "medical")!.benefit];
+    expect(
+      validateReview({ ...review, medicalPlanIdentity: { names, confirmed: true } })!
+        .medicalPlanIdentity?.confirmed,
+    ).toBe(false);
+    for (const value of [
+      true,
+      { names: [] },
+      { names: ["invented plan"] },
+      { names: "not an array" },
+    ])
+      expect(validateReview({ ...review, medicalPlanIdentity: value })).toBeNull();
+  });
   it("keeps every plan, fixed/matching/variable contribution, ESPP, bonus year, and source condition distinct", () => {
     const review = completeExampleReview();
     expect(projectMedicalPlans(review, 26).map((p) => p.name)).toEqual([

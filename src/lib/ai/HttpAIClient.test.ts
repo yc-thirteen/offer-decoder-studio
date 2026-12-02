@@ -113,6 +113,19 @@ describe("HttpAIClient requests", () => {
 });
 
 describe("HttpAIClient failures", () => {
+  it("shows a validated reader reference with a server-stage timeout, without replacing the useful error", async () => {
+    const reference = "215e31cd-88c9-4e49-bc68-0fd573bc8181";
+    const response = new Response(
+      JSON.stringify({
+        error: "Reading the benefits guide took too long. Your documents remain loaded.",
+      }),
+      { status: 504, headers: { "X-Offer-Reader-Request": reference } },
+    );
+    const client = new HttpAIClient(config, { fetch: vi.fn(async () => response) });
+    await expect(client.extractOffer({ text: "fictional offer" })).rejects.toThrow(
+      `Your documents remain loaded. Reference: ${reference}.`,
+    );
+  });
   it("times out after 20 seconds with a directive message", async () => {
     vi.useFakeTimers();
     const client = new HttpAIClient(config, { fetch: hangingFetch });

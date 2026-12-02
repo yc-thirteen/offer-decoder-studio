@@ -20,6 +20,7 @@ import {
   type ExtractResult,
 } from "./types";
 import { serverErrorMessage, validateExplainResult, validateExtractResult } from "./validate";
+import { READER_REQUEST_HEADER } from "../../../supabase/functions/_shared/readerDiagnostics";
 
 export interface HttpAIConfig {
   /** Project URL without a trailing slash, e.g. https://ref.supabase.co */
@@ -164,7 +165,12 @@ export class HttpAIClient implements AIClient {
         body = null;
       }
 
-      if (!res.ok) throw new AIError(serverErrorMessage(body) ?? copy.failed);
+      if (!res.ok) {
+        const reference = fn === "decode-offer" ? res.headers.get(READER_REQUEST_HEADER) : null;
+        const suffix =
+          reference && /^[a-zA-Z0-9-]{16,64}$/.test(reference) ? ` Reference: ${reference}.` : "";
+        throw new AIError((serverErrorMessage(body) ?? copy.failed) + suffix);
+      }
       if (body === null) throw new AIError(copy.invalid);
       return body;
     } finally {

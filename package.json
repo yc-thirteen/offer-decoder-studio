@@ -17,7 +17,8 @@
     "shots": "node scripts/shots.mjs",
     "a11y": "node scripts/a11y.mjs",
     "responsive": "node scripts/responsive.mjs",
-    "evaluate:reader": "node scripts/evaluate-reader.mjs"
+    "evaluate:reader": "node scripts/evaluate-reader.mjs",
+    "check:reader-review": "node scripts/check-reader-review.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",

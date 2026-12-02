@@ -11,6 +11,8 @@ export interface OfferDocuments {
   benefitsGuide: string;
   /** Additive negotiation: older deployed readers continue accepting {text}. */
   reviewVersion?: 1;
+  /** Only clients with the separate inventory-confirmation gate may receive provisional identities. */
+  allowPlanIdentityReview?: true;
   sourcePages?: Partial<Record<DocumentId, SourcePage[]>>;
 }
 
@@ -29,6 +31,9 @@ export function buildOfferDocumentText(input: Omit<OfferDocuments, "kind">): str
     offerLetter,
     benefitsGuide,
     ...(input.reviewVersion === 1 ? { reviewVersion: 1 } : {}),
+    ...(input.reviewVersion === 1 && input.allowPlanIdentityReview === true
+      ? { allowPlanIdentityReview: true }
+      : {}),
     ...(input.sourcePages
       ? {
           sourcePages: Object.fromEntries(
@@ -75,6 +80,9 @@ export function readOfferDocuments(text: string): OfferDocuments | null {
       offerLetter: v.offerLetter,
       benefitsGuide: v.benefitsGuide,
       ...(v.reviewVersion === 1 ? { reviewVersion: 1 as const } : {}),
+      ...(v.reviewVersion === 1 && v.allowPlanIdentityReview === true
+        ? { allowPlanIdentityReview: true as const }
+        : {}),
       ...(typeof v.sourcePages === "object" && v.sourcePages !== null
         ? {
             sourcePages: Object.fromEntries(

@@ -463,6 +463,22 @@ export function ExtractionReview({
           are unavailable. Add missing benefits manually or use the updated cloud reader.
         </p>
       ) : null}
+      {review.medicalPlanIdentity ? (
+        <div className="mt-3 border-l-2 border-correction pl-3 text-sm" role="status">
+          <p className="m-0 font-semibold">
+            {review.medicalPlanIdentity.confirmed
+              ? "Medical plan inventory checked manually"
+              : "Check medical plan names before calculating"}
+          </p>
+          <p className="m-0 mt-1">
+            All document sections were read, but the reader could not finish matching plan names.
+            Source names and evidence are preserved: {review.medicalPlanIdentity.names.join(", ")}.
+            {review.medicalPlanIdentity.confirmed
+              ? " You confirmed the plan entries and their terms."
+              : " Check the Health plans below, remove duplicate entries, and confirm the medical plan inventory at the end of the form. Recommendations are unavailable until then."}
+          </p>
+        </div>
+      ) : null}
       <p className="m-0 mt-2 text-xs text-ink-soft">
         Calculator fields below use the selected coverage and in-network medical costs. Select the
         applicable premium when rates depend on incentives or household composition.
