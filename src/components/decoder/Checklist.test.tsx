@@ -30,17 +30,17 @@ describe("checklistItems", () => {
       { id: "switch-health-plan", text: "Choose HSA Plan 3000 instead of the default PPO 500." },
       {
         id: "default-plan-dominated",
-        text: "The default PPO 500 costs more than HSA Plan 3000 at every level of medical spending.",
+        text: "HSA Plan 3000 is never more expensive than the default PPO 500 and is cheaper at some spending levels.",
       },
       {
         id: "open-hsa",
         text:
           "Open the HSA and contribute $3,400 a year through payroll. With the employer's $1,000 " +
-          "you reach the $4,400 limit, and payroll contributions skip Social Security and Medicare tax.",
+          "you reach the $4,400 limit. See the tax panel for savings under the applicable income and payroll tax rules.",
       },
       {
         id: "choose-traditional",
-        text: "Pick traditional. At a 24% federal bracket, deducting now is worth more.",
+        text: "Compare Roth and traditional. The suggested plan uses traditional under your 15% future combined tax assumption; the employee-only break-even rate is 28.95%. Review the comparison and choose either available type in My plan.",
       },
       {
         id: "skip-extra-life-insurance",
@@ -87,10 +87,10 @@ describe("checklistItems", () => {
     );
   });
 
-  it("rephrases a 0% default and names the Roth bracket the engine compared", () => {
+  it("rephrases a 0% default and explains the conditional Roth comparison", () => {
     expect(text("new-grad-roth", 0, "raise-401k")).toBe("Start your 401(k) at 5% of pay.");
     expect(text("new-grad-roth", 0, "choose-roth")).toBe(
-      "Pick Roth. Your federal bracket is 12%, likely lower than it will be later.",
+      "Compare Roth and traditional. The suggested plan uses Roth under your 15% future combined tax assumption; the employee-only break-even rate is 12%. Review the comparison and choose either available type in My plan.",
     );
   });
 

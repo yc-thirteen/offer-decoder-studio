@@ -28,7 +28,7 @@ describe("DecoderHeader and controls", () => {
   it("shows the brand and the pay period", () => {
     setup();
     expect(screen.getByText("Offer Decoder")).toBeTruthy();
-    expect(screen.getByText("Pay period: your first year")).toBeTruthy();
+    expect(screen.getByText("Full-year illustration · 2026 tax rules")).toBeTruthy();
   });
 
   it("lists all six samples and loads the chosen one with Load sample", () => {

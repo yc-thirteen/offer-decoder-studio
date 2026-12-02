@@ -10,7 +10,6 @@ import {
   LIFE,
   LIMIT_401K,
   RETIREMENT_TAX_RATE,
-  ROTH_MAX_MARGINAL,
   SS_WAGE_CAP,
   TARGET_SAVINGS_RATE,
 } from "@/lib/engine";
@@ -69,7 +68,6 @@ const headCell = "border-b-2 border-ink py-2 pr-4 align-bottom font-semibold las
 export function MethodPage() {
   const ret = formatRate(RETIREMENT_TAX_RATE);
   const keep = formatRate(1 - RETIREMENT_TAX_RATE);
-  const roth = formatRate(ROTH_MAX_MARGINAL);
   const target = formatRate(TARGET_SAVINGS_RATE);
 
   return (
@@ -107,13 +105,14 @@ export function MethodPage() {
           </Formula>
           <p>
             Savings in your name after future tax is your traditional 401(k) plus the employer
-            match, times {keep} (using an assumed {ret} tax rate at withdrawal), plus your Roth
-            401(k), your HSA contributions, and the employer&apos;s HSA deposit. Roth and HSA
-            dollars aren&apos;t taxed again when you spend them as the rules allow.
+            retirement funding, times one minus your assumed combined withdrawal tax rate (initially{" "}
+            {ret}, keeping {keep}). You can change that assumption in the Roth comparison. Then add
+            your Roth 401(k), your HSA contributions, and the employer&apos;s HSA deposit. Roth and
+            HSA dollars aren&apos;t taxed again when you spend them as the rules allow.
           </p>
           <p>
             This total is not cash available to spend. It includes savings and assumes you keep the
-            full employer match; leaving before vesting can reduce its value.
+            baseline employer retirement funding; leaving before vesting can reduce its value.
           </p>
           <p>
             Expected medical bills are what you pay out of pocket under the chosen plan at the
@@ -125,8 +124,8 @@ export function MethodPage() {
           <h3>Pre-tax deductions</h3>
           <p>
             Your health premium and any HSA contribution you make through payroll come out before
-            every tax: federal income tax, Social Security, Medicare, and state tax. This is the
-            section 125 rule.
+            federal income tax, Social Security and Medicare under the modeled section 125 rule.
+            State exclusions and your selected local tax base can differ.
           </p>
           <p>
             A traditional 401(k) comes out before income tax only. You still pay Social Security and
@@ -171,14 +170,67 @@ export function MethodPage() {
             states and DC, choose &ldquo;Somewhere else&rdquo; and type a flat rate.
           </p>
           <h3>Net pay</h3>
+          <p>
+            County/city tax is entered manually in each offer. Choose a combined flat rate and
+            whether it applies to state taxable income, wages after pre-tax deductions, payroll
+            wages before 401(k), or gross wages. For state taxable income on a joint return, the
+            local estimate is the rate times the increase in household state taxable income. Blank
+            means excluded; enter 0 when none applies. Jurisdiction lookup, graduated local rates
+            and workplace/residence credits are not automatic. Use the rate applicable to your
+            living and working situation. The selected state remains the single state used for the
+            state-tax estimate; cross-state tax returns are outside this illustration.
+          </p>
           <Formula>
             Net pay = salary − your 401(k) − health premium − your HSA contribution − federal tax −
-            Social Security − Medicare − state tax
+            Social Security − Medicare − state tax − county/city tax
           </Formula>
+          <p>
+            The extra $1,000 pay example recalculates all applicable taxes while holding dollar
+            deductions and other compensation fixed. HSA savings compare the same pay with and
+            without the employee payroll HSA contribution. These use actual modeled brackets,
+            phase-outs and payroll caps; the federal bracket chart remains federal-only.
+          </p>
           <p>Per paycheck is net pay divided by the number of paychecks in the year.</p>
         </Section>
 
         <Section id="employer-money">
+          <h3>Fixed and discretionary retirement contributions</h3>
+          <p>
+            Employer retirement funding can combine fixed percentages, flat annual dollars,
+            additional rates above a threshold, and separate matching tiers. Each component uses its
+            confirmed compensation basis, eligibility, and vesting. Fixed funding and earned
+            matching count toward baseline savings. Discretionary contributions remain a
+            minimum-to-maximum range and do not count toward the baseline 15% target.
+          </p>
+          <p>
+            The component model applies the regular employee, combined annual additions, and
+            compensation limits. If a discretionary award could exceed a limit, its available
+            allocation stays unknown until confirmed with the plan.
+          </p>
+          <h3>Bonuses and no-action elections</h3>
+          <p>
+            Bonuses are separate from regular salary. Guaranteed and at-risk awards retain their
+            payment conditions, performance-year labels, and repayment terms. Target awards start
+            excluded and can be selected explicitly. The normal annual comparison excludes joining
+            payments; the joining-payment illustration adds selected one-time cash once. These are
+            full-year illustrations using the supported tax parameters, not forecasts of your first
+            calendar year.
+          </p>
+          <p>
+            Selected bonus cash enters the same income and payroll tax calculation as salary. Bonus
+            deferrals and employer funding require confirmed plan eligibility and matching rules.
+            Salary and bonus contributions share applicable limits; unresolved payment-order
+            allocation is not guessed. The monthly budget uses regular salary, and bonus cash
+            remains separate. Vesting projections repeat annual funding but credit selected
+            joining-payment funding once.
+          </p>
+          <p>
+            The defaults describe making no elections: medical may be waived, an HSA election may be
+            inactive, and retirement auto-enrollment may start after a wait. Waiting periods are
+            relative callouts; annual totals illustrate ongoing settings. Unknown coverage costs
+            keep the total incomplete. Without other insurance, medical spending is self-pay with no
+            insurance cap.
+          </p>
           <h3>The 401(k) match</h3>
           <p>
             A match is a set of bands of your pay. &ldquo;100% on the first 3%, then 50% on the next
@@ -188,28 +240,54 @@ export function MethodPage() {
           </p>
           <h3>The employer&apos;s HSA deposit</h3>
           <p>
-            The deposit only counts if the plan you choose is HSA-eligible. Choose a different plan
-            and it is gone.
+            The deposit requires an HSA-eligible plan and any confirmed active-election requirement.
+            Electing the HSA at $0 can preserve employer funding; doing nothing may forfeit it.
           </p>
           <h3>Vesting</h3>
           <p>
-            Vesting is when the match becomes yours to keep. Immediate vesting means it is yours
-            right away. A cliff means none of it is yours until a set year, then all of it. A graded
-            schedule hands you a larger share each year. The stub and the match panel show the share
-            you would keep after each of your first six years.
+            Vesting is when employer funding becomes yours to keep. Your own contributions are
+            always vested. Immediate vesting means it is yours right away. A cliff means none of it
+            is yours until a set year, then all of it. A graded schedule hands you a larger share
+            each year. With multiple contribution components, the retirement panel shows accumulated
+            funding, money kept, and money at risk after 1, 2, and 3 years. Rehires enter prior
+            vested percentage, credited service, whether prior vesting applies to new money, and an
+            optional prior employer balance. Missing history stays unknown. The match-only samples
+            retain their six-year timeline.
           </p>
         </Section>
 
         <Section id="health">
           <h3>What a plan costs you</h3>
           <p>
-            Out of pocket, you pay every dollar of care until you reach the deductible. After that
-            you pay your coinsurance share of each bill, until your payments reach the out-of-pocket
-            maximum. After that you pay nothing more that year.
+            In the covered in-network deductible/coinsurance model, you pay every dollar of care
+            until you reach the deductible. After that you pay your coinsurance share of each bill,
+            until your payments reach the out-of-pocket maximum. After that no further covered cost
+            is added in the model. At 0% coinsurance, payments stop at the deductible even if the
+            stated out-of-pocket maximum is higher.
           </p>
           <Formula>
             Plan cost = yearly premium + out-of-pocket at your spending − employer HSA deposit
           </Formula>
+          <p>
+            The medical comparison uses employee premiums and active-election employer HSA funding
+            before tax effects. Provider networks, unmodeled copays, HRA reimbursement rules and
+            provisions flagged in confirmed terms remain outside these totals.
+          </p>
+          <h3>Spending scenarios and crossover points</h3>
+          <p>
+            Healthy year ($500), a few visits ($2,000), and bad year ($20,000) are illustrative
+            annual bills before insurance for your selected coverage tier. The initial amount is
+            $2,000. You can enter a custom amount, including $0. Both controls edit the same
+            spending amount for both offers; My plan keeps a health plan you selected manually. A
+            bad-year preset does not necessarily reach a plan's modeled maximum.
+          </p>
+          <p>
+            Crossover ranges solve the straight-line cost intersections between every plan's bends,
+            then identify the lowest cost across all plans. A third plan can be cheaper than both
+            intersecting plans. Ties, repeated switches, and ranges continuing above the chart
+            window are retained. Boundaries are displayed approximately; calculation uses unrounded
+            costs. Tables repeat every plan's current cost and modeled maximum.
+          </p>
           <h3>Dominated plans</h3>
           <p>
             A plan is dominated when another plan costs the same or less at every level of medical
@@ -222,8 +300,8 @@ export function MethodPage() {
           <p>
             It is never a dominated plan. If you have an emergency fund, it is the plan that costs
             least at your expected spending. If you don&apos;t, it is the plan whose worst case
-            (premium plus out-of-pocket maximum, minus the HSA deposit) is lowest, because a high
-            deductible needs cash on hand. Ties go to the lower premium.
+            (premium plus highest reachable covered payment, minus the HSA deposit) is lowest,
+            because a high deductible needs cash on hand. Ties go to the lower premium.
           </p>
         </Section>
 
@@ -240,9 +318,11 @@ export function MethodPage() {
             </li>
             <li>
               Otherwise, aim for {target} of pay saved, yours and the employer&apos;s together: you
-              put in the larger of the percent that gets the whole match and {target} minus the most
-              the employer matches as a percent of pay, rounded up. Your dollars stop at the{" "}
-              {formatMoney(LIMIT_401K)} limit. You also fill the HSA up to its limit (
+              first seek the full match, then enough employee dollars plus baseline fixed funding
+              and earned matching to reach the target. With contribution components, the rate rounds
+              up to the selected payroll increment, subject to contribution limits; a remaining gap
+              is shown. The original match-only samples use whole percentages. Your dollars stop at
+              the {formatMoney(LIMIT_401K)} limit. You also fill the HSA up to its limit (
               {formatMoney(HSA_LIMIT.self)} just you, {formatMoney(HSA_LIMIT.family)} family),
               counting the employer&apos;s deposit.
             </li>
@@ -251,9 +331,16 @@ export function MethodPage() {
               the savings target or debt and cash-buffer priorities call for it.
             </li>
             <li>
-              Pick Roth if the plan offers it and your federal marginal rate is {roth} or less. You
-              pay tax at a low rate now instead of a likely higher one later. Otherwise pick
-              traditional.
+              Compare the current income tax saved by traditional contributions with your assumed
+              future combined withdrawal-tax rate. The break-even rate is total current tax saved
+              divided by the employee contribution, including applicable state and manual local
+              taxes. Traditional does not save Social Security or Medicare tax. The suggested
+              account type is conditional on that assumption; either available type can be chosen in
+              My plan. At equal take-home cost, the illustration puts the traditional tax savings
+              toward a larger employee contribution. It assumes equal investment growth and
+              qualified withdrawals, and excludes employer funding; keep the full match before
+              reducing contributions. Strong expected income growth early in a career can be a
+              reason to consider Roth, but age does not determine a future tax rate.
             </li>
           </ol>
         </Section>
@@ -264,8 +351,8 @@ export function MethodPage() {
             (1B, slide 28). Choose Employer defaults, Suggested plan, or My plan. My plan lets you
             change the health plan, 401(k) percentage and tax treatment, and yearly payroll HSA
             contribution. All three use the same tax and matching calculations. The 15% starting
-            target is retirement contributions including the employer match; HSA contributions are
-            additional.
+            target is retirement contributions including baseline employer funding; HSA
+            contributions are additional.
           </p>
           <Formula>
             Monthly amount remaining = annual take-home pay ÷ 12 − living expenses − minimum debt

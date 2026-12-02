@@ -50,8 +50,10 @@ export function LineItem({
   return (
     <div
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4",
-        variant === "line" && "py-1.5",
+        "grid items-baseline gap-x-4",
+        variant === "line"
+          ? "grid-cols-[minmax(0,1fr)_auto] py-1.5"
+          : "grid-cols-[minmax(7em,1fr)_minmax(0,auto)]",
         variant === "total" && "my-2 border border-ink px-3 py-2",
         variant === "grand" && "my-2 border-2 border-ink px-3 py-2",
         rule && RULE[variant][rule],
@@ -68,7 +70,9 @@ export function LineItem({
         {label}
         {stamp && <span className="ml-3 inline-block py-1 align-middle">{stamp}</span>}
       </dt>
-      <dd className={cn("amount m-0", variant !== "line" && "text-2xl font-bold")}>{amount}</dd>
+      <dd className={cn("amount m-0 min-w-0", variant !== "line" && "text-2xl font-bold")}>
+        {amount}
+      </dd>
       {note && <dd className="col-span-2 m-0 text-sm text-ink-soft">{note}</dd>}
     </div>
   );

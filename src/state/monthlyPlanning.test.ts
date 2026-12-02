@@ -3,6 +3,30 @@ import { calculate } from "@/lib/engine";
 import { decoderReducer as reduce, deriveView, initialDecoderState } from "./decoderState";
 
 describe("planning state and the active calculation", () => {
+  it("opens a capped default in My plan on a valid payroll increment and explains the adjustment", () => {
+    const initial = initialDecoderState();
+    const offer = {
+      ...initial.offers[0]!,
+      salary: 120000,
+      retirement: {
+        ...initial.offers[0]!.retirement,
+        defaultEmployeePct: 30,
+        contributions: [],
+        contributionStepPct: 1,
+      },
+    };
+    let state = reduce(initial, { type: "setOffer", slot: 0, offer });
+    expect(deriveView(state).stubs[0].calc?.employee401k).toBe(24500);
+    state = reduce(state, { type: "setElectionsMode", mode: "custom" });
+    const stub = deriveView(state).stubs[0];
+    expect(stub.electionErrors).toEqual({});
+    expect(stub.calc?.employeePct).toBe(20);
+    expect(stub.calc?.employee401k).toBe(24000);
+    expect(state.planning[0].notice).toMatch(/20%.*annual.*increment/i);
+    state = reduce(state, { type: "setElectionsMode", mode: "default" });
+    expect(deriveView(state).stubs[0].calc?.employee401k).toBe(24500);
+  });
+
   it("seeds both offers from the viewed preset and keeps edits when visiting another mode", () => {
     const initial = initialDecoderState();
     const base = deriveView(initial);

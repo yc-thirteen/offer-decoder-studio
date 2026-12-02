@@ -1,0 +1,65 @@
+{
+  "note": "Fictional evaluation documents. Public sources inform the structural variations; these are paraphrased scenarios, not copies of the guides or proof of live-model extraction quality. Freeze expectations before tuning. Keep the network-tier case held out when changing prompts.",
+  "cases": [
+    {
+      "id": "separate-tables-and-contributions",
+      "coverage": "self",
+      "offerLetter": "Birch Labs offers a role in Boston, MA, with $84000 annual base salary paid twice monthly. A $6000 signing bonus is paid in the first paycheck. The discretionary annual bonus target is $9000 for 2026 and $10000 for 2027.",
+      "benefitsGuide": "2026 medical plans: Alpine HDHP, Harbor PPO, and City HMO. Employee-only in-network costs (deductible / employee coinsurance / out-of-pocket max): Alpine $2000 / 20% / $5000; Harbor $800 / 10% / $3500; City $0 / 0% / $2000. Monthly employee premiums are $80, $150, and $120 respectively. Only Alpine is HSA-eligible, with $500 annual employer HSA funding. Harbor and City are not HSA-eligible. Dental PPO is a separate dental plan. Retirement includes a fixed 4% of eligible compensation, 100% matching on the first 3% of pay contributed, and a discretionary contribution from 0% to 5%. The separate ESPP matches 50% of the first 2% of base salary invested. Retirement matching vests immediately. There is no automatic retirement enrollment. Medical defaults to City HMO.",
+      "expectedPlans": ["Alpine HDHP", "Harbor PPO", "City HMO"],
+      "notMedical": ["Dental PPO"],
+      "expectedTerms": [
+        { "category": "employment", "field": "salary", "value": 84000 },
+        { "category": "employment", "field": "payPeriods", "value": 24 },
+        { "category": "retirement_fixed", "field": "rate", "value": 4 },
+        {
+          "category": "retirement_match",
+          "field": "match",
+          "value": [{ "rate": 1, "upToPct": 3 }]
+        },
+        {
+          "category": "retirement_discretionary",
+          "field": "range",
+          "value": { "min": 0, "max": 5 }
+        },
+        { "category": "signing_bonus", "field": "amount", "value": 6000 },
+        { "category": "recurring_bonus", "field": "amount", "value": 9000, "year": 2026 },
+        { "category": "recurring_bonus", "field": "amount", "value": 10000, "year": 2027 }
+      ]
+    },
+    {
+      "id": "salary-and-eligibility-premiums",
+      "reference": "https://cdn.vanderbilt.edu/vu-sub/wp-content/uploads/sites/297/2026/06/12184524/Benefits-New-Hire-Detailed-Guide_Final.pdf",
+      "referencePages": [2, 4, 5, 6, 22],
+      "coverage": "self",
+      "offerLetter": "Linden University offers a full-time position in Nashville, TN, at $85000 annually, paid biweekly.",
+      "benefitsGuide": "2026 options include Choice CDHP and Select PPO. Monthly self-only premiums for fully eligible staff with salaries from $60000 to $149999.99 are $95 for Choice and $197 for Select. Lower and higher salary bands have different prices. Partially eligible staff have different rates and cannot select the PPO. Choice has a $2000 in-network individual deductible, 20% employee coinsurance, and a $4500 individual out-of-pocket limit. Eligible employees receive $750 in HSA seed funding; part-time employees do not receive that seed. Select is not HSA-eligible. A working-spouse surcharge of $100 monthly can apply. Medical coverage begins on hire. The 403(b) includes a mandatory 3% employee contribution, an employer match of that amount, and voluntary matching up to 6.5% in total including the mandatory portion.",
+      "expectedPlans": ["Choice CDHP", "Select PPO"],
+      "notMedical": [],
+      "expectedTerms": [
+        { "category": "employment", "field": "payPeriods", "value": 26 },
+        { "category": "medical", "field": "premium", "value": 95, "hasCondition": true },
+        { "category": "medical", "field": "premium", "value": 197, "hasCondition": true },
+        { "category": "medical", "field": "deductible", "value": 2000 },
+        { "category": "medical", "field": "coinsurance", "value": 0.2 }
+      ],
+      "missingProjectionFields": ["healthPlans"]
+    },
+    {
+      "id": "held-out-network-tiers-and-missing-rates",
+      "heldOut": true,
+      "reference": "https://hr.umich.edu/sites/default/files/2026_your_benefits_01062026.pdf",
+      "referencePdfPages": [31, 46],
+      "coverage": "family",
+      "offerLetter": "Lake University offers a role in Ann Arbor, MI, paying $92000 annually. The pay schedule is not stated.",
+      "benefitsGuide": "2026 medical options include Premier Care HMO and Community Blue PPO. Premier Care uses two provider networks. Network 1 has no annual deductible; Network 2 has a $2000 individual or $4000 family annual deductible and requires a Network 1 primary-care referral. These are two networks of one plan, not two plans. Premiums are supplied separately in the employee portal and are not stated here. The PPO also has in-network and out-of-network benefits. Retirement and signing bonus terms are not provided in this excerpt.",
+      "expectedPlans": ["Premier Care HMO", "Community Blue PPO"],
+      "notMedical": [],
+      "expectedTerms": [
+        { "category": "employment", "field": "salary", "value": 92000 },
+        { "category": "medical", "field": "deductible", "value": 4000, "hasCondition": true }
+      ],
+      "missingProjectionFields": ["payPeriods", "healthPlans", "match"]
+    }
+  ]
+}

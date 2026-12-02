@@ -133,18 +133,27 @@ describe("gateway failures", () => {
       stages.add(section ? data.document : "reconciliation");
       return {
         stop_reason: "tool_use",
-        content: [{ type: "tool_use", name: "answer", input: {
-          input: { fields, ...(section ? { conflicts: [] } : {}) },
-        } }],
+        content: [
+          {
+            type: "tool_use",
+            name: "answer",
+            input: {
+              input: { fields, ...(section ? { conflicts: [] } : {}) },
+            },
+          },
+        ],
       } as never;
     });
-    const response = await handleDecodeOffer(post("decode-offer", {
-      text: buildOfferDocumentText({
-        offerLetter: "Annual salary $120,000, paid biweekly.\n" + "Offer policy. ".repeat(1700),
-        benefitsGuide: "Benefits policy. ".repeat(1700),
-        coverage: "self",
+    const response = await handleDecodeOffer(
+      post("decode-offer", {
+        text: buildOfferDocumentText({
+          offerLetter: "Annual salary $120,000, paid biweekly.\n" + "Offer policy. ".repeat(1700),
+          benefitsGuide: "Benefits policy. ".repeat(1700),
+          coverage: "self",
+        }),
       }),
-    }), { apiKey: KEY });
+      { apiKey: KEY },
+    );
     expect(response.status).toBe(200);
     const result = validateExtractResult(await response.json());
     expect(result?.fields.salary).toEqual({ source: "letter", value: 120000 });
@@ -153,16 +162,20 @@ describe("gateway failures", () => {
   });
 
   it.each(["invalid value", "extra envelope keys", "nested envelope"])(
-    "rejects a wrapped tool answer with %s", async (scenario) => {
+    "rejects a wrapped tool answer with %s",
+    async (scenario) => {
       const fields = allMissing("");
       const answer = { fields: { ...fields, salary: { source: "letter", value: 120000 } } };
-      const input = scenario === "invalid value"
-        ? { input: { fields: { ...fields, salary: { source: "letter", value: "120000" } } } }
-        : scenario === "extra envelope keys"
-          ? { input: answer, extra: true }
-          : { input: { input: answer } };
+      const input =
+        scenario === "invalid value"
+          ? { input: { fields: { ...fields, salary: { source: "letter", value: "120000" } } } }
+          : scenario === "extra envelope keys"
+            ? { input: answer, extra: true }
+            : { input: { input: answer } };
       fakeAnthropic(() => modelReply(JSON.stringify(input)));
-      const response = await handleDecodeOffer(post("decode-offer", { text: "Offer" }), { apiKey: KEY });
+      const response = await handleDecodeOffer(post("decode-offer", { text: "Offer" }), {
+        apiKey: KEY,
+      });
       expect(response.status).toBe(502);
       expect(await response.json()).toEqual({ error: DECODE_COPY.invalid });
     },
@@ -309,7 +322,11 @@ describe("decode-offer", () => {
     expect(body.model).toBe("anthropic/claude-opus-5");
     expect(body.max_tokens).toBe(128000);
     expect(body.tools?.[0]).toMatchObject({ name: "answer", input_schema: EXTRACT_SCHEMA });
-    expect(body.tool_choice).toEqual({ type: "tool", name: "answer", disable_parallel_tool_use: true });
+    expect(body.tool_choice).toEqual({
+      type: "tool",
+      name: "answer",
+      disable_parallel_tool_use: true,
+    });
     expect(body.system).toContain("never guess");
     expect(body.messages[0]?.content).toContain(text);
     expect(options?.maxRetries).toBe(0);

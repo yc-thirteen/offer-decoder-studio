@@ -7,6 +7,7 @@
  */
 import { callModel, DOCUMENT_MODEL, FunctionError, serve, type FailureCopy } from "./anthropic.ts";
 import { MAX_LETTER_CHARS, readOfferDocuments } from "./offerDocuments.ts";
+import { readReviewDocuments } from "./reviewReader.ts";
 import {
   canonicalValue,
   documentSections,
@@ -258,6 +259,8 @@ export function handleDecodeOffer(req: Request, deps: DecodeDeps): Promise<Respo
     if (documents && !documents.offerLetter.trim() && !documents.benefitsGuide.trim()) {
       throw new FunctionError(400, DECODE_COPY.empty);
     }
+    if (documents?.reviewVersion === 1)
+      return readReviewDocuments(documents, deps, req.signal, DECODE_COPY);
     if (text.length > SINGLE_READ_CHARS) {
       return readLongDocuments(
         documents ?? {

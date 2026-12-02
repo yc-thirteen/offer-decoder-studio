@@ -1,6 +1,6 @@
 /**
  * The decoder's header and controls row, set like the employer block on a pay stub:
- * brand left, "Pay period: your first year" right, a 2px ink rule beneath, then the
+ * brand left, "Full-year illustration · 2026 tax rules" right, a 2px ink rule beneath, then the
  * sample picker, the Annual/Per paycheck toggle, and the recommended switch.
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
@@ -19,7 +19,7 @@ export function DecoderHeader({ nav }: { nav?: ReactNode }) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <p className="m-0 text-xl font-extrabold">Offer Decoder</p>
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-          <p className="m-0 text-sm text-ink-soft">Pay period: your first year</p>
+          <p className="m-0 text-sm text-ink-soft">Full-year illustration · 2026 tax rules</p>
           {nav}
         </div>
       </div>
@@ -123,6 +123,37 @@ export function PeriodToggle() {
   );
 }
 
+export function BonusScenarioSelector() {
+  const { state, dispatch } = useDecoder();
+  const id = useId();
+  if (!state.offers.some((o) => o?.bonuses?.some((b) => b.kind === "signing"))) return null;
+  return (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="text-xs text-ink-soft">Comparison basis</legend>
+      <div className="flex flex-wrap gap-2">
+        {[
+          { value: false, label: "Normal annual offer" },
+          { value: true, label: "Include joining payments" },
+        ].map((item) => (
+          <label
+            key={item.label}
+            className={`flex min-h-10 cursor-pointer items-center border border-ink px-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-carbon ${state.includeSigning === item.value ? "bg-carbon text-stub" : "bg-stub"}`}
+          >
+            <input
+              className="sr-only"
+              type="radio"
+              name={id}
+              checked={state.includeSigning === item.value}
+              onChange={() => dispatch({ type: "setIncludeSigning", value: item.value })}
+            />
+            {item.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function ElectionsSelector() {
   const { state, dispatch } = useDecoder();
   const name = useId();
@@ -168,6 +199,7 @@ export function DecoderControls() {
       <ClearOffersButton />
       <PeriodToggle />
       <ElectionsSelector />
+      <BonusScenarioSelector />
     </div>
   );
 }

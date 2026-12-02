@@ -12,6 +12,7 @@ import type {
   StateCode,
   Vesting,
 } from "@/lib/engine";
+import type { ExtractionReview } from "../../../supabase/functions/_shared/extractionReview";
 
 /* ---------- Upload documents ---------- */
 
@@ -74,6 +75,7 @@ export type ExtractedFields = {
 
 export interface ExtractResult {
   fields: ExtractedFields;
+  review?: ExtractionReview;
 }
 
 /* ---------- Explain my stub ---------- */

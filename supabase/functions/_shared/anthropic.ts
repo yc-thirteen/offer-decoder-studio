@@ -86,19 +86,30 @@ export async function callModel(call: ModelCall): Promise<unknown> {
       system: call.system,
       messages: [{ role: "user", content: call.user }],
       output_config: { effort: "low" },
-      tools: [{ name: "answer", description: "Return the answer matching this JSON schema directly as the tool arguments. Do not wrap it in an input property.", input_schema: call.schema }],
+      tools: [
+        {
+          name: "answer",
+          description:
+            "Return the answer matching this JSON schema directly as the tool arguments. Do not wrap it in an input property.",
+          input_schema: call.schema,
+        },
+      ],
       tool_choice: { type: "tool", name: "answer", disable_parallel_tool_use: true },
-    } satisfies Omit<import("@lovable.dev/ai-gateway").MessagesFieldsByModel[typeof MODEL], "model" | "max_tokens">;
+    } satisfies Omit<
+      import("@lovable.dev/ai-gateway").MessagesFieldsByModel[typeof MODEL],
+      "model" | "max_tokens"
+    >;
     const options = {
-        signal: controller.signal,
-        maxRetries: 0,
-        // The function passes LOVABLE_API_KEY; without it the SDK reads the same env var.
-        ...(apiKey ? { apiKey } : {}),
-      };
+      signal: controller.signal,
+      maxRetries: 0,
+      // The function passes LOVABLE_API_KEY; without it the SDK reads the same env var.
+      ...(apiKey ? { apiKey } : {}),
+    };
     // Literal models preserve each generated SDK contract. Messages requires an output budget.
-    body = call.model === DOCUMENT_MODEL
-      ? await generateMessage({ ...payload, model: DOCUMENT_MODEL, max_tokens: 128000 }, options)
-      : await generateMessage({ ...payload, model: MODEL, max_tokens: 16000 }, options);
+    body =
+      call.model === DOCUMENT_MODEL
+        ? await generateMessage({ ...payload, model: DOCUMENT_MODEL, max_tokens: 128000 }, options)
+        : await generateMessage({ ...payload, model: MODEL, max_tokens: 16000 }, options);
   } catch (error) {
     if (controller.signal.aborted) throw new FunctionError(504, copy.timeout);
     if (error instanceof GatewayError) {
@@ -128,14 +139,21 @@ export async function callModel(call: ModelCall): Promise<unknown> {
     if (tools.length !== 1 || tool?.["name"] !== "answer")
       throw new FunctionError(502, copy.invalid);
     const input: unknown = JSON.parse(JSON.stringify(tool["input"]));
-    const validate: (data: unknown) => boolean = new Ajv({ strict: false, logger: false }).compile(call.schema);
+    const validate: (data: unknown) => boolean = new Ajv({ strict: false, logger: false }).compile(
+      call.schema,
+    );
     if (validate(input)) return input;
     // Some gateway tool responses add one extra input envelope. Only accept
     // that exact envelope, and validate its contents against the same schema.
     if (
-      typeof input === "object" && input !== null && !Array.isArray(input) &&
-      Object.keys(input).length === 1 && "input" in input && validate(input.input)
-    ) return input.input;
+      typeof input === "object" &&
+      input !== null &&
+      !Array.isArray(input) &&
+      Object.keys(input).length === 1 &&
+      "input" in input &&
+      validate(input.input)
+    )
+      return input.input;
     throw new FunctionError(502, copy.invalid);
   } catch {
     throw new FunctionError(502, copy.invalid);

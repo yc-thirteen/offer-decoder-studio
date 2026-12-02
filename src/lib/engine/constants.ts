@@ -49,15 +49,15 @@ export const ADDL_MEDICARE_THRESHOLD: Readonly<Record<FilingStatus, number>> = {
 
 /** Employee 401(k) limit (7B slide 33). */
 export const LIMIT_401K = 24_500;
+/** 2026 regular annual additions and compensation limits (IRS 415(c), 401(a)(17)). */
+export const RETIREMENT_ANNUAL_ADDITIONS_LIMIT = 72_000;
+export const RETIREMENT_COMPENSATION_LIMIT = 360_000;
 
 /** HSA limit, employee + employer combined (4B slide 47, 7A slide 36). */
 export const HSA_LIMIT: Readonly<Record<CoverageTier, number>> = { self: 4_400, family: 8_750 };
 
 /** Retirement savings target, employee + employer, as a share of pay (7B slides 24, 49). */
 export const TARGET_SAVINGS_RATE = 0.15;
-
-/** Choose Roth when the federal marginal rate is at most this (7B slide 40). */
-export const ROTH_MAX_MARGINAL = 0.12;
 
 /** Tax rate in retirement, applied to traditional 401(k) and match dollars (7B slide 7). */
 export const RETIREMENT_TAX_RATE = 0.15;

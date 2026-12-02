@@ -20,6 +20,14 @@ import path from "node:path";
 import { ROOT, buildAndServe } from "./lib/serve.mjs";
 import {
   clearOffers,
+  completeBenefitsReview,
+  completeBenefitsDetails,
+  completeRetirementProjection,
+  bonusDefaultsEditor,
+  bonusDefaultsComparison,
+  manualTaxEditor,
+  taxRothComparison,
+  medicalMultiPlanComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -44,6 +52,14 @@ const VIEWS = [
   { name: "/ editor with errors", path: "/", run: editWithErrors },
   { name: "/ letter reader", path: "/", run: openLetterReader },
   { name: "/ letter review", path: "/", run: letterReview },
+  { name: "/ complete benefits review", path: "/", run: completeBenefitsReview },
+  { name: "/ complete benefits details", path: "/", run: completeBenefitsDetails },
+  { name: "/ retirement projection", path: "/", run: completeRetirementProjection },
+  { name: "bonus-defaults-editor", path: "/", run: bonusDefaultsEditor },
+  { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
+  { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
+  { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
+  { name: "medical-multiple-plans", path: "/", run: medicalMultiPlanComparison },
   { name: "/ empty", path: "/", run: clearOffers },
   { name: "/method", path: "/method" },
   { name: "/dev/components", path: "/dev/components" },
@@ -113,6 +129,13 @@ const WALKS = [
   { name: "life panel", run: (page) => loadSample(page, "one-income-family") },
   { name: "editor with errors", run: editWithErrors },
   { name: "letter review", run: letterReview },
+  { name: "complete benefits review", run: completeBenefitsReview },
+  { name: "retirement projection", run: completeRetirementProjection },
+  { name: "bonus-defaults-editor", run: bonusDefaultsEditor },
+  { name: "bonus-defaults-comparison", run: bonusDefaultsComparison },
+  { name: "manual-tax-editor", run: manualTaxEditor },
+  { name: "tax-roth-comparison", run: taxRothComparison },
+  { name: "medical-multiple-plans", run: medicalMultiPlanComparison },
 ];
 
 async function keyboardWalk(page, width, setup) {
@@ -151,7 +174,10 @@ async function keyboardWalk(page, width, setup) {
 }
 
 const server = await buildAndServe();
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch((error) => {
+  server.stop();
+  throw error;
+});
 const report = { axe: [], keyboard: [] };
 let serious = 0;
 let critical = 0;

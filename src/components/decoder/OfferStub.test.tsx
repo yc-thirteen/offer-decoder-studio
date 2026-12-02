@@ -162,6 +162,7 @@ describe("OfferStubs bound to the engine (chicago-vs-austin)", () => {
       "Social Security",
       "Medicare",
       "State income tax",
+      "County/city income tax",
       "Net pay",
       "401(k) match",
       "Expected medical bills",

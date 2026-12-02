@@ -7,6 +7,11 @@
  */
 
 export type LetterFileKind = "txt" | "pdf" | "docx";
+import type { SourcePage } from "../../supabase/functions/_shared/extractionReview";
+export interface ReadDocument {
+  text: string;
+  pages?: SourcePage[];
+}
 
 export const FILE_COPY = {
   unsupported:
@@ -51,6 +56,10 @@ export function letterFileKind(file: Pick<File, "name" | "type">): LetterFileKin
 export type LetterFileReaders = Record<LetterFileKind, (file: File) => Promise<string>>;
 
 async function readPdf(file: File): Promise<string> {
+  return (await readPdfDocument(file)).text;
+}
+
+async function readPdfDocument(file: File): Promise<ReadDocument> {
   const [pdfjs, worker] = await Promise.all([
     import("pdfjs-dist"),
     import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
@@ -67,18 +76,37 @@ async function readPdf(file: File): Promise<string> {
       }
       throw e;
     }
-    const pages: string[] = [];
+    const pages: SourcePage[] = [];
+    let joined = "";
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const content = await page.getTextContent();
       let text = "";
+      let previous: { x: number; y: number; width: number; height: number } | null = null;
       for (const item of content.items) {
         if (!("str" in item)) continue;
+        const transform = item.transform;
+        if (Array.isArray(transform) && transform.length >= 6) {
+          const x = Number(transform[4]);
+          const y = Number(transform[5]);
+          const height = Math.max(Math.abs(Number(transform[3])) || 0, item.height || 0, 1);
+          if (previous && text && !text.endsWith("\n")) {
+            const gap = x - previous.x - previous.width;
+            if (Math.abs(y - previous.y) > Math.max(height, previous.height) * 0.5) text += "\n";
+            else if (gap > Math.max(height, previous.height)) text += "\t";
+            else if (gap > height * 0.15 && !/\s$/.test(text) && !/^\s/.test(item.str)) text += " ";
+          }
+          previous = { x, y, width: item.width || 0, height };
+        }
         text += item.str + (item.hasEOL ? "\n" : "");
       }
-      pages.push(text);
+      text = tidyLetterText(text);
+      if (n > 1) joined += "\n\n";
+      const start = joined.length;
+      joined += text;
+      pages.push({ page: n, start, end: joined.length });
     }
-    return pages.join("\n\n");
+    return { text: joined, pages };
   } finally {
     void task.destroy();
   }
@@ -118,17 +146,23 @@ export function tidyLetterText(text: string): string {
 export async function readLetterFile(
   file: File,
   readers: LetterFileReaders = DEFAULT_READERS,
+  onDocument?: (document: ReadDocument) => void,
 ): Promise<string> {
   const kind = letterFileKind(file);
   if (!kind) throw new LetterFileError(FILE_COPY.unsupported);
   let raw: string;
+  let document: ReadDocument | undefined;
   try {
-    raw = await readers[kind](file);
+    if (kind === "pdf" && readers === DEFAULT_READERS && onDocument) {
+      document = await readPdfDocument(file);
+      raw = document.text;
+    } else raw = await readers[kind](file);
   } catch (e) {
     if (e instanceof LetterFileError) throw e;
     throw new LetterFileError(FILE_COPY.unreadable);
   }
-  const text = kind === "txt" ? raw : tidyLetterText(raw);
-  if (kind !== "txt" && !text) throw new LetterFileError(FILE_COPY.noText);
+  const text = document ? raw : kind === "txt" ? raw : tidyLetterText(raw);
+  if (kind !== "txt" && !text.trim()) throw new LetterFileError(FILE_COPY.noText);
+  onDocument?.(document ?? { text });
   return text;
 }

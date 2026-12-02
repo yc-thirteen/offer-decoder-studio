@@ -1,6 +1,13 @@
 import { useEffect, useId, useState } from "react";
 import { formatMoney } from "@/components/stub";
-import { fullMatchDollars, hsaAllowance, isReady, LIMIT_401K } from "@/lib/engine";
+import {
+  fullMatchDollars,
+  hsaAllowance,
+  isReady,
+  LIMIT_401K,
+  WAIVED_PLAN_ID,
+  UNKNOWN_PLAN_ID,
+} from "@/lib/engine";
 import { useDecoder } from "@/state/DecoderContext";
 import type { OfferSlot } from "@/state/decoderState";
 import { memoName } from "./memoText";
@@ -91,7 +98,9 @@ export function MonthlyPlan() {
   const planning = state.planning[slot];
   const custom = state.electionsMode === "custom";
   const plan = offer.healthPlans.find((p) => p.id === e?.planId);
-  const allowance = e ? hsaAllowance(offer, state.profile, e.planId) : 0;
+  const allowance = e
+    ? hsaAllowance(offer, state.profile, e.planId, e.hsaActive ?? !offer.defaults)
+    : 0;
   const names = view.stubs.map((s) => memoName(s.offer?.employer, s.slot));
   if (names[0] === names[1]) names.forEach((name, i) => (names[i] = `${name} (offer ${i + 1})`));
   const recommended = result?.recommendedElections;
@@ -159,7 +168,7 @@ export function MonthlyPlan() {
               Suggested: <strong>{recommended.employeePct}% to your 401(k)</strong> and{" "}
               <strong>{formatMoney(recommended.employeeHsa)} a year to your HSA</strong>.
               {isReady(state.profile)
-                ? " The starting retirement target is 15% of salary including the employer match; HSA contributions are additional."
+                ? " The starting retirement target is 15% of salary including baseline fixed employer funding and earned matching; HSA contributions are additional."
                 : " The starting priority is the employer match, then high-interest debt and a cash buffer."}
             </p>
           )}
@@ -194,6 +203,14 @@ export function MonthlyPlan() {
                     })
                   }
                 >
+                  {e.planId === UNKNOWN_PLAN_ID ? (
+                    <option value={UNKNOWN_PLAN_ID} disabled>
+                      Confirm medical election
+                    </option>
+                  ) : null}
+                  {offer.defaults?.medical === "waived" ? (
+                    <option value={WAIVED_PLAN_ID}>Employer coverage waived</option>
+                  ) : null}
                   {offer.healthPlans.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -238,6 +255,27 @@ export function MonthlyPlan() {
                 )}
               </div>
               <div className="sm:col-span-2">
+                {offer.defaults ? (
+                  <label className="mb-2 flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={e.hsaActive === true}
+                      disabled={!custom || !plan?.hsaEligible}
+                      onChange={(event) =>
+                        patchElection({
+                          type: "setCustomElections",
+                          slot,
+                          patch: {
+                            hsaActive: event.target.checked,
+                            employeeHsa: event.target.checked ? e.employeeHsa : 0,
+                            defaultMode: false,
+                          },
+                        })
+                      }
+                    />
+                    Keep my HSA election active, including at a $0 contribution
+                  </label>
+                ) : null}
                 <NumberField
                   label="My payroll HSA contribution per year"
                   suffix="$/year"
@@ -256,6 +294,13 @@ export function MonthlyPlan() {
               </div>
             </div>
           )}
+          {calc?.bonuses && (
+            <p className="text-sm">
+              Bonus cash is separate from this monthly budget:{" "}
+              {formatMoney(calc.bonuses.incrementalNetPay)} of incremental annual take-home in the
+              selected bonus scenario.
+            </p>
+          )}
           {errors.deductions && (
             <p role="alert" className="text-sm text-correction">
               {errors.deductions}
@@ -273,13 +318,16 @@ export function MonthlyPlan() {
           {calc && (
             <>
               <p className="mb-0 text-sm">
-                Your payroll contributions: {amount(calc.employee401k / 12)} to the 401(k) and{" "}
-                {amount(calc.employeeHsa / 12)} to the HSA per average month.
+                {calc.bonuses
+                  ? "Regular-salary payroll contributions:"
+                  : "Your payroll contributions:"}{" "}
+                {amount((calc.bonuses?.regularEmployee401k ?? calc.employee401k) / 12)} to the
+                401(k) and {amount(calc.employeeHsa / 12)} to the HSA per average month.
               </p>
               <p className="text-sm">
-                Employer adds {formatMoney(calc.employerMatch)} to retirement and{" "}
-                {formatMoney(calc.employerHsa)} to the HSA per year. Employer match shown assumes
-                you retain it through vesting.
+                Employer adds {formatMoney(calc.retirementFunding?.baseline ?? calc.employerMatch)}{" "}
+                in baseline retirement funding and {formatMoney(calc.employerHsa)} to the HSA per
+                year. Employer retirement funding shown assumes you retain it through vesting.
               </p>
               {forgone > 0.5 && (
                 <p className="text-sm text-correction">
@@ -345,11 +393,17 @@ export function MonthlyPlan() {
               <dl className="m-0 mt-5 border-t border-ink pt-3 text-sm">
                 <div className="flex justify-between gap-3 py-1">
                   <dt>Average monthly take-home</dt>
-                  <dd className="m-0 shrink-0 font-semibold">{amount(monthly.monthlyTakeHome)}</dd>
+                  <dd className="m-0 shrink-0 font-semibold">
+                    {calc?.cashPayUnknown ? "Unknown" : amount(monthly.monthlyTakeHome)}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-3 py-1">
                   <dt>Medical bills reserved from cash</dt>
-                  <dd className="m-0 shrink-0">−{amount(monthly.monthlyCashMedical)}</dd>
+                  <dd className="m-0 shrink-0">
+                    {calc?.medicalCostUnknown
+                      ? "Unknown"
+                      : `−${amount(monthly.monthlyCashMedical)}`}
+                  </dd>
                 </div>
               </dl>
               {monthly.complete ? (
@@ -371,12 +425,14 @@ export function MonthlyPlan() {
                 </div>
               ) : (
                 <p role="status" className="mt-4 font-semibold">
-                  Enter all three monthly amounts to check affordability. Zero is a valid amount.
+                  {calc?.cashPayUnknown || calc?.medicalCostUnknown
+                    ? "Confirm the no-action elections and medical costs before checking affordability."
+                    : "Enter all three monthly amounts to check affordability. Zero is a valid amount."}
                 </p>
               )}
               <div className="mt-4 border-t border-ink pt-3 text-sm">
                 <p className="m-0">
-                  Retirement contributions including employer match:{" "}
+                  Retirement contributions including baseline employer funding:{" "}
                   <strong>{monthly.retirementRate}% of salary</strong> (
                   {amount(monthly.monthlyRetirement)} per average month, before future tax).
                 </p>

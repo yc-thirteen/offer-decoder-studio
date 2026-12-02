@@ -7,7 +7,14 @@
  * plus the section keys "tiers" and "plans".
  */
 import type { ExtractedFields } from "@/lib/ai";
+import {
+  normalizeName,
+  type ExtractionReview,
+} from "../../../supabase/functions/_shared/extractionReview";
+import { projectMedicalPlans } from "../../../supabase/functions/_shared/reviewProjection";
+import { rewardsFromReview } from "./rewardsDraft";
 import { groupDigits } from "./profileFormat";
+import { retirementDraftFromReview } from "./retirementDraft";
 import {
   blankPlan,
   num,
@@ -28,6 +35,7 @@ export interface LetterMarks {
 export interface LetterReview {
   draft: OfferDraft;
   marks: LetterMarks;
+  extraction?: ExtractionReview;
 }
 
 export const NO_MARKS: LetterMarks = { fromLetter: new Set(), missing: {} };
@@ -39,8 +47,13 @@ const PLAN_FIELDS = ["name", "premium", "deductible", "coinsurancePct", "oopMax"
  * The review draft for one stub, or null when the letter stated nothing at all (the
  * reader couldn't read it), so the panel can say so instead of opening a blank form.
  */
-export function draftFromLetter(fields: ExtractedFields, slot: 0 | 1): LetterReview | null {
-  if (!Object.values(fields).some((f) => f.source === "letter")) return null;
+export function draftFromLetter(
+  fields: ExtractedFields,
+  slot: 0 | 1,
+  extraction?: ExtractionReview,
+): LetterReview | null {
+  if (!Object.values(fields).some((f) => f.source === "letter") && !extraction?.terms.length)
+    return null;
 
   const fromLetter = new Set<string>();
   const missing: Record<string, string> = {};
@@ -125,7 +138,89 @@ export function draftFromLetter(fields: ExtractedFields, slot: 0 | 1): LetterRev
       "",
     ),
   };
-  return { draft, marks: { fromLetter, missing } };
+  if (extraction && !extraction.legacy) {
+    Object.assign(draft, rewardsFromReview(extraction));
+    const retirementComponents = retirementDraftFromReview(extraction);
+    if (retirementComponents) {
+      draft.retirementComponents = retirementComponents;
+      draft.contributionStepPct = "0.01";
+    }
+    const partial = projectMedicalPlans(
+      extraction,
+      fields.payPeriods.source === "letter" ? fields.payPeriods.value : undefined,
+    );
+    if (partial.length) {
+      delete missing["plans"];
+      draft.plans = partial.map((p) => {
+        const result = {
+          id: p.id,
+          name: p.name,
+          hsaEligible: p.hsaEligible ?? null,
+          premium: p.premium === undefined ? "" : groupDigits(p.premium),
+          deductible: p.deductible === undefined ? "" : groupDigits(p.deductible),
+          coinsurancePct: p.coinsurance === undefined ? "" : rateToPct(p.coinsurance),
+          ...(p.coinsurance !== undefined ? { coinsuranceExact: p.coinsurance } : {}),
+          oopMax: p.oopMax === undefined ? "" : groupDigits(p.oopMax),
+          employerHsa: p.employerHsa === undefined ? "" : groupDigits(p.employerHsa),
+        };
+        for (const field of [
+          "name",
+          "hsaEligible",
+          "premium",
+          "deductible",
+          "coinsurancePct",
+          "oopMax",
+          "employerHsa",
+        ] as const) {
+          const key = `plan.${p.id}.${field}`;
+          if (result[field] === "" || result[field] === null)
+            missing[key] = "Confirm this value in the source terms or enter it here.";
+          else {
+            fromLetter.add(key);
+            delete missing[key];
+          }
+        }
+        return result;
+      });
+    }
+  }
+  const marks = extraction
+    ? marksAfterReviewEdits({ fromLetter, missing }, extraction, draft)
+    : { fromLetter, missing };
+  return { draft, marks, ...(extraction ? { extraction } : {}) };
+}
+
+/** A user correction must not keep a "from documents" badge on its calculator field. */
+export function marksAfterReviewEdits(
+  marks: LetterMarks,
+  review: ExtractionReview,
+  draft: OfferDraft,
+): LetterMarks {
+  let result = marks;
+  const aliases: Record<string, string> = {
+    customStateRate: "customStatePct",
+    lifeBasicMultiple: "basicMultiple",
+    lifeSupplementalMaxMultiple: "supplementalMaxMultiple",
+    coinsurance: "coinsurancePct",
+  };
+  for (const t of review.terms) {
+    if (!Object.hasOwn(t, "editedValue") && !t.originalContext) continue;
+    if (t.category === "medical") {
+      const plan = draft.plans.find((p) => normalizeName(p.name) === normalizeName(t.benefit));
+      if (plan) result = touchMarks(result, `plan.${plan.id}.${aliases[t.field] ?? t.field}`);
+    } else if (t.field === "match") {
+      for (const tier of draft.tiers)
+        for (const field of ["ratePct", "upToPct"])
+          result = touchMarks(result, `tier.${tier.key}.${field}`);
+      result = touchMarks(result, "tiers");
+    } else if (t.field === "vesting") {
+      result = touchMarks(touchMarks(result, "vestingType"), "cliffYears");
+      for (const step of draft.steps)
+        for (const field of ["year", "pct"])
+          result = touchMarks(result, `step.${step.key}.${field}`);
+    } else result = touchMarks(result, aliases[t.field] ?? t.field);
+  }
+  return result;
 }
 
 /** The marks once a field is edited: its own marks go, and so does its section's note. */

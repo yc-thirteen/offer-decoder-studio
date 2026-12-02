@@ -13,6 +13,14 @@ import { buildAndServe } from "./lib/serve.mjs";
 import {
   CASES,
   clearOffers,
+  completeBenefitsReview,
+  completeBenefitsDetails,
+  completeRetirementProjection,
+  bonusDefaultsEditor,
+  bonusDefaultsComparison,
+  manualTaxEditor,
+  taxRothComparison,
+  medicalMultiPlanComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -28,7 +36,8 @@ async function perPaycheck(page) {
   // The radio is visually hidden inside its label, so check it directly.
   const radio = page.getByRole("radio", { name: /^per paycheck$/i }).first();
   if ((await radio.count()) === 0) return console.log("  skipped: Per paycheck toggle not found");
-  await radio.check({ force: true });
+  await radio.locator("..").click();
+  if (!(await radio.isChecked())) throw new Error("Per paycheck was not selected");
 }
 
 const VIEWS = [
@@ -47,6 +56,14 @@ const VIEWS = [
   { name: "edit with errors", path: "/", run: editWithErrors },
   { name: "letter reader", path: "/", run: openLetterReader },
   { name: "letter review", path: "/", run: letterReview },
+  { name: "complete benefits review", path: "/", run: completeBenefitsReview },
+  { name: "complete benefits details", path: "/", run: completeBenefitsDetails },
+  { name: "retirement projection", path: "/", run: completeRetirementProjection },
+  { name: "bonus-defaults-editor", path: "/", run: bonusDefaultsEditor },
+  { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
+  { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
+  { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
+  { name: "medical-multiple-plans", path: "/", run: medicalMultiPlanComparison },
   { name: "empty", path: "/", run: clearOffers },
   // Every sample with recommended on (the longest stubs: corrected amounts sit beside struck ones).
   ...CASES.slice(1).map((c) => ({
@@ -92,6 +109,15 @@ function inspect() {
   // Hidden content (sr-only, display:none, visibility:hidden) is not checked.
   const hidden = (el) => {
     for (let n = el; n && n !== document.body; n = n.parentElement) {
+      // Chromium can return layout boxes for unpainted descendants of closed details.
+      // Only the direct summary remains visible in that state.
+      if (
+        n.tagName === "DETAILS" &&
+        !n.open &&
+        n !== el &&
+        !n.querySelector(":scope > summary")?.contains(el)
+      )
+        return true;
       const cs = getComputedStyle(n);
       if (cs.display === "none" || cs.visibility === "hidden") return true;
       if (cs.clip && cs.clip !== "auto") return true;
@@ -120,6 +146,17 @@ function inspect() {
     .filter((p) => !hidden(p))
     .map((p) => p.getBoundingClientRect());
   const stubs = [...document.querySelectorAll("[data-stub]")];
+  for (const row of document.querySelectorAll("[data-stub] dl > div")) {
+    const term = row.querySelector(":scope > dt"),
+      amount = row.querySelector(":scope > dd.amount");
+    if (
+      term &&
+      amount &&
+      !hidden(term) &&
+      overlaps(term.getBoundingClientRect(), amount.getBoundingClientRect())
+    )
+      add(`stub amount overlaps its label ${snippet(term.textContent || "")}`);
+  }
 
   // Boxes to check: each line of each visible text node, and each control.
   const items = [];
@@ -229,6 +266,20 @@ async function selfTest(context) {
     box.style.cssText = "overflow-x:auto;width:100px";
     box.innerHTML = '<div style="width:400px">planted scroller</div>';
     document.body.append(box);
+    const closed = document.createElement("details");
+    closed.innerHTML =
+      "<summary>Closed disclosure self-test</summary><span>planted hidden disclosure text</span>";
+    Object.assign(closed.querySelector("span").style, {
+      position: "fixed",
+      left: `${perf.left}px`,
+      top: `${perf.top}px`,
+    });
+    document.body.append(closed);
+    const financial = document.createElement("dl");
+    financial.style.cssText = "position:absolute;left:20px;top:80px";
+    financial.innerHTML =
+      '<div style="display:grid"><dt style="grid-area:1/1">planted financial overlap</dt><dd class="amount" style="grid-area:1/1;margin:0">$123,456</dd></div>';
+    stub.append(financial);
   });
   const problems = await page.evaluate(inspect);
   await page.close();
@@ -238,8 +289,11 @@ async function selfTest(context) {
     /"planted over the perforation".*overlaps the perforation/,
     /"planted across the stub edge".*crosses its stub's edge/,
     /"planted wide".*runs off the screen/,
+    /stub amount overlaps its label "planted financial overlap"/,
   ];
   const missed = expect.filter((re) => !problems.some((p) => re.test(p)));
+  if (problems.some((p) => p.includes("planted hidden disclosure text")))
+    missed.push(/closed disclosure content should be ignored/);
   console.log(
     `self-test: ${expect.length - missed.length} of ${expect.length} planted faults caught`,
   );
@@ -248,7 +302,10 @@ async function selfTest(context) {
 }
 
 const server = await buildAndServe();
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch((error) => {
+  server.stop();
+  throw error;
+});
 let total = 0;
 let failures = 0;
 try {

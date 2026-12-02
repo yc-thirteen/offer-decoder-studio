@@ -30,9 +30,10 @@ export function planCost(plan: HealthPlan, spend: number): number {
   return plan.premium + outOfPocket(plan, spend) - employerHsaDeposit(plan);
 }
 
-/** Worst-case yearly cost: premium + out-of-pocket max − employer HSA deposit. */
+/** Highest reachable cost in this model; at 0% coinsurance bills stop at the deductible. */
 export function worstCaseCost(plan: HealthPlan): number {
-  return plan.premium + plan.oopMax - employerHsaDeposit(plan);
+  const reachable = plan.coinsurance === 0 ? Math.min(plan.deductible, plan.oopMax) : plan.oopMax;
+  return plan.premium + reachable - employerHsaDeposit(plan);
 }
 
 /**
@@ -64,12 +65,15 @@ export function planCostCurves(plans: readonly HealthPlan[]): Record<string, Cos
  * spending level and strictly less at some level. Order follows the input.
  */
 export function dominatedPlanIds(plans: readonly HealthPlan[]): string[] {
-  const pts = breakpoints(plans);
-  const isDominatedBy = (a: HealthPlan, b: HealthPlan) => {
-    const diffs = pts.map((s) => planCost(a, s) - planCost(b, s));
-    return diffs.every((d) => d >= -EPS) && diffs.some((d) => d > EPS);
-  };
-  return plans.filter((a) => plans.some((b) => b !== a && isDominatedBy(a, b))).map((a) => a.id);
+  return plans.filter((a) => plans.some((b) => b !== a && dominatesPlan(b, a))).map((a) => a.id);
+}
+
+/** A specific alternative is never dearer and is strictly cheaper somewhere. */
+export function dominatesPlan(alternative: HealthPlan, plan: HealthPlan): boolean {
+  const diffs = breakpoints([alternative, plan]).map(
+    (s) => planCost(plan, s) - planCost(alternative, s),
+  );
+  return diffs.every((d) => d >= -EPS) && diffs.some((d) => d > EPS);
 }
 
 /** Round to 6 decimals so float noise doesn't break ties (engine.py: round(score, 6)). */

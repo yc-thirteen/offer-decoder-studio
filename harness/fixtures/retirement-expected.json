@@ -1,0 +1,4299 @@
+{
+  "cases": [
+    {
+      "id": "fixed-match-variable",
+      "offer": {
+        "id": "fixed-match-variable",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            },
+            {
+              "id": "discretionary",
+              "name": "discretionary",
+              "kind": "discretionary",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "rangeUnit": "percent",
+              "min": 0,
+              "max": 6
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 8.5,
+        "employeeDollars": 8500.0,
+        "baselineEmployer": 6500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 2000.0,
+        "baseline": 6500.0,
+        "discretionaryMin": 0.0,
+        "discretionaryMax": 6000.0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": 900.0,
+              "keptMax": 900.0,
+              "atRiskMin": 3600.0,
+              "atRiskMax": 3600.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": 2000.0,
+              "fundedMax": 2000.0,
+              "keptMin": 400.0,
+              "keptMax": 400.0,
+              "atRiskMin": 1600.0,
+              "atRiskMax": 1600.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 20,
+              "fundedMin": 0.0,
+              "fundedMax": 6000.0,
+              "keptMin": 0,
+              "keptMax": 1200.0,
+              "atRiskMin": 0,
+              "atRiskMax": 4800.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": 3600.0,
+              "keptMax": 3600.0,
+              "atRiskMin": 5400.0,
+              "atRiskMax": 5400.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": 4000.0,
+              "fundedMax": 4000.0,
+              "keptMin": 1600.0,
+              "keptMax": 1600.0,
+              "atRiskMin": 2400.0,
+              "atRiskMax": 2400.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 40,
+              "fundedMin": 0.0,
+              "fundedMax": 12000.0,
+              "keptMin": 0,
+              "keptMax": 4800.0,
+              "atRiskMin": 0,
+              "atRiskMax": 7200.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": 8100.0,
+              "keptMax": 8100.0,
+              "atRiskMin": 5400.0,
+              "atRiskMax": 5400.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": 6000.0,
+              "fundedMax": 6000.0,
+              "keptMin": 3600.0,
+              "keptMax": 3600.0,
+              "atRiskMin": 2400.0,
+              "atRiskMax": 2400.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 60,
+              "fundedMin": 0.0,
+              "fundedMax": 18000.0,
+              "keptMin": 0,
+              "keptMax": 10800.0,
+              "atRiskMin": 0,
+              "atRiskMax": 7200.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixed-only-dollars",
+      "offer": {
+        "id": "fixed-only-dollars",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 80000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 0,
+              "annualDollars": 4000,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.0,
+        "employeeDollars": 8000.0,
+        "baselineEmployer": 4000.0,
+        "targetDollars": 12000.0,
+        "totalSavings": 12000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4000.0,
+        "match": 0,
+        "baseline": 4000.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 4000.0,
+              "fundedMax": 4000.0,
+              "keptMin": 800.0,
+              "keptMax": 800.0,
+              "atRiskMin": 3200.0,
+              "atRiskMax": 3200.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 8000.0,
+              "fundedMax": 8000.0,
+              "keptMin": 3200.0,
+              "keptMax": 3200.0,
+              "atRiskMin": 4800.0,
+              "atRiskMax": 4800.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 12000.0,
+              "fundedMax": 12000.0,
+              "keptMin": 7200.0,
+              "keptMax": 7200.0,
+              "atRiskMin": 4800.0,
+              "atRiskMax": 4800.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiered-distinct-bases",
+      "offer": {
+        "id": "tiered-distinct-bases",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 120000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 2,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "eligible",
+              "eligibleCompensation": 100000,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 1,
+                  "upToPct": 3
+                },
+                {
+                  "rate": 0.5,
+                  "upToPct": 5
+                }
+              ]
+            },
+            {
+              "id": "extra",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.25,
+                  "upToPct": 6
+                }
+              ]
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 8.17,
+        "employeeDollars": 9804.0,
+        "baselineEmployer": 8200.0,
+        "targetDollars": 18000.0,
+        "totalSavings": 18004.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 2400.0,
+        "match": 5800.0,
+        "baseline": 8200.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 2400.0,
+              "fundedMax": 2400.0,
+              "keptMin": 480.0,
+              "keptMax": 480.0,
+              "atRiskMin": 1920.0,
+              "atRiskMax": 1920.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": 4000.0,
+              "fundedMax": 4000.0,
+              "keptMin": 800.0,
+              "keptMax": 800.0,
+              "atRiskMin": 3200.0,
+              "atRiskMax": 3200.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "extra",
+              "vestedPct": 20,
+              "fundedMin": 1800.0,
+              "fundedMax": 1800.0,
+              "keptMin": 360.0,
+              "keptMax": 360.0,
+              "atRiskMin": 1440.0,
+              "atRiskMax": 1440.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 4800.0,
+              "fundedMax": 4800.0,
+              "keptMin": 1920.0,
+              "keptMax": 1920.0,
+              "atRiskMin": 2880.0,
+              "atRiskMax": 2880.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": 8000.0,
+              "fundedMax": 8000.0,
+              "keptMin": 3200.0,
+              "keptMax": 3200.0,
+              "atRiskMin": 4800.0,
+              "atRiskMax": 4800.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "extra",
+              "vestedPct": 40,
+              "fundedMin": 3600.0,
+              "fundedMax": 3600.0,
+              "keptMin": 1440.0,
+              "keptMax": 1440.0,
+              "atRiskMin": 2160.0,
+              "atRiskMax": 2160.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 7200.0,
+              "fundedMax": 7200.0,
+              "keptMin": 4320.0,
+              "keptMax": 4320.0,
+              "atRiskMin": 2880.0,
+              "atRiskMax": 2880.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": 12000.0,
+              "fundedMax": 12000.0,
+              "keptMin": 7200.0,
+              "keptMax": 7200.0,
+              "atRiskMin": 4800.0,
+              "atRiskMax": 4800.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "extra",
+              "vestedPct": 60,
+              "fundedMin": 5400.0,
+              "fundedMax": 5400.0,
+              "keptMin": 3240.0,
+              "keptMax": 3240.0,
+              "atRiskMin": 2160.0,
+              "atRiskMax": 2160.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ss-below",
+      "offer": {
+        "id": "ss-below",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 150000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 4.5,
+              "threshold": "social_security",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.5,
+        "employeeDollars": 15750.0,
+        "baselineEmployer": 6750.0,
+        "targetDollars": 22500.0,
+        "totalSavings": 22500.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 6750.0,
+        "match": 0,
+        "baseline": 6750.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 6750.0,
+              "fundedMax": 6750.0,
+              "keptMin": 1350.0,
+              "keptMax": 1350.0,
+              "atRiskMin": 5400.0,
+              "atRiskMax": 5400.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": 5400.0,
+              "keptMax": 5400.0,
+              "atRiskMin": 8100.0,
+              "atRiskMax": 8100.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 20250.0,
+              "fundedMax": 20250.0,
+              "keptMin": 12150.0,
+              "keptMax": 12150.0,
+              "atRiskMin": 8100.0,
+              "atRiskMax": 8100.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ss-at",
+      "offer": {
+        "id": "ss-at",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 184500,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 4.5,
+              "threshold": "social_security",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.5,
+        "employeeDollars": 19372.5,
+        "baselineEmployer": 8302.5,
+        "targetDollars": 27675.0,
+        "totalSavings": 27675.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 8302.5,
+        "match": 0,
+        "baseline": 8302.5,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 8302.5,
+              "fundedMax": 8302.5,
+              "keptMin": 1660.5,
+              "keptMax": 1660.5,
+              "atRiskMin": 6642.0,
+              "atRiskMax": 6642.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 16605.0,
+              "fundedMax": 16605.0,
+              "keptMin": 6642.0,
+              "keptMax": 6642.0,
+              "atRiskMin": 9963.0,
+              "atRiskMax": 9963.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 24907.5,
+              "fundedMax": 24907.5,
+              "keptMin": 14944.5,
+              "keptMax": 14944.5,
+              "atRiskMin": 9963.0,
+              "atRiskMax": 9963.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ss-above",
+      "offer": {
+        "id": "ss-above",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 200000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 4.5,
+              "threshold": "social_security",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.16,
+        "employeeDollars": 20320.0,
+        "baselineEmployer": 9697.5,
+        "targetDollars": 30000.0,
+        "totalSavings": 30017.5,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 9697.5,
+        "match": 0,
+        "baseline": 9697.5,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 9697.5,
+              "fundedMax": 9697.5,
+              "keptMin": 1939.5,
+              "keptMax": 1939.5,
+              "atRiskMin": 7758.0,
+              "atRiskMax": 7758.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 19395.0,
+              "fundedMax": 19395.0,
+              "keptMin": 7758.0,
+              "keptMax": 7758.0,
+              "atRiskMin": 11637.0,
+              "atRiskMax": 11637.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 29092.5,
+              "fundedMax": 29092.5,
+              "keptMin": 17455.5,
+              "keptMax": 17455.5,
+              "atRiskMin": 11637.0,
+              "atRiskMax": 11637.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comp-cap",
+      "offer": {
+        "id": "comp-cap",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 600000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 4.08,
+        "employeeDollars": 24480.0,
+        "baselineEmployer": 25200.0,
+        "targetDollars": 90000.0,
+        "totalSavings": 49680.0,
+        "gap": 40320.0
+      },
+      "funding": {
+        "fixed": 18000.0,
+        "match": 7200.0,
+        "baseline": 25200.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 18000.0,
+              "fundedMax": 18000.0,
+              "keptMin": 3600.0,
+              "keptMax": 3600.0,
+              "atRiskMin": 14400.0,
+              "atRiskMax": 14400.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": 7200.0,
+              "fundedMax": 7200.0,
+              "keptMin": 1440.0,
+              "keptMax": 1440.0,
+              "atRiskMin": 5760.0,
+              "atRiskMax": 5760.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 36000.0,
+              "fundedMax": 36000.0,
+              "keptMin": 14400.0,
+              "keptMax": 14400.0,
+              "atRiskMin": 21600.0,
+              "atRiskMax": 21600.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": 14400.0,
+              "fundedMax": 14400.0,
+              "keptMin": 5760.0,
+              "keptMax": 5760.0,
+              "atRiskMin": 8640.0,
+              "atRiskMax": 8640.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 54000.0,
+              "fundedMax": 54000.0,
+              "keptMin": 32400.0,
+              "keptMax": 32400.0,
+              "atRiskMin": 21600.0,
+              "atRiskMax": 21600.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": 21600.0,
+              "fundedMax": 21600.0,
+              "keptMin": 12960.0,
+              "keptMax": 12960.0,
+              "atRiskMin": 8640.0,
+              "atRiskMax": 8640.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "additions-cap",
+      "offer": {
+        "id": "additions-cap",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 300000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 20,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 2.66,
+        "employeeDollars": 7980.0,
+        "baselineEmployer": 63990.0,
+        "targetDollars": 45000.0,
+        "totalSavings": 71970.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 60000.0,
+        "match": 3990.0,
+        "baseline": 63990.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 60000.0,
+              "fundedMax": 60000.0,
+              "keptMin": 12000.0,
+              "keptMax": 12000.0,
+              "atRiskMin": 48000.0,
+              "atRiskMax": 48000.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": 3990.0,
+              "fundedMax": 3990.0,
+              "keptMin": 798.0,
+              "keptMax": 798.0,
+              "atRiskMin": 3192.0,
+              "atRiskMax": 3192.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 120000.0,
+              "fundedMax": 120000.0,
+              "keptMin": 48000.0,
+              "keptMax": 48000.0,
+              "atRiskMin": 72000.0,
+              "atRiskMax": 72000.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": 7980.0,
+              "fundedMax": 7980.0,
+              "keptMin": 3192.0,
+              "keptMax": 3192.0,
+              "atRiskMin": 4788.0,
+              "atRiskMax": 4788.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 180000.0,
+              "fundedMax": 180000.0,
+              "keptMin": 108000.0,
+              "keptMax": 108000.0,
+              "atRiskMin": 72000.0,
+              "atRiskMax": 72000.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": 11970.0,
+              "fundedMax": 11970.0,
+              "keptMin": 7182.0,
+              "keptMax": 7182.0,
+              "atRiskMin": 4788.0,
+              "atRiskMax": 4788.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "large-target-gap",
+      "offer": {
+        "id": "large-target-gap",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 1000000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 1,
+                  "upToPct": 10
+                }
+              ]
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 2.45,
+        "employeeDollars": 24500.0,
+        "baselineEmployer": 24500.0,
+        "targetDollars": 150000.0,
+        "totalSavings": 49000.0,
+        "gap": 101000.0
+      },
+      "funding": {
+        "fixed": 0,
+        "match": 24500.0,
+        "baseline": 24500.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": 24500.0,
+              "fundedMax": 24500.0,
+              "keptMin": 4900.0,
+              "keptMax": 4900.0,
+              "atRiskMin": 19600.0,
+              "atRiskMax": 19600.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": 49000.0,
+              "fundedMax": 49000.0,
+              "keptMin": 19600.0,
+              "keptMax": 19600.0,
+              "atRiskMin": 29400.0,
+              "atRiskMax": 29400.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": 73500.0,
+              "fundedMax": 73500.0,
+              "keptMin": 44100.0,
+              "keptMax": 44100.0,
+              "atRiskMin": 29400.0,
+              "atRiskMax": 29400.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whole-percent-payroll",
+      "offer": {
+        "id": "whole-percent-payroll",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 97000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.2,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ],
+          "contributionStepPct": 1
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 9,
+        "employeeDollars": 8730.0,
+        "baselineEmployer": 6014.0,
+        "targetDollars": 14550.0,
+        "totalSavings": 14744.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4074.0,
+        "match": 1940.0,
+        "baseline": 6014.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 4074.0,
+              "fundedMax": 4074.0,
+              "keptMin": 814.8,
+              "keptMax": 814.8,
+              "atRiskMin": 3259.2,
+              "atRiskMax": 3259.2,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": 1940.0,
+              "fundedMax": 1940.0,
+              "keptMin": 388.0,
+              "keptMax": 388.0,
+              "atRiskMin": 1552.0,
+              "atRiskMax": 1552.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 8148.0,
+              "fundedMax": 8148.0,
+              "keptMin": 3259.2,
+              "keptMax": 3259.2,
+              "atRiskMin": 4888.8,
+              "atRiskMax": 4888.8,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": 3880.0,
+              "fundedMax": 3880.0,
+              "keptMin": 1552.0,
+              "keptMax": 1552.0,
+              "atRiskMin": 2328.0,
+              "atRiskMax": 2328.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 12222.0,
+              "fundedMax": 12222.0,
+              "keptMin": 7333.2,
+              "keptMax": 7333.2,
+              "atRiskMin": 4888.8,
+              "atRiskMax": 4888.8,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": 5820.0,
+              "fundedMax": 5820.0,
+              "keptMin": 3492.0,
+              "keptMax": 3492.0,
+              "atRiskMin": 2328.0,
+              "atRiskMax": 2328.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-ready",
+      "offer": {
+        "id": "not-ready",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": false,
+      "target": {
+        "employeePct": 4.0,
+        "employeeDollars": 4000.0,
+        "baselineEmployer": 6500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 10500.0,
+        "gap": 4500.0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 2000.0,
+        "baseline": 6500.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": 900.0,
+              "keptMax": 900.0,
+              "atRiskMin": 3600.0,
+              "atRiskMax": 3600.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": 2000.0,
+              "fundedMax": 2000.0,
+              "keptMin": 400.0,
+              "keptMax": 400.0,
+              "atRiskMin": 1600.0,
+              "atRiskMax": 1600.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": 3600.0,
+              "keptMax": 3600.0,
+              "atRiskMin": 5400.0,
+              "atRiskMax": 5400.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": 4000.0,
+              "fundedMax": 4000.0,
+              "keptMin": 1600.0,
+              "keptMax": 1600.0,
+              "atRiskMin": 2400.0,
+              "atRiskMax": 2400.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": 8100.0,
+              "keptMax": 8100.0,
+              "atRiskMin": 5400.0,
+              "atRiskMax": 5400.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": 6000.0,
+              "fundedMax": 6000.0,
+              "keptMin": 3600.0,
+              "keptMax": 3600.0,
+              "atRiskMin": 2400.0,
+              "atRiskMax": 2400.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown-eligibility",
+      "offer": {
+        "id": "unknown-eligibility",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 90000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "unknown",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "eligible",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 15.0,
+        "employeeDollars": 13500.0,
+        "baselineEmployer": 0,
+        "targetDollars": 13500.0,
+        "totalSavings": 13500.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 0,
+        "match": 0,
+        "baseline": 0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 20,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 40,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 60,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ineligible",
+      "offer": {
+        "id": "ineligible",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 70000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "ineligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 15.0,
+        "employeeDollars": 10500.0,
+        "baselineEmployer": 0,
+        "targetDollars": 10500.0,
+        "totalSavings": 10500.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 0,
+        "match": 0,
+        "baseline": 0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 70000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 0,
+              "fundedMax": 0,
+              "keptMin": 0,
+              "keptMax": 0,
+              "atRiskMin": 0,
+              "atRiskMax": 0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 0,
+              "fundedMax": 0,
+              "keptMin": 0,
+              "keptMax": 0,
+              "atRiskMin": 0,
+              "atRiskMax": 0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 0,
+              "fundedMax": 0,
+              "keptMin": 0,
+              "keptMax": 0,
+              "atRiskMin": 0,
+              "atRiskMax": 0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dollar-range",
+      "offer": {
+        "id": "dollar-range",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 110000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 3,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "discretionary",
+              "name": "discretionary",
+              "kind": "discretionary",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "rangeUnit": "dollars",
+              "min": 500,
+              "max": 3000
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 12.0,
+        "employeeDollars": 13200.0,
+        "baselineEmployer": 3300.0,
+        "targetDollars": 16500.0,
+        "totalSavings": 16500.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 3300.0,
+        "match": 0,
+        "baseline": 3300.0,
+        "discretionaryMin": 500,
+        "discretionaryMax": 3000,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 3300.0,
+              "fundedMax": 3300.0,
+              "keptMin": 660.0,
+              "keptMax": 660.0,
+              "atRiskMin": 2640.0,
+              "atRiskMax": 2640.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 20,
+              "fundedMin": 500,
+              "fundedMax": 3000,
+              "keptMin": 100.0,
+              "keptMax": 600.0,
+              "atRiskMin": 400.0,
+              "atRiskMax": 2400.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 6600.0,
+              "fundedMax": 6600.0,
+              "keptMin": 2640.0,
+              "keptMax": 2640.0,
+              "atRiskMin": 3960.0,
+              "atRiskMax": 3960.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 40,
+              "fundedMin": 1000,
+              "fundedMax": 6000,
+              "keptMin": 400.0,
+              "keptMax": 2400.0,
+              "atRiskMin": 600.0,
+              "atRiskMax": 3600.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 9900.0,
+              "fundedMax": 9900.0,
+              "keptMin": 5940.0,
+              "keptMax": 5940.0,
+              "atRiskMin": 3960.0,
+              "atRiskMax": 3960.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 60,
+              "fundedMin": 1500,
+              "fundedMax": 9000,
+              "keptMin": 900.0,
+              "keptMax": 5400.0,
+              "atRiskMin": 600.0,
+              "atRiskMax": 3600.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "range-over-limit",
+      "offer": {
+        "id": "range-over-limit",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 300000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 18,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "discretionary",
+              "name": "discretionary",
+              "kind": "discretionary",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "rangeUnit": "percent",
+              "min": 0,
+              "max": 20
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 0.0,
+        "employeeDollars": 0.0,
+        "baselineEmployer": 54000.0,
+        "targetDollars": 45000.0,
+        "totalSavings": 54000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 54000.0,
+        "match": 0,
+        "baseline": 54000.0,
+        "discretionaryMin": 0.0,
+        "discretionaryMax": null,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 54000.0,
+              "fundedMax": 54000.0,
+              "keptMin": 10800.0,
+              "keptMax": 10800.0,
+              "atRiskMin": 43200.0,
+              "atRiskMax": 43200.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 20,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 108000.0,
+              "fundedMax": 108000.0,
+              "keptMin": 43200.0,
+              "keptMax": 43200.0,
+              "atRiskMin": 64800.0,
+              "atRiskMax": 64800.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 40,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 162000.0,
+              "fundedMax": 162000.0,
+              "keptMin": 97200.0,
+              "keptMax": 97200.0,
+              "atRiskMin": 64800.0,
+              "atRiskMax": 64800.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 60,
+              "fundedMin": null,
+              "fundedMax": null,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rehire",
+      "offer": {
+        "id": "rehire",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "rehire",
+                "priorVestedPct": 40,
+                "creditedServiceYears": 2,
+                "priorEmployerBalance": 20000,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.5,
+        "employeeDollars": 10500.0,
+        "baselineEmployer": 4500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 0,
+        "baseline": 4500.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": 2700.0,
+              "keptMax": 2700.0,
+              "atRiskMin": 1800.0,
+              "atRiskMax": 1800.0,
+              "priorAtRisk": 8000.0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 80,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": 7200.0,
+              "keptMax": 7200.0,
+              "atRiskMin": 1800.0,
+              "atRiskMax": 1800.0,
+              "priorAtRisk": 4000.0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 100,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": 13500.0,
+              "keptMax": 13500.0,
+              "atRiskMin": 0.0,
+              "atRiskMax": 0.0,
+              "priorAtRisk": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rehire-unknown",
+      "offer": {
+        "id": "rehire-unknown",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "rehire",
+                "priorVestedPct": null,
+                "creditedServiceYears": null,
+                "priorEmployerBalance": null,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.5,
+        "employeeDollars": 10500.0,
+        "baselineEmployer": 4500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 0,
+        "baseline": 4500.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": null
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": null
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rehire-new-money-restarts",
+      "offer": {
+        "id": "rehire-new-money-restarts",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "rehire",
+                "priorVestedPct": 40,
+                "creditedServiceYears": 2,
+                "priorEmployerBalance": 20000,
+                "priorAppliesToNewMoney": false,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.5,
+        "employeeDollars": 10500.0,
+        "baselineEmployer": 4500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 0,
+        "baseline": 4500.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 20,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": 900.0,
+              "keptMax": 900.0,
+              "atRiskMin": 3600.0,
+              "atRiskMax": 3600.0,
+              "priorAtRisk": 8000.0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 40,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": 3600.0,
+              "keptMax": 3600.0,
+              "atRiskMin": 5400.0,
+              "atRiskMax": 5400.0,
+              "priorAtRisk": 4000.0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 60,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": 8100.0,
+              "keptMax": 8100.0,
+              "atRiskMin": 5400.0,
+              "atRiskMax": 5400.0,
+              "priorAtRisk": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed-vesting",
+      "offer": {
+        "id": "mixed-vesting",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "cliff",
+                "years": 3
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "immediate"
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            },
+            {
+              "id": "discretionary",
+              "name": "discretionary",
+              "kind": "discretionary",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "rangeUnit": "percent",
+              "min": 0,
+              "max": 6
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 8.5,
+        "employeeDollars": 8500.0,
+        "baselineEmployer": 6500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 2000.0,
+        "baseline": 6500.0,
+        "discretionaryMin": 0.0,
+        "discretionaryMax": 6000.0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 0,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": 0.0,
+              "keptMax": 0.0,
+              "atRiskMin": 4500.0,
+              "atRiskMax": 4500.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 100,
+              "fundedMin": 2000.0,
+              "fundedMax": 2000.0,
+              "keptMin": 2000.0,
+              "keptMax": 2000.0,
+              "atRiskMin": 0.0,
+              "atRiskMax": 0.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 20,
+              "fundedMin": 0.0,
+              "fundedMax": 6000.0,
+              "keptMin": 0,
+              "keptMax": 1200.0,
+              "atRiskMin": 0,
+              "atRiskMax": 4800.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 0,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": 0.0,
+              "keptMax": 0.0,
+              "atRiskMin": 9000.0,
+              "atRiskMax": 9000.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 100,
+              "fundedMin": 4000.0,
+              "fundedMax": 4000.0,
+              "keptMin": 4000.0,
+              "keptMax": 4000.0,
+              "atRiskMin": 0.0,
+              "atRiskMax": 0.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 40,
+              "fundedMin": 0.0,
+              "fundedMax": 12000.0,
+              "keptMin": 0,
+              "keptMax": 4800.0,
+              "atRiskMin": 0,
+              "atRiskMax": 7200.0,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": 100,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": 13500.0,
+              "keptMax": 13500.0,
+              "atRiskMin": 0.0,
+              "atRiskMax": 0.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "match",
+              "vestedPct": 100,
+              "fundedMin": 6000.0,
+              "fundedMax": 6000.0,
+              "keptMin": 6000.0,
+              "keptMax": 6000.0,
+              "atRiskMin": 0.0,
+              "atRiskMax": 0.0,
+              "priorAtRisk": 0
+            },
+            {
+              "id": "discretionary",
+              "vestedPct": 60,
+              "fundedMin": 0.0,
+              "fundedMax": 18000.0,
+              "keptMin": 0,
+              "keptMax": 10800.0,
+              "atRiskMin": 0,
+              "atRiskMax": 7200.0,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown-future-service",
+      "offer": {
+        "id": "unknown-future-service",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "unknown"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.5,
+        "employeeDollars": 10500.0,
+        "baselineEmployer": 4500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 0,
+        "baseline": 4500.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown-vesting",
+      "offer": {
+        "id": "unknown-vesting",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": null,
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            }
+          ],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 10.5,
+        "employeeDollars": 10500.0,
+        "baselineEmployer": 4500.0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 4500.0,
+        "match": 0,
+        "baseline": 4500.0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 4500.0,
+              "fundedMax": 4500.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 2,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 9000.0,
+              "fundedMax": 9000.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        },
+        {
+          "year": 3,
+          "components": [
+            {
+              "id": "fixed",
+              "vestedPct": null,
+              "fundedMin": 13500.0,
+              "fundedMax": 13500.0,
+              "keptMin": null,
+              "keptMax": null,
+              "atRiskMin": null,
+              "atRiskMax": null,
+              "priorAtRisk": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "offer": {
+        "id": "empty",
+        "employer": "Fictional employer",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "defaultEmployeePct": 0,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [],
+          "contributionStepPct": 0.01
+        },
+        "healthPlans": [
+          {
+            "id": "none",
+            "name": "Illustrative plan",
+            "hsaEligible": false,
+            "premium": 0,
+            "deductible": 0,
+            "coinsurance": 0,
+            "oopMax": 0,
+            "employerHsa": 0
+          }
+        ],
+        "defaultPlanId": "none",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        }
+      },
+      "ready": true,
+      "target": {
+        "employeePct": 15.0,
+        "employeeDollars": 15000.0,
+        "baselineEmployer": 0,
+        "targetDollars": 15000.0,
+        "totalSavings": 15000.0,
+        "gap": 0
+      },
+      "funding": {
+        "fixed": 0,
+        "match": 0,
+        "baseline": 0,
+        "discretionaryMin": 0,
+        "discretionaryMax": 0,
+        "annualAdditionLimit": 72000
+      },
+      "projection": [
+        {
+          "year": 1,
+          "components": []
+        },
+        {
+          "year": 2,
+          "components": []
+        },
+        {
+          "year": 3,
+          "components": []
+        }
+      ]
+    }
+  ]
+}

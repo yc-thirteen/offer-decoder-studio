@@ -5,7 +5,7 @@
  */
 import {
   HSA_LIMIT,
-  calculate,
+  rothComparison,
   dominatedPlanIds,
   fullMatchDollars,
   type ChecklistId,
@@ -90,6 +90,8 @@ export function checklistSentence(
     case "unclaimed-match": {
       const unclaimed = fullMatchDollars(offer) - d.employerMatch;
       if (isZero(unclaimed)) return null;
+      if (result.retirementTarget?.fullMatchGap)
+        return `The stated full match exceeds what the suggested contribution can earn under the limits and payroll increment. Review the ${formatMoney(result.retirementTarget.fullMatchGap)} shortfall in the retirement details.`;
       return `At ${d.employeePct}% you'd leave ${formatMoney(unclaimed)} of free match on the table each year.`;
     }
     case "pay-high-interest-debt":
@@ -101,25 +103,29 @@ export function checklistSentence(
     case "default-plan-dominated": {
       const better = dominatingPlan(offer, d.planId, r.planId);
       if (!better) return null;
-      return `The default ${planName(offer, d.planId)} costs more than ${better.name} at every level of medical spending.`;
+      return `${better.name} is never more expensive than the default ${planName(offer, d.planId)} and is cheaper at some spending levels.`;
     }
     case "open-hsa": {
-      if (isZero(r.employeeHsa)) return null;
+      if (isZero(r.employeeHsa))
+        return r.hsaActive && offer.defaults?.hsaElectionRequired
+          ? `Actively elect the HSA even at $0 to receive the employer deposit, subject to the confirmed plan conditions.`
+          : null;
       const limit = formatMoney(HSA_LIMIT[profile.coverage]);
       const employerHsa = result.recommended.employerHsa;
       const reach = isZero(employerHsa)
         ? `That reaches the ${limit} limit`
         : `With the employer's ${formatMoney(employerHsa)} you reach the ${limit} limit`;
-      return `Open the HSA and contribute ${formatMoney(r.employeeHsa)} a year through payroll. ${reach}, and payroll contributions skip Social Security and Medicare tax.`;
+      return `Open the HSA and contribute ${formatMoney(r.employeeHsa)} a year through payroll. ${reach}. See the tax panel for savings under the applicable income and payroll tax rules.`;
     }
     case "choose-roth":
     case "choose-traditional": {
-      // The bracket the engine compared: the recommended elections with traditional dollars.
-      const probe = calculate(offer, profile, { ...r, accountType: "traditional" });
-      const rate = Math.round(probe.federalMarginalRate * 100);
-      return id === "choose-roth"
-        ? `Pick Roth. Your federal bracket is ${rate}%, likely lower than it will be later.`
-        : `Pick traditional. At a ${rate}% federal bracket, deducting now is worth more.`;
+      if (!offer.retirement.rothAvailable)
+        return "This plan offers traditional contributions only; a Roth 401(k) is not available.";
+      const c = rothComparison(offer, profile, result.recommended);
+      if (c.breakEvenRate === null)
+        return "Compare Roth and traditional once you choose a positive contribution.";
+      const rate = (n: number) => `${Number((n * 100).toFixed(2))}%`;
+      return `Compare Roth and traditional. The suggested plan uses ${r.accountType === "roth" ? "Roth" : "traditional"} under your ${rate(c.futureRate)} future combined tax assumption; the employee-only break-even rate is ${rate(c.breakEvenRate)}. Review the comparison and choose either available type in My plan.`;
     }
     case "life-insurance": {
       const life = result.lifeInsurance;
@@ -148,6 +154,8 @@ export function checklistSentence(
     case "check-w4":
       return "Fill out your W-4 so you don't over-withhold. A big refund is an interest-free loan to the government.";
     case "note-vesting-date":
+      if (offer.retirement.contributions)
+        return "Check each employer contribution's vesting schedule and prior-service rules before choosing a departure date. The retirement details show accumulated money at risk after 1, 2, and 3 years; your own contributions are always vested.";
       return `Put your vesting date in your calendar: ${vestingDateText(offer.retirement.vesting)}.`;
   }
 }

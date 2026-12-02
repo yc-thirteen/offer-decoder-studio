@@ -1,4 +1,5 @@
 import { LONG_READER_TIMEOUT_MS } from "../../../supabase/functions/_shared/documentSections";
+import { buildOfferDocumentText } from "@/lib/offerDocuments";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -236,6 +237,21 @@ describe("validateExtractResult", () => {
 });
 
 describe("long-document client and current public keys", () => {
+  it("allows expanded short-document reviews to finish within the bounded review deadline", async () => {
+    vi.useFakeTimers();
+    const client = new HttpAIClient(config, { fetch: hangingFetch });
+    const text = buildOfferDocumentText({
+      offerLetter: "A short offer",
+      benefitsGuide: "Benefits",
+      coverage: "self",
+      reviewVersion: 1,
+    });
+    const result = client.extractOffer({ text }).catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(AI_TIMEOUT_MS);
+    expect((hangingFetch.mock.calls[0]![1] as RequestInit).signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(LONG_READER_TIMEOUT_MS - AI_TIMEOUT_MS);
+    expect(((await result) as AIError).message).toContain("document reader could not finish");
+  });
   it("allows the long-document budget without changing the short-call timeout", async () => {
     vi.useFakeTimers();
     const client = new HttpAIClient(config, { fetch: hangingFetch });

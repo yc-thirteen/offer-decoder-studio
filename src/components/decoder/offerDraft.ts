@@ -4,8 +4,21 @@
  * Rates the engine keeps as 0–1 (match rate, coinsurance, custom state rate) are typed
  * as percents. Kept apart from the component so it is testable and fast-refresh safe.
  */
-import type { HealthPlan, MatchTier, Offer, StateCode, Vesting } from "@/lib/engine";
+import type { HealthPlan, LocalTax, MatchTier, Offer, StateCode, Vesting } from "@/lib/engine";
 import { groupDigits } from "./profileFormat";
+import {
+  componentDraft,
+  validateRetirementDraft,
+  type RetirementComponentDraft,
+} from "./retirementDraft";
+import {
+  bonusDraft,
+  defaultsDraft,
+  validateRewards,
+  type BonusDraft,
+  type DefaultsDraft,
+} from "./rewardsDraft";
+import { retirementFunding } from "@/lib/engine";
 
 export type VestingType = Vesting["type"];
 
@@ -13,7 +26,7 @@ export interface PlanDraft {
   /** The engine plan id; also the React key. */
   id: string;
   name: string;
-  hsaEligible: boolean;
+  hsaEligible: boolean | null;
   premium: string;
   deductible: string;
   /** Your share after the deductible, in percent. */
@@ -40,12 +53,17 @@ export interface StepDraft {
 
 export interface OfferDraft {
   id: string;
+  bonuses?: BonusDraft[];
+  defaults?: DefaultsDraft;
   employer: string;
   city: string;
   /** "" until chosen (a letter that doesn't name the state). */
   state: StateCode | "";
   customStatePct: string;
   customStateExact?: number | undefined;
+  localTaxPct?: string;
+  localTaxBasis?: LocalTax["basis"];
+  localTaxExact?: number;
   salary: string;
   payPeriods: string;
   defaultEmployeePct: string;
@@ -56,6 +74,8 @@ export interface OfferDraft {
   vestingType: VestingType | "";
   cliffYears: string;
   steps: StepDraft[];
+  retirementComponents?: RetirementComponentDraft[];
+  contributionStepPct?: string;
   plans: PlanDraft[];
   defaultPlanId: string;
   basicMultiple: string;
@@ -127,17 +147,32 @@ export function planDrafts(plans: readonly HealthPlan[]): PlanDraft[] {
 export function draftFromOffer(offer: Offer): OfferDraft {
   return {
     id: offer.id,
+    ...(offer.bonuses ? { bonuses: offer.bonuses.map(bonusDraft) } : {}),
+    ...(offer.defaults ? { defaults: defaultsDraft(offer.defaults) } : {}),
     employer: offer.employer,
     city: offer.city,
     state: offer.state,
     customStatePct: offer.customStateRate !== undefined ? rateToPct(offer.customStateRate) : "",
     customStateExact: offer.customStateRate,
+    ...(offer.localTax
+      ? {
+          localTaxPct: num(offer.localTax.rate * 100),
+          localTaxBasis: offer.localTax.basis,
+          localTaxExact: offer.localTax.rate,
+        }
+      : {}),
     salary: groupDigits(offer.salary),
     payPeriods: String(offer.payPeriods),
     defaultEmployeePct: num(offer.retirement.defaultEmployeePct),
     rothAvailable: offer.retirement.rothAvailable,
     tiers: tierDrafts(offer.retirement.match),
     ...vestingDraft(offer.retirement.vesting),
+    ...(offer.retirement.contributions
+      ? {
+          retirementComponents: offer.retirement.contributions.map(componentDraft),
+          contributionStepPct: String(offer.retirement.contributionStepPct ?? 0.01),
+        }
+      : {}),
     plans: planDrafts(offer.healthPlans),
     defaultPlanId: offer.defaultPlanId,
     basicMultiple: num(offer.life.basicMultiple),
@@ -226,7 +261,8 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
   if (d.state === "") errors["state"] = "Choose the state the job is taxed in.";
   if (d.rothAvailable === null)
     errors["rothAvailable"] = "Choose whether the plan offers a Roth 401(k).";
-  if (d.vestingType === "") errors["vestingType"] = "Choose when the match vests.";
+  if (!d.retirementComponents && d.vestingType === "")
+    errors["vestingType"] = "Choose when the match vests.";
 
   const salary = check(
     "salary",
@@ -251,6 +287,27 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
     if (p !== null) customStateRate = pctToRate(d.customStatePct, d.customStateExact, p);
   }
 
+  let localTax: LocalTax | undefined;
+  if (d.localTaxPct?.trim()) {
+    const p = check(
+      "localTaxPct",
+      parseNumber(d.localTaxPct),
+      (n) => Number.isFinite(n) && n <= 15,
+      "Enter a county/city tax rate from 0 to 15%, or leave it blank.",
+    );
+    const basis = d.localTaxBasis ?? "state_taxable";
+    if (!["state_taxable", "federal_wages", "payroll_wages", "gross"].includes(basis))
+      errors["localTaxBasis"] = "Choose the income base for this manual tax estimate.";
+    if (p !== null)
+      localTax = {
+        rate:
+          d.localTaxExact !== undefined && d.localTaxPct.trim() === num(d.localTaxExact * 100)
+            ? d.localTaxExact
+            : p / 100,
+        basis,
+      };
+  }
+
   const defaultEmployeePct = check(
     "defaultEmployeePct",
     parseNumber(d.defaultEmployeePct),
@@ -260,7 +317,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
 
   const match: MatchTier[] = [];
   let prevUpTo = 0;
-  for (const t of d.tiers) {
+  for (const t of d.retirementComponents ? [] : d.tiers) {
     const rate = check(
       `tier.${t.key}.ratePct`,
       parseNumber(t.ratePct),
@@ -284,7 +341,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
   }
 
   let vesting: Vesting = { type: "immediate" };
-  if (d.vestingType === "cliff") {
+  if (!d.retirementComponents && d.vestingType === "cliff") {
     const years = check(
       "cliffYears",
       parseWhole(d.cliffYears),
@@ -292,7 +349,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       "Type the years until the match vests, a whole number from 1 to 10.",
     );
     if (years !== null) vesting = { type: "cliff", years };
-  } else if (d.vestingType === "graded") {
+  } else if (!d.retirementComponents && d.vestingType === "graded") {
     const schedule: { year: number; pct: number }[] = [];
     let prevYear = -1;
     let prevPct = 0;
@@ -334,6 +391,8 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
   for (const p of d.plans) {
     const k = (f: string) => `plan.${p.id}.${f}`;
     const name = p.name.trim();
+    if (p.hsaEligible === null)
+      errors[k("hsaEligible")] = "Confirm whether this plan is HSA-eligible.";
     if (!name) errors[k("name")] = "Type the plan's name, e.g. PPO 500.";
     const premium = check(
       k("premium"),
@@ -376,7 +435,7 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       healthPlans.push({
         id: p.id,
         name,
-        hsaEligible: p.hsaEligible,
+        hsaEligible: p.hsaEligible === true,
         premium,
         deductible,
         coinsurance: pctToRate(p.coinsurancePct, p.coinsuranceExact, coins),
@@ -385,7 +444,11 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       });
     }
   }
-  if (d.plans.length > 0 && !d.plans.some((p) => p.id === d.defaultPlanId)) {
+  if (
+    (!d.defaults || d.defaults.medical === "plan") &&
+    d.plans.length > 0 &&
+    !d.plans.some((p) => p.id === d.defaultPlanId)
+  ) {
     errors["defaultPlanId"] = "Choose the plan you get if you elect nothing.";
   }
 
@@ -402,16 +465,34 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
     "Type the most extra coverage you can buy as a multiple of salary, 0 to 10.",
   );
 
+  const rewards = validateRewards(d.bonuses, d.defaults);
+  Object.assign(errors, rewards.errors);
+  const componentResult = d.retirementComponents
+    ? validateRetirementDraft(d.retirementComponents)
+    : undefined;
+  Object.assign(errors, componentResult?.errors);
+  const contributionStepPct = d.retirementComponents
+    ? parseNumber(d.contributionStepPct ?? "0.01")
+    : null;
+  if (
+    d.retirementComponents &&
+    (contributionStepPct === null || contributionStepPct <= 0 || contributionStepPct > 100)
+  )
+    errors["contributionStepPct"] =
+      "Enter a payroll increment above 0 and at most 100 percentage points.";
   if (Object.keys(errors).length > 0 || d.state === "" || d.rothAvailable === null) {
     return { offer: null, errors };
   }
 
   const offer: Offer = {
     id: d.id,
+    ...(rewards.bonuses ? { bonuses: rewards.bonuses } : {}),
+    ...(rewards.defaults ? { defaults: rewards.defaults } : {}),
     employer,
     city,
     state: d.state,
     ...(customStateRate !== undefined ? { customStateRate } : {}),
+    ...(localTax ? { localTax } : {}),
     salary: salary!,
     payPeriods: payPeriods!,
     retirement: {
@@ -419,10 +500,30 @@ export function validateDraft(d: OfferDraft): { offer: Offer | null; errors: Dra
       defaultEmployeePct: defaultEmployeePct!,
       vesting,
       rothAvailable: d.rothAvailable,
+      ...(componentResult
+        ? {
+            contributions: componentResult.contributions,
+            contributionStepPct: contributionStepPct!,
+          }
+        : {}),
     },
     healthPlans,
     defaultPlanId: d.defaultPlanId,
     life: { basicMultiple: basicMultiple!, supplementalMaxMultiple: supplementalMaxMultiple! },
   };
+  if (componentResult) {
+    const funding = retirementFunding(
+      offer,
+      Math.min((offer.salary * offer.retirement.defaultEmployeePct) / 100, 24500),
+    );
+    if (funding.exceedsLimit)
+      return {
+        offer: null,
+        errors: {
+          defaultEmployeePct:
+            "Default employee and baseline employer funding exceed the annual additions limit. Check the contribution rules or lower the default rate.",
+        },
+      };
+  }
   return { offer, errors };
 }

@@ -1,0 +1,5525 @@
+{
+  "profile": {
+    "filingStatus": "single",
+    "otherHouseholdWages": 0,
+    "coverage": "self",
+    "expectedMedicalSpend": 2000,
+    "hasEmergencyFund": true,
+    "hasHighInterestDebt": false,
+    "hasDependents": false,
+    "age": 30,
+    "currentSavings": 0
+  },
+  "cases": [
+    {
+      "id": "normal-year",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": false
+      },
+      "expected": {
+        "grossPay": 100000.0,
+        "employee401k": 8500.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 11036.0,
+        "socialSecurity": 6125.6,
+        "medicare": 1432.6,
+        "stateIncomeTax": 4469.85,
+        "netPay": 67235.95,
+        "employerHsa": 800,
+        "savingsInYourName": 15800.0,
+        "savingsAfterFutureTax": 13550.0,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 78785.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 0.0,
+          "employee401k": 0.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 0.0,
+          "incrementalBottomLine": 0.0
+        },
+        "retirementFunding": {
+          "fixed": 4500.0,
+          "match": 2000.0,
+          "baseline": 6500.0
+        }
+      }
+    },
+    {
+      "id": "joining-elected",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 8700.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12092.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4707.45,
+        "netPay": 70359.85,
+        "employerHsa": 800,
+        "savingsInYourName": 16325.0,
+        "savingsAfterFutureTax": 13996.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 82356.1,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 200.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 3123.9,
+          "incrementalBottomLine": 3570.15
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2100.0,
+          "baseline": 6825.0
+        }
+      }
+    },
+    {
+      "id": "joining-default-before-enrollment",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12906.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4890.6,
+        "netPay": 73062.7,
+        "employerHsa": 0,
+        "savingsInYourName": 11725.0,
+        "savingsAfterFutureTax": 9966.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 81028.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 69792.7,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "default-after-enrollment",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "after_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5250.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12851.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4878.23,
+        "netPay": 72880.08,
+        "employerHsa": 0,
+        "savingsInYourName": 12075.0,
+        "savingsAfterFutureTax": 10263.75,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 81143.83,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 250.0,
+          "regularNetPay": 69792.7,
+          "incrementalNetPay": 3087.38,
+          "incrementalBottomLine": 3576.13
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2100.0,
+          "baseline": 6825.0
+        }
+      }
+    },
+    {
+      "id": "default-with-true-up",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "annual_true_up"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12906.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4890.6,
+        "netPay": 73062.7,
+        "employerHsa": 0,
+        "savingsInYourName": 11825.0,
+        "savingsAfterFutureTax": 10051.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 81113.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 69792.7,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3546.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2100.0,
+          "baseline": 6825.0
+        }
+      }
+    },
+    {
+      "id": "percentage-bonus",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5,
+            "unit": "percent",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 8700.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12092.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4707.45,
+        "netPay": 70359.85,
+        "employerHsa": 800,
+        "savingsInYourName": 16325.0,
+        "savingsAfterFutureTax": 13996.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 82356.1,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 200.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 3123.9,
+          "incrementalBottomLine": 3570.15
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2100.0,
+          "baseline": 6825.0
+        }
+      }
+    },
+    {
+      "id": "bonus-not-deferrable",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": false,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 8500.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12136.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4717.35,
+        "netPay": 70505.95,
+        "employerHsa": 800,
+        "savingsInYourName": 16025.0,
+        "savingsAfterFutureTax": 13741.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 82247.2,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "bonus-ineligible",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "ineligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 100000.0,
+        "employee401k": 8500.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 11036.0,
+        "socialSecurity": 6125.6,
+        "medicare": 1432.6,
+        "stateIncomeTax": 4469.85,
+        "netPay": 67235.95,
+        "employerHsa": 800,
+        "savingsInYourName": 15800.0,
+        "savingsAfterFutureTax": 13550.0,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 78785.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 0.0,
+          "employee401k": 0.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 0.0,
+          "incrementalBottomLine": 0.0
+        },
+        "retirementFunding": {
+          "fixed": 4500.0,
+          "match": 2000.0,
+          "baseline": 6500.0
+        }
+      }
+    },
+    {
+      "id": "bonus-eligibility-unknown",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "unknown",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 100000.0,
+        "employee401k": 8500.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 11036.0,
+        "socialSecurity": 6125.6,
+        "medicare": 1432.6,
+        "stateIncomeTax": 4469.85,
+        "netPay": 67235.95,
+        "employerHsa": 800,
+        "savingsInYourName": 15800.0,
+        "savingsAfterFutureTax": 13550.0,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 78785.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 0.0,
+          "employee401k": 0.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 0.0,
+          "incrementalBottomLine": 0.0
+        },
+        "retirementFunding": {
+          "fixed": 4500.0,
+          "match": 2000.0,
+          "baseline": 6500.0
+        }
+      }
+    },
+    {
+      "id": "bonus-guarantee-unknown",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "unknown",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 100000.0,
+        "employee401k": 8500.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 11036.0,
+        "socialSecurity": 6125.6,
+        "medicare": 1432.6,
+        "stateIncomeTax": 4469.85,
+        "netPay": 67235.95,
+        "employerHsa": 800,
+        "savingsInYourName": 15800.0,
+        "savingsAfterFutureTax": 13550.0,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 78785.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 0.0,
+          "employee401k": 0.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 0.0,
+          "incrementalBottomLine": 0.0
+        },
+        "retirementFunding": {
+          "fixed": 4500.0,
+          "match": 2000.0,
+          "baseline": 6500.0
+        }
+      }
+    },
+    {
+      "id": "target-excluded",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          },
+          {
+            "id": "recurring",
+            "name": "Annual target",
+            "kind": "recurring",
+            "amount": 10000,
+            "unit": "dollars",
+            "certainty": "at_risk",
+            "eligibility": "eligible",
+            "included": false,
+            "award": "",
+            "paymentTiming": "After performance review",
+            "condition": "",
+            "repayment": "",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 8700.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12092.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4707.45,
+        "netPay": 70359.85,
+        "employerHsa": 800,
+        "savingsInYourName": 16325.0,
+        "savingsAfterFutureTax": 13996.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 82356.1,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 200.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 3123.9,
+          "incrementalBottomLine": 3570.15
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2100.0,
+          "baseline": 6825.0
+        }
+      }
+    },
+    {
+      "id": "target-included",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          },
+          {
+            "id": "recurring",
+            "name": "Annual target",
+            "kind": "recurring",
+            "amount": 10000,
+            "unit": "dollars",
+            "certainty": "at_risk",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "After performance review",
+            "condition": "",
+            "repayment": "",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 115000.0,
+        "employee401k": 9100.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 14204.0,
+        "socialSecurity": 7055.6,
+        "medicare": 1650.1,
+        "stateIncomeTax": 5182.65,
+        "netPay": 76607.65,
+        "employerHsa": 800,
+        "savingsInYourName": 17375.0,
+        "savingsAfterFutureTax": 14888.75,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 89496.4,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 15000.0,
+          "employee401k": 600.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 9371.7,
+          "incrementalBottomLine": 10710.45
+        },
+        "retirementFunding": {
+          "fixed": 5175.0,
+          "match": 2300.0,
+          "baseline": 7475.0
+        }
+      }
+    },
+    {
+      "id": "ss-cap-reached",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 190000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 195000.0,
+        "employee401k": 16350.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 31322.0,
+        "socialSecurity": 11439.0,
+        "medicare": 2810.1,
+        "stateIncomeTax": 8783.78,
+        "netPay": 123095.13,
+        "employerHsa": 800,
+        "savingsInYourName": 29825.0,
+        "savingsAfterFutureTax": 25471.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 146566.38,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 200.0,
+          "regularNetPay": 119757.23,
+          "incrementalNetPay": 3337.9,
+          "incrementalBottomLine": 3784.15
+        },
+        "retirementFunding": {
+          "fixed": 8775.0,
+          "match": 3900.0,
+          "baseline": 12675.0
+        }
+      }
+    },
+    {
+      "id": "medicare-threshold",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 199000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 204000.0,
+        "employee401k": 17115.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 33298.4,
+        "socialSecurity": 11439.0,
+        "medicare": 2965.8,
+        "stateIncomeTax": 9191.41,
+        "netPay": 128790.39,
+        "employerHsa": 800,
+        "savingsInYourName": 31175.0,
+        "savingsAfterFutureTax": 26618.75,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 153409.14,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 200.0,
+          "regularNetPay": 125477.69,
+          "incrementalNetPay": 3312.7,
+          "incrementalBottomLine": 3758.95
+        },
+        "retirementFunding": {
+          "fixed": 9180.0,
+          "match": 4080.0,
+          "baseline": 13260.0
+        }
+      }
+    },
+    {
+      "id": "waived-uninsured",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "waived",
+          "outsideCoverage": "uninsured",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "__waived__",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 0,
+        "federalIncomeTax": 13170.0,
+        "socialSecurity": 6510.0,
+        "medicare": 1522.5,
+        "stateIncomeTax": 4950.0,
+        "netPay": 73847.5,
+        "employerHsa": 0,
+        "savingsInYourName": 11725.0,
+        "savingsAfterFutureTax": 9966.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 81813.75,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 70577.5,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "waived-other-coverage",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "waived",
+          "outsideCoverage": "other",
+          "outsideAnnualCost": 3500,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "__waived__",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 0,
+        "federalIncomeTax": 13170.0,
+        "socialSecurity": 6510.0,
+        "medicare": 1522.5,
+        "stateIncomeTax": 4950.0,
+        "netPay": 73847.5,
+        "employerHsa": 0,
+        "savingsInYourName": 11725.0,
+        "savingsAfterFutureTax": 9966.25,
+        "expectedOutOfPocket": 3500,
+        "bottomLine": 80313.75,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 70577.5,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "waived-unknown-cost",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "waived",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "__waived__",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 0,
+        "federalIncomeTax": 13170.0,
+        "socialSecurity": 6510.0,
+        "medicare": 1522.5,
+        "stateIncomeTax": 4950.0,
+        "netPay": 73847.5,
+        "employerHsa": 0,
+        "savingsInYourName": 11725.0,
+        "savingsAfterFutureTax": 9966.25,
+        "expectedOutOfPocket": 0,
+        "bottomLine": 83813.75,
+        "medicalCostUnknown": true,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 70577.5,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "unknown-default",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "unknown",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "__unknown__",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 0,
+        "federalIncomeTax": 13170.0,
+        "socialSecurity": 6510.0,
+        "medicare": 1522.5,
+        "stateIncomeTax": 4950.0,
+        "netPay": 73847.5,
+        "employerHsa": 0,
+        "savingsInYourName": 11725.0,
+        "savingsAfterFutureTax": 9966.25,
+        "expectedOutOfPocket": 0,
+        "bottomLine": 83813.75,
+        "medicalCostUnknown": true,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 70577.5,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "hsa-active-at-zero",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": true,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12906.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4890.6,
+        "netPay": 73062.7,
+        "employerHsa": 800,
+        "savingsInYourName": 12525.0,
+        "savingsAfterFutureTax": 10766.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 81828.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 69792.7,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "unconditional-deposit",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": false,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 5000.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12906.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4890.6,
+        "netPay": 73062.7,
+        "employerHsa": 800,
+        "savingsInYourName": 12525.0,
+        "savingsAfterFutureTax": 10766.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 81828.95,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 69792.7,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 2000.0,
+          "baseline": 6725.0
+        }
+      }
+    },
+    {
+      "id": "no-auto-enrollment",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "none",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 0,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": false,
+        "defaultMode": true
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 0.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 14006.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 5138.1,
+        "netPay": 76715.2,
+        "employerHsa": 0,
+        "savingsInYourName": 4725.0,
+        "savingsAfterFutureTax": 4016.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 78731.45,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 73445.2,
+          "incrementalNetPay": 3270.0,
+          "incrementalBottomLine": 3461.25
+        },
+        "retirementFunding": {
+          "fixed": 4725.0,
+          "match": 0.0,
+          "baseline": 4725.0
+        }
+      }
+    },
+    {
+      "id": "tiered-match-different-pay",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 72000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 2.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 1,
+                  "upToPct": 3
+                },
+                {
+                  "rate": 0.5,
+                  "upToPct": 6
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 12.5,
+            "unit": "percent",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 3,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 81000.0,
+        "employee401k": 6390.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 7320.2,
+        "socialSecurity": 4947.6,
+        "medicare": 1157.1,
+        "stateIncomeTax": 3633.8,
+        "netPay": 56351.31,
+        "employerHsa": 800,
+        "savingsInYourName": 12725.0,
+        "savingsAfterFutureTax": 10936.25,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 65287.56,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 9000.0,
+          "employee401k": 270.0,
+          "regularNetPay": 50480.54,
+          "incrementalNetPay": 5870.77,
+          "incrementalBottomLine": 6521.02
+        },
+        "retirementFunding": {
+          "fixed": 2025.0,
+          "match": 3510.0,
+          "baseline": 5535.0
+        }
+      }
+    },
+    {
+      "id": "bonus-crosses-fixed-threshold",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 180000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 2,
+              "threshold": "social_security",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 20000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 200000.0,
+        "employee401k": 16100.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 32582.0,
+        "socialSecurity": 11439.0,
+        "medicare": 2882.6,
+        "stateIncomeTax": 9043.65,
+        "netPay": 126752.75,
+        "employerHsa": 800,
+        "savingsInYourName": 30210.0,
+        "savingsAfterFutureTax": 25798.5,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 150551.25,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 20000.0,
+          "employee401k": 800.0,
+          "regularNetPay": 113754.55,
+          "incrementalNetPay": 12998.2,
+          "incrementalBottomLine": 15046.7
+        },
+        "retirementFunding": {
+          "fixed": 9310.0,
+          "match": 4000.0,
+          "baseline": 13310.0
+        }
+      }
+    },
+    {
+      "id": "bonus-compensation-cap",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 350000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 20000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 0,
+            "employeeEligible": false,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "eligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "eligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 370000.0,
+        "employee401k": 24500.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 83639.25,
+        "socialSecurity": 11439.0,
+        "medicare": 6866.8,
+        "stateIncomeTax": 17042.85,
+        "netPay": 225312.1,
+        "employerHsa": 800,
+        "savingsInYourName": 41500.0,
+        "savingsAfterFutureTax": 35395.0,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 258707.1,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 20000.0,
+          "employee401k": 0.0,
+          "regularNetPay": 213772.1,
+          "incrementalNetPay": 11540.0,
+          "incrementalBottomLine": 5972.5
+        },
+        "retirementFunding": {
+          "fixed": 16200.0,
+          "match": 0.0,
+          "baseline": 16200.0
+        }
+      }
+    },
+    {
+      "id": "bonuses-excluded-from-employer-pay",
+      "offer": {
+        "id": "fictional",
+        "employer": "Birch Analytics",
+        "city": "Chicago",
+        "state": "IL",
+        "salary": 100000,
+        "payPeriods": 26,
+        "retirement": {
+          "match": [],
+          "contributionStepPct": 0.01,
+          "defaultEmployeePct": 5,
+          "vesting": {
+            "type": "immediate"
+          },
+          "rothAvailable": true,
+          "contributions": [
+            {
+              "id": "fixed",
+              "name": "fixed",
+              "kind": "fixed",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "ratePct": 4.5,
+              "annualDollars": 0,
+              "additionalRatePct": 0,
+              "threshold": "none",
+              "thresholdAmount": null
+            },
+            {
+              "id": "match",
+              "name": "match",
+              "kind": "match",
+              "basis": "salary",
+              "eligibleCompensation": null,
+              "eligibility": "eligible",
+              "condition": "",
+              "vesting": {
+                "type": "graded",
+                "schedule": [
+                  {
+                    "year": 1,
+                    "pct": 20
+                  },
+                  {
+                    "year": 2,
+                    "pct": 40
+                  },
+                  {
+                    "year": 3,
+                    "pct": 60
+                  },
+                  {
+                    "year": 4,
+                    "pct": 80
+                  },
+                  {
+                    "year": 5,
+                    "pct": 100
+                  }
+                ]
+              },
+              "history": {
+                "mode": "new",
+                "priorVestedPct": 0,
+                "creditedServiceYears": 0,
+                "priorEmployerBalance": 0,
+                "priorAppliesToNewMoney": true,
+                "futureService": "qualifies"
+              },
+              "sourceTermIds": [],
+              "tiers": [
+                {
+                  "rate": 0.5,
+                  "upToPct": 4
+                }
+              ]
+            }
+          ]
+        },
+        "healthPlans": [
+          {
+            "id": "hdhp",
+            "name": "Birch HDHP",
+            "hsaEligible": true,
+            "premium": 1200,
+            "deductible": 2000,
+            "coinsurance": 0.2,
+            "oopMax": 4000,
+            "employerHsa": 800
+          }
+        ],
+        "defaultPlanId": "hdhp",
+        "life": {
+          "basicMultiple": 1,
+          "supplementalMaxMultiple": 0
+        },
+        "defaults": {
+          "medical": "plan",
+          "outsideCoverage": "unknown",
+          "outsideAnnualCost": null,
+          "hsaElectionRequired": true,
+          "hsaActive": false,
+          "retirementEnrollment": "automatic",
+          "retirementDelay": "45 days",
+          "coverageDelay": "First day of the following month",
+          "dental": "waived",
+          "vision": "waived",
+          "sourceTermIds": []
+        },
+        "bonuses": [
+          {
+            "id": "signing",
+            "name": "Joining bonus",
+            "kind": "signing",
+            "amount": 5000,
+            "unit": "dollars",
+            "certainty": "guaranteed",
+            "eligibility": "eligible",
+            "included": true,
+            "award": "",
+            "paymentTiming": "On joining",
+            "condition": "",
+            "repayment": "Repay if leaving within 12 months",
+            "employeePct": 4,
+            "employeeEligible": true,
+            "defaultTiming": "before_enrollment",
+            "sourceTermIds": [],
+            "employerRules": {
+              "fixed": {
+                "eligibility": "ineligible",
+                "matchMethod": "unknown"
+              },
+              "match": {
+                "eligibility": "ineligible",
+                "matchMethod": "separate"
+              }
+            }
+          }
+        ]
+      },
+      "elections": {
+        "planId": "hdhp",
+        "employeePct": 8.5,
+        "employeeHsa": 0,
+        "accountType": "traditional",
+        "hsaActive": true,
+        "defaultMode": false
+      },
+      "scenario": {
+        "includeSigning": true
+      },
+      "expected": {
+        "grossPay": 105000.0,
+        "employee401k": 8700.0,
+        "healthPremium": 1200,
+        "federalIncomeTax": 12092.0,
+        "socialSecurity": 6435.6,
+        "medicare": 1505.1,
+        "stateIncomeTax": 4707.45,
+        "netPay": 70359.85,
+        "employerHsa": 800,
+        "savingsInYourName": 16000.0,
+        "savingsAfterFutureTax": 13720.0,
+        "expectedOutOfPocket": 2000,
+        "bottomLine": 82079.85,
+        "medicalCostUnknown": false,
+        "bonuses": {
+          "gross": 5000.0,
+          "employee401k": 200.0,
+          "regularNetPay": 67235.95,
+          "incrementalNetPay": 3123.9,
+          "incrementalBottomLine": 3293.9
+        },
+        "retirementFunding": {
+          "fixed": 4500.0,
+          "match": 2000.0,
+          "baseline": 6500.0
+        }
+      }
+    }
+  ]
+}

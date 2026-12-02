@@ -88,8 +88,15 @@ describe("recommend (7B funds hierarchy)", () => {
     expect(debt.employeePct).toBe(5);
   });
 
-  it("Roth when offered and the marginal rate is at most 12%", () => {
+  it("compares current deduction savings with the assumed future combined rate", () => {
     expect(recommend(makeOffer(50_000), profile).accountType).toBe("roth");
+    expect(
+      recommend({ ...makeOffer(50_000), localTax: { rate: 0.04, basis: "federal_wages" } }, profile)
+        .accountType,
+    ).toBe("traditional");
+    expect(recommend(makeOffer(150_000), { ...profile, retirementTaxRate: 0.4 }).accountType).toBe(
+      "roth",
+    );
     expect(recommend(makeOffer(50_000, { rothAvailable: false }), profile).accountType).toBe(
       "traditional",
     );

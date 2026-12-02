@@ -85,6 +85,14 @@ export interface Profile {
   hasDependents: boolean;
   age: number;
   currentSavings: number;
+  /** Assumed combined income tax on retirement withdrawals, 0–1; omitted uses 15%. */
+  retirementTaxRate?: number;
+}
+
+/** Manual flat estimate only. Never populated by the document reader. */
+export interface LocalTax {
+  rate: number;
+  basis: "state_taxable" | "federal_wages" | "payroll_wages" | "gross";
 }
 
 export interface HealthPlan {
@@ -124,12 +132,119 @@ export type Vesting =
   | { type: "cliff"; years: number }
   | { type: "graded"; schedule: GradedStep[] };
 
+/** History is explicit: an unknown rehire percentage/service record is not zero. */
+export interface VestingHistory {
+  mode: "new" | "rehire" | "unknown";
+  priorVestedPct: number | null;
+  creditedServiceYears: number | null;
+  priorEmployerBalance: number | null;
+  priorAppliesToNewMoney: boolean | null;
+  futureService: "qualifies" | "does_not_qualify" | "unknown";
+}
+
+export interface ContributionBase {
+  id: string;
+  name: string;
+  basis: "salary" | "eligible";
+  /** Confirmed annual eligible compensation, before applying the plan compensation cap. */
+  eligibleCompensation: number | null;
+  eligibility: "eligible" | "ineligible" | "unknown";
+  condition: string;
+  vesting: Vesting | null;
+  history: VestingHistory;
+  /** Local links to confirmed extraction evidence; never model-generated calculation authority. */
+  sourceTermIds: string[];
+}
+
+export type RetirementContribution = ContributionBase &
+  (
+    | {
+        kind: "fixed";
+        ratePct: number;
+        annualDollars: number;
+        additionalRatePct: number;
+        threshold: "none" | "social_security" | "amount";
+        thresholdAmount: number | null;
+      }
+    | { kind: "match"; tiers: MatchTier[] }
+    | { kind: "discretionary"; rangeUnit: "percent" | "dollars"; min: number; max: number }
+  );
+
+export interface ComponentFunding {
+  id: string;
+  name: string;
+  kind: RetirementContribution["kind"];
+  baseline: number | null;
+  min: number | null;
+  max: number | null;
+  issues: string[];
+}
+
+export interface RetirementFunding {
+  components: ComponentFunding[];
+  fixed: number;
+  match: number;
+  baseline: number;
+  discretionaryMin: number | null;
+  discretionaryMax: number | null;
+  complete: boolean;
+  issues: string[];
+  annualAdditionLimit: number;
+  exceedsLimit: boolean;
+}
+
+export interface RetirementTarget {
+  employeePct: number;
+  fullMatchEmployeePct: number;
+  employeeDollars: number;
+  baselineEmployer: number;
+  totalSavings: number;
+  targetDollars: number;
+  gap: number;
+  met: boolean;
+  limited: boolean;
+  fullMatchGap: number;
+}
+
+export interface VestingProjectionRow {
+  year: number;
+  components: {
+    id: string;
+    name: string;
+    kind: RetirementContribution["kind"];
+    vestedPct: number | null;
+    fundedMin: number | null;
+    fundedMax: number | null;
+    keptMin: number | null;
+    keptMax: number | null;
+    atRiskMin: number | null;
+    atRiskMax: number | null;
+    priorAtRisk: number | null;
+  }[];
+  fundedMin: number | null;
+  fundedMax: number | null;
+  keptMin: number | null;
+  keptMax: number | null;
+  atRiskMin: number | null;
+  atRiskMax: number | null;
+  priorAtRisk: number | null;
+}
+
+export interface VestingProjection {
+  rows: VestingProjectionRow[];
+  issues: string[];
+}
+
 export interface Retirement {
   match: MatchTier[];
   /** Percent of salary you contribute if you elect nothing. */
   defaultEmployeePct: number;
   vesting: Vesting;
   rothAvailable: boolean;
+  /** Present (including []) for the component model; legacy match/vesting are compatibility fields. */
+  contributions?: RetirementContribution[];
+  /** Confirmed payroll increment in percentage points; omitted uses 0.01% for illustration. */
+  contributionStepPct?: number;
 }
 
 export interface LifeBenefit {
@@ -139,6 +254,69 @@ export interface LifeBenefit {
   supplementalMaxMultiple: number;
 }
 
+export type ConfirmedEligibility = "eligible" | "ineligible" | "unknown";
+export interface Bonus {
+  id: string;
+  name: string;
+  kind: "signing" | "recurring";
+  amount: number;
+  unit: "dollars" | "percent";
+  certainty: "guaranteed" | "at_risk" | "unknown";
+  eligibility: ConfirmedEligibility;
+  included: boolean;
+  award: string;
+  paymentTiming: string;
+  condition: string;
+  repayment: string;
+  /** Explicit contribution rate on an eligible bonus; salary elections are independent. */
+  employeePct: number;
+  employeeEligible: boolean | null;
+  defaultTiming: "before_enrollment" | "after_enrollment" | "unknown";
+  employerRules: Record<
+    string,
+    { eligibility: ConfirmedEligibility; matchMethod: "separate" | "annual_true_up" | "unknown" }
+  >;
+  sourceTermIds: string[];
+}
+export interface EmployerDefaults {
+  medical: "plan" | "waived" | "unknown";
+  outsideCoverage: "uninsured" | "other" | "unknown";
+  /** User-confirmed annual outside premiums plus medical bills; no assumed tax deduction. */
+  outsideAnnualCost: number | null;
+  hsaElectionRequired: boolean | null;
+  hsaActive: boolean | null;
+  retirementEnrollment: "automatic" | "none" | "unknown";
+  retirementDelay: string;
+  coverageDelay: string;
+  dental: "enrolled" | "waived" | "unknown";
+  vision: "enrolled" | "waived" | "unknown";
+  sourceTermIds: string[];
+}
+export interface ComparisonScenario {
+  includeSigning?: boolean;
+}
+export interface BonusResult {
+  items: {
+    id: string;
+    name: string;
+    kind: Bonus["kind"];
+    gross: number;
+    employee401k: number;
+    atRisk: boolean;
+  }[];
+  gross: number;
+  employee401k: number;
+  incrementalNetPay: number;
+  incrementalBottomLine: number;
+  regularNetPay: number;
+  regularEmployee401k: number;
+  regularEmployerFunding: number;
+  joining: boolean;
+  atRiskIncluded: boolean;
+  annualFunding: RetirementFunding;
+  oneTimeFunding: RetirementFunding;
+}
+
 export interface Offer {
   id: string;
   employer: string;
@@ -146,6 +324,7 @@ export interface Offer {
   state: StateCode;
   /** Flat state rate (0–1), used only when state is OTHER. */
   customStateRate?: number;
+  localTax?: LocalTax;
   salary: number;
   payPeriods: number;
   retirement: Retirement;
@@ -153,6 +332,8 @@ export interface Offer {
   /** The plan you get if you elect nothing. */
   defaultPlanId: string;
   life: LifeBenefit;
+  bonuses?: Bonus[];
+  defaults?: EmployerDefaults;
 }
 
 export interface Elections {
@@ -162,6 +343,8 @@ export interface Elections {
   accountType: AccountType;
   /** Employee HSA payroll contribution per year; ignored unless the plan is HSA-eligible. */
   employeeHsa: number;
+  hsaActive?: boolean | null;
+  defaultMode?: boolean;
 }
 
 /** Output of the full pay calculation for one offer under one set of elections. */
@@ -180,9 +363,15 @@ export interface CalcResult {
   socialSecurity: number;
   medicare: number;
   stateIncomeTax: number;
+  /** Omitted when no manual local-tax rate has been entered. */
+  localIncomeTax?: number;
+  /** The profile's explicit withdrawal-tax assumption; omitted uses 15%. */
+  assumedRetirementTaxRate?: number;
   netPay: number;
   netPayPerPaycheck: number;
   employerMatch: number;
+  /** Component results are additive; omitted for unchanged legacy fixtures. */
+  retirementFunding?: RetirementFunding;
   employerHsa: number;
   savingsInYourName: number;
   savingsAfterFutureTax: number;
@@ -193,6 +382,12 @@ export interface CalcResult {
   federalMarginalRate: number;
   /** Federal tax attributed to this job ÷ salary, in percent (e.g. 15.39). */
   federalAverageRateOnJob: number;
+  bonuses?: BonusResult;
+  regularPay?: CalcResult;
+  estimateIssues?: string[];
+  medicalCostUnknown?: boolean;
+  cashPayUnknown?: boolean;
+  hsaFundingUnknown?: boolean;
 }
 
 /** Life insurance sizing (7A slides 27–28). Null when nobody depends on your income. */
@@ -239,6 +434,8 @@ export interface OfferResult {
   maxMatchPctOfSalary: number;
   /** Vested percent at years 0 through 6. */
   vestedPctByYear: number[];
+  retirementTarget?: RetirementTarget;
+  vestingProjection?: VestingProjection;
   /** Plan id → cost at every breakpoint of the offer's plans. */
   planCostCurves: Record<string, CostPoint[]>;
   lifeInsurance: LifeResult | null;

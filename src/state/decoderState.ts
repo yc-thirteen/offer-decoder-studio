@@ -4,14 +4,20 @@
  */
 import sampleCasesJson from "@/data/sampleCases.json";
 import {
+  reviewLimitations,
+  type ExtractionReview,
+} from "../../supabase/functions/_shared/extractionReview";
+import {
   calculate,
   calculateMonthlyPlan,
   blankMonthlyBudget,
   editableElections,
+  employee401kDollars,
   hsaAllowance,
   validateElections,
   runCase,
   runOffer,
+  projectCalcVesting,
   type CalcResult,
   type Elections,
   type CustomElections,
@@ -51,9 +57,11 @@ export interface DecoderState {
   profile: Profile;
   /** The two stubs. null means the stub is empty. */
   offers: [Offer | null, Offer | null];
+  offerReviews: [ExtractionReview | null, ExtractionReview | null];
   electionsMode: PlanMode;
   planning: [OfferPlanning, OfferPlanning];
   periodMode: PeriodMode;
+  includeSigning: boolean;
   /** The sample last loaded from the picker; null after "Clear offers". Editing an offer keeps it. */
   sampleId: string | null;
 }
@@ -61,13 +69,20 @@ export interface DecoderState {
 export type DecoderAction =
   | { type: "loadSample"; sampleId: string }
   | { type: "setProfile"; patch: Partial<Profile> }
-  | { type: "setOffer"; slot: OfferSlot; offer: Offer | null }
+  | {
+      type: "setOffer";
+      slot: OfferSlot;
+      offer: Offer | null;
+      review?: ExtractionReview | undefined;
+    }
   | { type: "clearOffers" }
   | { type: "setElectionsMode"; mode: PlanMode }
   | { type: "setCustomElections"; slot: OfferSlot; patch: Partial<CustomElections> }
   | { type: "resetCustomElections"; slot: OfferSlot }
   | { type: "setMonthlyBudget"; slot: OfferSlot; patch: Partial<MonthlyBudget> }
-  | { type: "setPeriodMode"; mode: PeriodMode };
+  | { type: "setPeriodMode"; mode: PeriodMode }
+  | { type: "setIncludeSigning"; value: boolean }
+  | { type: "setBonusIncluded"; slot: OfferSlot; id: string; value: boolean };
 
 /** Profile used when nothing is loaded: the most common new-hire situation. */
 export const BLANK_PROFILE: Profile = {
@@ -93,6 +108,7 @@ function withSample(state: DecoderState, sample: SampleCase): DecoderState {
     ...state,
     profile: copy.profile,
     offers: [copy.offers[0] ?? null, copy.offers[1] ?? null],
+    offerReviews: [null, null],
     sampleId: sample.id,
     planning: [
       emptyPlanning(state.planning[0].revision + 1),
@@ -108,9 +124,11 @@ export function initialDecoderState(
   const base: DecoderState = {
     profile: { ...BLANK_PROFILE },
     offers: [null, null],
+    offerReviews: [null, null],
     electionsMode: "default",
     planning: [emptyPlanning(), emptyPlanning()],
     periodMode: "annual",
+    includeSigning: false,
     sampleId: null,
   };
   const sample = sampleId ? findSample(sampleId) : undefined;
@@ -123,16 +141,33 @@ function customPlanning(state: DecoderState): DecoderState["planning"] {
     const offer = state.offers[slot];
     if (p.custom || !offer) return p;
     try {
-      const result = runOffer(offer, state.profile);
+      const result = runOffer(offer, state.profile, { includeSigning: state.includeSigning });
       const preset = state.electionsMode === "default" ? result.default : result.recommended;
+      const custom = editableElections(offer, {
+        planId: preset.planId,
+        employeePct: preset.employeePct,
+        accountType: preset.accountType,
+        employeeHsa: preset.employeeHsa,
+        ...(offer.defaults || offer.bonuses
+          ? {
+              hsaActive: preset.hsaFundingUnknown
+                ? null
+                : state.electionsMode === "default"
+                  ? (offer.defaults?.hsaActive ?? null)
+                  : true,
+              defaultMode: false,
+            }
+          : {}),
+      });
+      const adjusted =
+        employee401kDollars(offer, custom.employeePct!) <
+        employee401kDollars(offer, preset.employeePct) - 0.01;
       return {
         ...p,
-        custom: editableElections(offer, {
-          planId: preset.planId,
-          employeePct: preset.employeePct,
-          accountType: preset.accountType,
-          employeeHsa: preset.employeeHsa,
-        }),
+        custom,
+        notice: adjusted
+          ? `My plan starts at ${custom.employeePct}% to fit the annual contribution limits and the entered payroll increment. Review this setting before using the plan.`
+          : p.notice,
       };
     } catch {
       return p;
@@ -173,6 +208,8 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
       const offers: DecoderState["offers"] = [...state.offers];
       const previous = offers[action.slot];
       offers[action.slot] = action.offer;
+      const offerReviews: DecoderState["offerReviews"] = [...state.offerReviews];
+      offerReviews[action.slot] = action.offer ? (action.review ?? null) : null;
       const p = state.planning[action.slot];
       const next =
         !action.offer || action.offer.id !== previous?.id
@@ -184,12 +221,13 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
               notice:
                 "Offer details changed. My plan has been reset to the suggested settings; your monthly expenses were kept.",
             };
-      return updatePlanning({ ...state, offers }, action.slot, next);
+      return updatePlanning({ ...state, offers, offerReviews }, action.slot, next);
     }
     case "clearOffers":
       return {
         ...state,
         offers: [null, null],
+        offerReviews: [null, null],
         sampleId: null,
         planning: [
           emptyPlanning(state.planning[0].revision + 1),
@@ -209,7 +247,14 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
       const custom = { ...p.custom, ...action.patch };
       const offer = state.offers[action.slot];
       if (offer && action.patch.planId !== undefined) {
-        const allowance = hsaAllowance(offer, state.profile, custom.planId);
+        if (offer.defaults)
+          custom.hsaActive = !!offer.healthPlans.find((p) => p.id === custom.planId)?.hsaEligible;
+        const allowance = hsaAllowance(
+          offer,
+          state.profile,
+          custom.planId,
+          custom.hsaActive ?? !offer.defaults,
+        );
         custom.employeeHsa = Math.min(custom.employeeHsa ?? 0, allowance);
       }
       return updatePlanning(base, action.slot, { ...p, custom, notice: null });
@@ -221,7 +266,8 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
         const p = state.planning[action.slot];
         const custom = editableElections(
           offer,
-          runOffer(offer, state.profile).recommendedElections,
+          runOffer(offer, state.profile, { includeSigning: state.includeSigning })
+            .recommendedElections,
         );
         const base = {
           ...state,
@@ -241,6 +287,20 @@ export function decoderReducer(state: DecoderState, action: DecoderAction): Deco
     case "setMonthlyBudget": {
       const p = state.planning[action.slot];
       return updatePlanning(state, action.slot, { ...p, budget: { ...p.budget, ...action.patch } });
+    }
+    case "setIncludeSigning":
+      return { ...state, includeSigning: action.value };
+    case "setBonusIncluded": {
+      const offer = state.offers[action.slot];
+      if (!offer?.bonuses) return state;
+      const offers: DecoderState["offers"] = [...state.offers];
+      offers[action.slot] = {
+        ...offer,
+        bonuses: offer.bonuses.map((b) =>
+          b.id === action.id ? { ...b, included: action.value } : b,
+        ),
+      };
+      return { ...state, offers };
     }
     case "setPeriodMode":
       return { ...state, periodMode: action.mode };
@@ -262,6 +322,8 @@ export interface StubView {
   divisor: number;
   /** The engine's message when it rejected the offer (it states the fix). */
   error: string | null;
+  review?: ExtractionReview | null;
+  limitations?: string[];
 }
 
 export interface DecoderView {
@@ -286,7 +348,10 @@ export function deriveView(state: DecoderState): DecoderView {
   let ranTogether = false;
   if (a && b) {
     try {
-      const r = runCase({ id: state.sampleId ?? "custom", profile, offers: [a, b] });
+      const r = runCase(
+        { id: state.sampleId ?? "custom", profile, offers: [a, b] },
+        { includeSigning: state.includeSigning },
+      );
       results[0] = r.offers[0] ?? null;
       results[1] = r.offers[1] ?? null;
       winners = { default: r.winnerBy_default, recommended: r.winnerBy_recommended };
@@ -300,7 +365,7 @@ export function deriveView(state: DecoderState): DecoderView {
       const o = offers[slot];
       if (!o) continue;
       try {
-        results[slot] = runOffer(o, profile);
+        results[slot] = runOffer(o, profile, { includeSigning: state.includeSigning });
       } catch (e) {
         errors[slot] = message(e);
       }
@@ -312,6 +377,8 @@ export function deriveView(state: DecoderState): DecoderView {
     const result = results[slot];
     const periods = offer && offer.payPeriods > 0 ? offer.payPeriods : 1;
     const planning = state.planning[slot];
+    const review = state.offerReviews[slot];
+    const limitations = review ? reviewLimitations(review) : [];
     const elections: CustomElections | null = !result
       ? null
       : electionsMode === "custom"
@@ -324,10 +391,13 @@ export function deriveView(state: DecoderState): DecoderView {
               employeePct: result.default.employeePct,
               accountType: result.default.accountType,
               employeeHsa: result.default.employeeHsa,
+              ...(offer?.defaults || offer?.bonuses
+                ? { hsaActive: offer.defaults ? offer.defaults.hsaActive : true, defaultMode: true }
+                : {}),
             };
     const electionErrors =
       offer && elections && electionsMode === "custom"
-        ? validateElections(offer, profile, elections)
+        ? validateElections(offer, profile, elections, { includeSigning: state.includeSigning })
         : {};
     let calc: CalcResult | null = null;
     let error = errors[slot];
@@ -337,11 +407,22 @@ export function deriveView(state: DecoderState): DecoderView {
       try {
         calc =
           electionsMode === "custom"
-            ? calculate(offer, profile, elections as Elections)
+            ? calculate(offer, profile, elections as Elections, {
+                includeSigning: state.includeSigning,
+              })
             : result[electionsMode];
       } catch (e) {
         error = message(e);
       }
+    }
+    if (review && (!review.confirmed || review.coverage !== profile.coverage)) {
+      error = "Review this offer's document terms for the selected coverage before calculating.";
+      calc = null;
+    }
+    if (result?.default.estimateIssues?.length) limitations.push(...result.default.estimateIssues);
+    if (calc?.estimateIssues) limitations.push(...calc.estimateIssues);
+    if (calc?.retirementFunding && offer) {
+      limitations.push(...calc.retirementFunding.issues, ...projectCalcVesting(offer, calc).issues);
     }
     return {
       slot,
@@ -353,11 +434,18 @@ export function deriveView(state: DecoderState): DecoderView {
       monthlyPlan: calc ? calculateMonthlyPlan(calc, planning.budget) : null,
       divisor: periodMode === "perPaycheck" ? periods : 1,
       error,
+      review,
+      limitations: [...new Set(limitations)],
     };
   };
   const stubs: DecoderView["stubs"] = [stub(0), stub(1)];
   const [first, second] = stubs;
+  const partial = stubs.some((s) => s.limitations?.length || (s.review && !s.review.confirmed));
   const activeWinnerSlot =
-    first.calc && second.calc ? (second.calc.bottomLine > first.calc.bottomLine ? 1 : 0) : null;
-  return { stubs, winners, activeWinnerSlot };
+    !partial && first.calc && second.calc
+      ? second.calc.bottomLine > first.calc.bottomLine
+        ? 1
+        : 0
+      : null;
+  return { stubs, winners: partial ? null : winners, activeWinnerSlot };
 }

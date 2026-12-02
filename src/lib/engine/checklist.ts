@@ -34,10 +34,21 @@ export function checklist(
   if (!profile.hasEmergencyFund) items.push("build-emergency-fund");
   if (r.planId !== d.planId) items.push("switch-health-plan");
   if (dominatedPlanIds(offer.healthPlans).includes(d.planId)) items.push("default-plan-dominated");
-  if (r.employeeHsa > 0) items.push("open-hsa");
+  if (
+    r.employeeHsa > 0 ||
+    (r.hsaActive &&
+      !d.hsaActive &&
+      (offer.healthPlans.find((p) => p.id === r.planId)?.employerHsa ?? 0) > 0)
+  )
+    items.push("open-hsa");
   items.push(r.accountType === "roth" ? "choose-roth" : "choose-traditional");
   items.push(lifeInsurance(offer, profile) ? "life-insurance" : "skip-extra-life-insurance");
   items.push("check-w4");
-  if (offer.retirement.vesting.type !== "immediate") items.push("note-vesting-date");
+  if (
+    offer.retirement.contributions
+      ? offer.retirement.contributions.some((c) => c.vesting?.type !== "immediate")
+      : offer.retirement.vesting.type !== "immediate"
+  )
+    items.push("note-vesting-date");
   return items;
 }

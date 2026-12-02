@@ -8,6 +8,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Amount, LineItem, Perforation, Stamp, StubShell } from "@/components/stub";
 import {
   fullMatchDollars,
+  LOCAL_TAX_BASES,
+  RETIREMENT_TAX_RATE,
   type CalcResult,
   type CoverageTier,
   type Offer,
@@ -24,10 +26,17 @@ import {
   stateTaxRowLabel,
   vestingNote,
 } from "./stubFormat";
+import { RewardsSummary } from "./RewardsSummary";
+import { WAIVED_PLAN_ID, UNKNOWN_PLAN_ID } from "@/lib/engine";
 import { LetterReader } from "./LetterReader";
-import type { LetterReview } from "./letterDraft";
+import { draftFromLetter, type LetterReview } from "./letterDraft";
 import { OfferEditor } from "./OfferEditor";
 import { blankDraft, draftFromOffer } from "./offerDraft";
+import { ExtractionReview } from "./ExtractionReview";
+import type { ExtractionReview as Review } from "../../../supabase/functions/_shared/extractionReview";
+import { fieldsFromReview } from "../../../supabase/functions/_shared/reviewProjection";
+import { validateExtractResult } from "@/lib/ai/validate";
+import { retirementRange } from "@/components/why/retirementFormat";
 
 interface Panel {
   /** The offer on the stub when the panel opened. */
@@ -40,7 +49,7 @@ interface Panel {
 }
 
 type NumericKey = {
-  [K in keyof CalcResult]: CalcResult[K] extends number ? K : never;
+  [K in keyof CalcResult]-?: NonNullable<CalcResult[K]> extends number ? K : never;
 }[keyof CalcResult];
 
 /** Part of a label that reflects an election: carbon when the recommendation changed it. */
@@ -83,19 +92,30 @@ function FilledStub({
   corrected: boolean;
 }) {
   const { offer, divisor } = view;
-  const d = result.default;
-  const r = corrected ? (view.calc ?? result.recommended) : result.recommended;
-  const now = view.calc ?? (corrected ? r : d);
+  const selectedD = result.default;
+  const selectedR = corrected ? (view.calc ?? result.recommended) : result.recommended;
+  const selectedNow = view.calc ?? (corrected ? selectedR : selectedD);
+  const d = divisor !== 1 ? (selectedD.regularPay ?? selectedD) : selectedD;
+  const r = divisor !== 1 ? (selectedR.regularPay ?? selectedR) : selectedR;
+  const now = divisor !== 1 ? (selectedNow.regularPay ?? selectedNow) : selectedNow;
   const perPaycheck = divisor !== 1;
 
-  const amount = (key: NumericKey, sign = 1) => (
-    <Amount
-      value={(sign * d[key]) / divisor}
-      next={(sign * r[key]) / divisor}
-      corrected={corrected}
-      cents={perPaycheck}
-    />
-  );
+  const amount = (key: NumericKey, sign = 1) =>
+    key === "employerMatch" &&
+    now.retirementFunding?.components.some((c) => c.kind === "match" && c.baseline === null) ? (
+      <span>Unknown</span>
+    ) : now.cashPayUnknown && key !== "grossPay" ? (
+      <span>Unknown</span>
+    ) : corrected && d.cashPayUnknown ? (
+      <Amount value={(sign * (r[key] ?? 0)) / divisor} cents={perPaycheck} />
+    ) : (
+      <Amount
+        value={(sign * (d[key] ?? 0)) / divisor}
+        next={(sign * (r[key] ?? 0)) / divisor}
+        corrected={corrected}
+        cents={perPaycheck}
+      />
+    );
   const changed = (key: keyof CalcResult) => corrected && d[key] !== r[key];
 
   const plan = offer.healthPlans.find((p) => p.id === now.planId);
@@ -110,10 +130,23 @@ function FilledStub({
     <>
       {perPaycheck && (
         <p className="m-0 mb-2 text-sm text-ink-soft">
-          Per paycheck, {offer.payPeriods} paychecks a year
+          {selectedNow.bonuses ? "Regular salary per paycheck" : "Per paycheck"}, {offer.payPeriods}{" "}
+          paychecks a year
         </p>
       )}
       <dl className="m-0">
+        {now.bonuses ? (
+          <>
+            <LineItem label="Base salary" amount={<Amount value={offer.salary / divisor} />} />
+            {now.bonuses.items.map((b) => (
+              <LineItem
+                key={b.id}
+                label={`${b.name}${b.atRisk ? " (at risk)" : ""}`}
+                amount={<Amount value={b.gross} />}
+              />
+            ))}
+          </>
+        ) : null}
         <LineItem label="Gross pay" amount={amount("grossPay")} />
         <LineItem
           label={
@@ -129,7 +162,15 @@ function FilledStub({
         <LineItem
           label={
             <>
-              Health plan: <Elected changed={changed("planId")}>{plan?.name ?? now.planId}</Elected>
+              Health plan:{" "}
+              <Elected changed={changed("planId")}>
+                {plan?.name ??
+                  (now.planId === WAIVED_PLAN_ID
+                    ? "Employer coverage waived"
+                    : now.planId === UNKNOWN_PLAN_ID
+                      ? "Default needs confirmation"
+                      : now.planId)}
+              </Elected>
             </>
           }
           amount={amount("healthPremium")}
@@ -149,6 +190,15 @@ function FilledStub({
           note={stateTaxNote(offer) ?? undefined}
         />
         <LineItem
+          label="County/city income tax"
+          amount={amount("localIncomeTax")}
+          note={
+            offer.localTax
+              ? `Manual ${Number((offer.localTax.rate * 100).toFixed(4))}% estimate on ${LOCAL_TAX_BASES.find((b) => b.value === offer.localTax!.basis)?.label.toLowerCase()}.`
+              : "Local tax not entered; this estimate uses $0. Add a rate in Edit offer if county/city tax applies."
+          }
+        />
+        <LineItem
           variant="total"
           rule="heavy"
           label="Net pay"
@@ -159,36 +209,73 @@ function FilledStub({
 
       <h3 className="mb-1 mt-6 text-base font-semibold">Employer adds (not in your pay)</h3>
       <dl className="m-0">
+        {now.retirementFunding &&
+        (d.retirementFunding!.fixed > 0 || r.retirementFunding!.fixed > 0) ? (
+          <LineItem
+            label="Fixed retirement contribution"
+            amount={
+              <Amount
+                value={d.retirementFunding!.fixed / divisor}
+                next={r.retirementFunding!.fixed / divisor}
+                corrected={corrected}
+                cents={perPaycheck}
+              />
+            }
+            note="Confirmed fixed employer funding; no employee contribution required. Check each component's vesting below."
+          />
+        ) : null}
         {showMatch && (
           <LineItem
             label="401(k) match"
             amount={amount("employerMatch")}
             stamp={matchUnclaimed ? <Stamp kind="match-not-claimed" /> : undefined}
-            note={vestingNote(offer.retirement.vesting)}
+            note={
+              now.retirementFunding
+                ? "Earned matching only. Check each contribution's vesting in the retirement details."
+                : vestingNote(offer.retirement.vesting)
+            }
           />
         )}
-        {showHsaDeposit && <LineItem label="HSA deposit" amount={amount("employerHsa")} />}
+        {showHsaDeposit && (
+          <LineItem
+            label="HSA deposit"
+            amount={now.hsaFundingUnknown ? <span>Unknown</span> : amount("employerHsa")}
+          />
+        )}
       </dl>
+      {now.retirementFunding?.components.some((c) => c.kind === "discretionary") ? (
+        <p className="text-sm">
+          Possible discretionary retirement funding:{" "}
+          {retirementRange(
+            now.retirementFunding.discretionaryMin,
+            now.retirementFunding.discretionaryMax,
+          )}{" "}
+          per year. At risk; excluded from baseline totals and the 15% target.
+        </p>
+      ) : null}
       <h3 className="mb-1 mt-6 text-base font-semibold">Cash plus savings</h3>
       <dl className="m-0">
         <LineItem
           rule="light"
           label="Savings in your name, after future tax"
           amount={amount("savingsAfterFutureTax")}
-          note="Your contributions plus the employer's; these are savings, not take-home cash. Traditional retirement dollars use an assumed 15% future tax rate."
+          note={`Your contributions plus the employer's; these are savings, not take-home cash. Traditional retirement dollars use an assumed ${Number(((now.assumedRetirementTaxRate ?? RETIREMENT_TAX_RATE) * 100).toFixed(2))}% future combined tax rate. Change it in the Roth comparison.`}
         />
-        <LineItem label="Expected medical bills" amount={amount("expectedOutOfPocket", -1)} />
+        <LineItem
+          label={now.planId === WAIVED_PLAN_ID ? "Expected health costs" : "Expected medical bills"}
+          amount={now.medicalCostUnknown ? <span>Unknown</span> : amount("expectedOutOfPocket", -1)}
+        />
         <LineItem
           variant="grand"
           rule="heavy"
           label={perPaycheck ? "Your bottom line per paycheck" : "Your yearly bottom line"}
-          amount={amount("bottomLine")}
+          amount={now.medicalCostUnknown ? <span>Incomplete</span> : amount("bottomLine")}
         />
       </dl>
       <p className="m-0 mt-3 text-sm text-ink-soft">
         Estimated bottom line = take-home cash + savings after assumed future tax − expected medical
-        bills. This includes savings and assumes you keep the full employer match; leaving before
-        vesting can reduce it.
+        bills. This includes savings and assumes you keep all baseline employer retirement funding;
+        leaving before vesting can reduce it.
         {perPaycheck
           ? " Medical costs and savings are averaged across paychecks; this total is not your paycheck deposit."
           : " This total is not cash available to spend."}
@@ -222,6 +309,7 @@ function EmptyStub({ perPaycheck }: { perPaycheck: boolean }) {
           <LineItem label="Social Security" amount={blank} />
           <LineItem label="Medicare" amount={blank} />
           <LineItem label="State income tax" amount={blank} />
+          <LineItem label="County/city income tax" amount={blank} />
           <LineItem variant="total" rule="heavy" label="Net pay" amount={blank} />
         </dl>
         <h3 className="mb-1 mt-6 text-base font-semibold">Employer adds (not in your pay)</h3>
@@ -257,7 +345,7 @@ export function OfferStub({
   /** Only used by the empty stub's bottom-line label; a filled stub reads its divisor. */
   perPaycheck?: boolean;
   coverage?: CoverageTier;
-  onSave: (offer: Offer) => void;
+  onSave: (offer: Offer, review?: Review) => void;
 }) {
   const headingId = `offer-stub-${view.slot + 1}`;
   const { offer, result, error } = view;
@@ -267,6 +355,17 @@ export function OfferStub({
   const open = panel !== null && panel.for === offer ? panel : null;
   const [savedOffer, setSavedOffer] = useState<Offer | null>(null);
   const justSaved = savedOffer !== null && savedOffer === offer;
+  const changedCoverageReview =
+    view.review && view.review.coverage !== coverage
+      ? { ...view.review, coverage, confirmed: false }
+      : null;
+  const changedFields = changedCoverageReview
+    ? validateExtractResult({ fields: fieldsFromReview(changedCoverageReview) })
+    : null;
+  const coverageDraft =
+    changedFields && changedCoverageReview
+      ? draftFromLetter(changedFields.fields, view.slot, changedCoverageReview)
+      : null;
   const buttons = { read: useRef<HTMLButtonElement>(null), edit: useRef<HTMLButtonElement>(null) };
   const returnFocus = useRef<"read" | "edit" | null>(null);
 
@@ -329,23 +428,61 @@ export function OfferStub({
         />
       ) : open ? (
         <OfferEditor
-          initial={open.review?.draft ?? (offer ? draftFromOffer(offer) : blankDraft(view.slot))}
+          key={coverage}
+          initial={{
+            ...(open.review?.draft ??
+              coverageDraft?.draft ??
+              (offer ? draftFromOffer(offer) : blankDraft(view.slot))),
+            ...(offer?.localTax
+              ? {
+                  localTaxPct: draftFromOffer(offer).localTaxPct!,
+                  localTaxBasis: offer.localTax.basis,
+                  localTaxExact: offer.localTax.rate,
+                }
+              : {}),
+          }}
           coverage={coverage}
-          marks={open.review?.marks}
-          onSave={(next) => {
-            onSave(next);
+          marks={open.review?.marks ?? coverageDraft?.marks}
+          extraction={open.review?.extraction ?? changedCoverageReview ?? view.review ?? undefined}
+          onSave={(next, review) => {
+            onSave(next, review);
             setSavedOffer(next);
             leave();
           }}
           onCancel={leave}
         />
       ) : offer && result && view.calc ? (
-        <FilledStub view={{ ...view, offer }} result={result} corrected={corrected} />
+        <>
+          {view.limitations?.length ? (
+            <div className="mb-4 border-l-2 border-correction pl-3 text-sm">
+              <p className="m-0 font-semibold">Partial estimate</p>
+              <p className="m-0 mt-1">
+                Some recorded benefits or conditions are outside these totals. Review the confirmed
+                terms below before comparing offers.
+              </p>
+              <ul className="mt-2 mb-0 space-y-1 pl-5">
+                {view.limitations.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <FilledStub view={{ ...view, offer }} result={result} corrected={corrected} />
+          {view.review ? (
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-semibold">
+                Review confirmed terms and estimate coverage
+              </summary>
+              <ExtractionReview review={view.review} readOnly />
+            </details>
+          ) : null}
+        </>
       ) : error ? (
         <p className="m-0 text-correction">{error}</p>
       ) : (
         <EmptyStub perPaycheck={perPaycheck} />
       )}
+      {!open && offer ? <RewardsSummary view={view} /> : null}
     </StubShell>
   );
 }
@@ -358,7 +495,8 @@ export function OfferStubs() {
   const { state, view, dispatch } = useDecoder();
   const corrected = state.electionsMode !== "default";
   const perPaycheck = state.periodMode === "perPaycheck";
-  const save = (slot: 0 | 1) => (offer: Offer) => dispatch({ type: "setOffer", slot, offer });
+  const save = (slot: 0 | 1) => (offer: Offer, review?: Review) =>
+    dispatch({ type: "setOffer", slot, offer, review });
   return (
     <div className="mt-8 flex flex-col items-stretch lg:flex-row" data-testid="offer-stubs">
       <OfferStub

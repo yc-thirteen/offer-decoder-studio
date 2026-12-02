@@ -10,7 +10,8 @@ export function groupDigits(n: number): string {
 export function parseDollars(text: string): number | null {
   const cleaned = text.replace(/[$,\s]/g, "");
   if (!/^\d+(\.\d{0,2})?$/.test(cleaned)) return null;
-  return Math.round(Number(cleaned));
+  const n = Math.round(Number(cleaned));
+  return Number.isSafeInteger(n) ? n : null;
 }
 
 export function parseAge(text: string): number | null {

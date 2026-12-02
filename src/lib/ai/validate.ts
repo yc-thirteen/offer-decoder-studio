@@ -7,6 +7,8 @@
  */
 import { STATE_CODES, type HealthPlan, type MatchTier, type Vesting } from "@/lib/engine";
 import { MISSING_NOTES } from "./letterParser";
+import { validateReview } from "../../../supabase/functions/_shared/extractionReview";
+import { fieldsFromReview } from "../../../supabase/functions/_shared/reviewProjection";
 import {
   EXTRACT_FIELD_KEYS,
   type ExtractFieldKey,
@@ -132,7 +134,14 @@ export function validateExtractResult(body: unknown): ExtractResult | null {
   ) {
     fields.defaultPlanId = { source: "missing", value: null, note: MISSING_NOTES.defaultPlanId };
   }
-  return { fields: fields as ExtractedFields };
+  const rawReview = (body as Record<string, unknown>)["review"];
+  const review = rawReview === undefined ? undefined : validateReview(rawReview);
+  if (review === null) return null;
+  if (review && !review.legacy) {
+    const projected = validateExtractResult({ fields: fieldsFromReview(review) });
+    return projected ? { fields: projected.fields, review } : null;
+  }
+  return { fields: fields as ExtractedFields, ...(review ? { review } : {}) };
 }
 
 /** The explain result, or null when the body has no non-empty summary string. */

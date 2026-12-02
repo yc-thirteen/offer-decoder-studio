@@ -8,7 +8,7 @@
  * other special rules come from its footnotes, cited by letter beside each state. Not from
  * the course lectures, except Illinois (Lecture 4B).
  *
- * What is left out is listed on the Method page (STATE_TAX_LEFT_OUT): local income taxes,
+ * What is left out is listed on the Method page (STATE_TAX_LEFT_OUT): automatic local taxes,
  * dependents, recapture, a few high-income phase-outs, and payroll taxes like California SDI.
  */
 import type { FilingStatus, StateCode } from "./types";
@@ -1249,15 +1249,34 @@ export function bracketTax(taxable: number, brackets: readonly StateBracket[]): 
  * deduction and exemption after their phase-outs, walk the brackets, then take off the
  * exemption credit. Never below zero.
  */
+export function stateTaxableIncome(
+  state: TaxedState,
+  status: FilingStatus,
+  income: number,
+): number {
+  const rule = STATE_TAX[state];
+  const s = rule[status];
+  const income0 = Math.max(0, income);
+  const sd = phasedAmount(
+    s.standardDeduction,
+    income0,
+    rule.phaseOuts?.standardDeduction?.[status],
+  );
+  const pe = phasedAmount(
+    s.personalExemption,
+    income0,
+    rule.phaseOuts?.personalExemption?.[status],
+  );
+  return Math.max(0, income0 - sd - pe);
+}
+
 export function stateTaxOnIncome(state: TaxedState, status: FilingStatus, income: number): number {
   const rule = STATE_TAX[state];
   const s = rule[status];
   const p = rule.phaseOuts;
   const income0 = Math.max(0, income);
-  const sd = phasedAmount(s.standardDeduction, income0, p?.standardDeduction?.[status]);
-  const pe = phasedAmount(s.personalExemption, income0, p?.personalExemption?.[status]);
   const credit = phasedAmount(s.exemptionCredit, income0, p?.exemptionCredit?.[status]);
-  const taxable = Math.max(0, income0 - sd - pe);
+  const taxable = stateTaxableIncome(state, status, income0);
   const brackets =
     rule.lowIncome && taxable <= rule.lowIncome.upTo ? rule.lowIncome.brackets : s.brackets;
   let tax = Math.max(0, bracketTax(taxable, brackets) - credit);

@@ -45,11 +45,11 @@ describe("healthChartData", () => {
   it("states the chicago-vs-austin conclusions", () => {
     expect(dataFor("chicago-vs-austin", 0).sentence).toBe(
       "Choose HSA Plan 3000: at your expected $2,000 of medical spending it costs $1,600 a year, " +
-        "$1,600 less than the default PPO 500, which costs more at every level of spending.",
+        "$1,600 less than the default PPO 500; HSA Plan 3000 is never more expensive than the default PPO 500 and is cheaper at some spending levels.",
     );
     expect(dataFor("chicago-vs-austin", 1).sentence).toBe(
       "Lakeshore Systems offers one plan, PPO 1000: at your expected $2,000 of medical spending " +
-        "it costs $3,000 a year, and never more than $5,800.",
+        "it costs $3,000 a year, with a modeled maximum of $5,800.",
     );
   });
 

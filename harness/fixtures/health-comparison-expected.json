@@ -1,0 +1,3259 @@
+{
+  "cases": [
+    {
+      "id": "two-crossings",
+      "plans": [
+        {
+          "id": "hdhp",
+          "name": "hdhp",
+          "premium": 500,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 500
+        },
+        {
+          "id": "ppo",
+          "name": "ppo",
+          "premium": 2000,
+          "deductible": 500,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 3000.0,
+            "planIds": [
+              "hdhp"
+            ]
+          },
+          {
+            "from": 3000.0,
+            "to": 18000.0,
+            "planIds": [
+              "ppo"
+            ]
+          },
+          {
+            "from": 18000.0,
+            "to": null,
+            "planIds": [
+              "hdhp"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 3000.0,
+            "planIds": [
+              "hdhp",
+              "ppo"
+            ]
+          },
+          {
+            "spend": 18000.0,
+            "planIds": [
+              "hdhp",
+              "ppo"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        6000,
+        8000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            2000.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            500.0,
+            2500.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            2000.0,
+            2800.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            6000.0,
+            6400.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6000.0,
+            8000.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expensive-crossings-hidden-by-third",
+      "plans": [
+        {
+          "id": "hdhp",
+          "name": "hdhp",
+          "premium": 500,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 500
+        },
+        {
+          "id": "ppo",
+          "name": "ppo",
+          "premium": 2000,
+          "deductible": 500,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "third",
+          "name": "third",
+          "premium": 0,
+          "deductible": 0,
+          "coinsurance": 0,
+          "oopMax": 2000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "third"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 0.0,
+            "planIds": [
+              "hdhp",
+              "third"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        6000,
+        8000,
+        0
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            2000.0,
+            0.0
+          ],
+          "planIds": [
+            "hdhp",
+            "third"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            500.0,
+            2500.0,
+            0.0
+          ],
+          "planIds": [
+            "third"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            2000.0,
+            2800.0,
+            0.0
+          ],
+          "planIds": [
+            "third"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            6000.0,
+            6400.0,
+            0.0
+          ],
+          "planIds": [
+            "third"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6000.0,
+            8000.0,
+            0.0
+          ],
+          "planIds": [
+            "third"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identical",
+      "plans": [
+        {
+          "id": "hdhp",
+          "name": "hdhp",
+          "premium": 500,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 500
+        },
+        {
+          "id": "duplicate",
+          "name": "hdhp",
+          "premium": 500,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 500
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "hdhp",
+              "duplicate"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        6000,
+        6000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            0.0
+          ],
+          "planIds": [
+            "hdhp",
+            "duplicate"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            500.0,
+            500.0
+          ],
+          "planIds": [
+            "hdhp",
+            "duplicate"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            2000.0,
+            2000.0
+          ],
+          "planIds": [
+            "hdhp",
+            "duplicate"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            6000.0,
+            6000.0
+          ],
+          "planIds": [
+            "hdhp",
+            "duplicate"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6000.0,
+            6000.0
+          ],
+          "planIds": [
+            "hdhp",
+            "duplicate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single",
+      "plans": [
+        {
+          "id": "hdhp",
+          "name": "hdhp",
+          "premium": 500,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 500
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "hdhp"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        6000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            500.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            2000.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            6000.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6000.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "plans": [],
+      "expected": {
+        "ranges": [],
+        "ties": []
+      },
+      "worstCosts": [],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [],
+          "planIds": []
+        },
+        {
+          "spend": 500,
+          "costs": [],
+          "planIds": []
+        },
+        {
+          "spend": 2000,
+          "costs": [],
+          "planIds": []
+        },
+        {
+          "spend": 20000,
+          "costs": [],
+          "planIds": []
+        },
+        {
+          "spend": 100000,
+          "costs": [],
+          "planIds": []
+        }
+      ]
+    },
+    {
+      "id": "dominated-with-low-spending-tie",
+      "plans": [
+        {
+          "id": "first",
+          "name": "first",
+          "premium": 500,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 3000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "second",
+          "name": "second",
+          "premium": 500,
+          "deductible": 2000,
+          "coinsurance": 0.2,
+          "oopMax": 4000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 1000.0,
+            "planIds": [
+              "first",
+              "second"
+            ]
+          },
+          {
+            "from": 1000.0,
+            "to": null,
+            "planIds": [
+              "first"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        3500,
+        4500
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            500.0,
+            500.0
+          ],
+          "planIds": [
+            "first",
+            "second"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            1000.0,
+            1000.0
+          ],
+          "planIds": [
+            "first",
+            "second"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            1700.0,
+            2500.0
+          ],
+          "planIds": [
+            "first"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            3500.0,
+            4500.0
+          ],
+          "planIds": [
+            "first"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            3500.0,
+            4500.0
+          ],
+          "planIds": [
+            "first"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "point-tie-at-zero",
+      "plans": [
+        {
+          "id": "a",
+          "name": "a",
+          "premium": 0,
+          "deductible": 0,
+          "coinsurance": 0.1,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "b",
+          "name": "b",
+          "premium": 0,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 60000.0,
+            "planIds": [
+              "a"
+            ]
+          },
+          {
+            "from": 60000.0,
+            "to": null,
+            "planIds": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 0.0,
+            "planIds": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        6000,
+        6000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            0.0
+          ],
+          "planIds": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            50.0,
+            500.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            200.0,
+            1200.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            2000.0,
+            4800.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6000.0,
+            6000.0
+          ],
+          "planIds": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-coinsurance-unreachable-cap",
+      "plans": [
+        {
+          "id": "zero",
+          "name": "zero",
+          "premium": 100,
+          "deductible": 500,
+          "coinsurance": 0,
+          "oopMax": 9000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "other",
+          "name": "other",
+          "premium": 500,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 2000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "zero"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        600,
+        2500
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            100.0,
+            500.0
+          ],
+          "planIds": [
+            "zero"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            600.0,
+            1000.0
+          ],
+          "planIds": [
+            "zero"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            600.0,
+            1700.0
+          ],
+          "planIds": [
+            "zero"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            600.0,
+            2500.0
+          ],
+          "planIds": [
+            "zero"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            600.0,
+            2500.0
+          ],
+          "planIds": [
+            "zero"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-deductible-and-cap",
+      "plans": [
+        {
+          "id": "free",
+          "name": "free",
+          "premium": 0,
+          "deductible": 0,
+          "coinsurance": 0,
+          "oopMax": 0,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "b",
+          "name": "b",
+          "premium": 1,
+          "deductible": 2000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "free"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        0,
+        6001
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            1.0
+          ],
+          "planIds": [
+            "free"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            0.0,
+            501.0
+          ],
+          "planIds": [
+            "free"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            0.0,
+            2001.0
+          ],
+          "planIds": [
+            "free"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            0.0,
+            5601.0
+          ],
+          "planIds": [
+            "free"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            0.0,
+            6001.0
+          ],
+          "planIds": [
+            "free"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-deductible-positive-coinsurance",
+      "plans": [
+        {
+          "id": "a",
+          "name": "a",
+          "premium": 300,
+          "deductible": 0,
+          "coinsurance": 0.1,
+          "oopMax": 2000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "hdhp",
+          "name": "hdhp",
+          "premium": 500,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 500
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 333.3333333333333,
+            "planIds": [
+              "hdhp"
+            ]
+          },
+          {
+            "from": 333.3333333333333,
+            "to": null,
+            "planIds": [
+              "a"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 333.3333333333333,
+            "planIds": [
+              "a",
+              "hdhp"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        2300,
+        6000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            300.0,
+            0.0
+          ],
+          "planIds": [
+            "hdhp"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            350.0,
+            500.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            500.0,
+            2000.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            2300.0,
+            6000.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            2300.0,
+            6000.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative-cost-with-hsa",
+      "plans": [
+        {
+          "id": "hsa",
+          "name": "hsa",
+          "premium": 0,
+          "deductible": 2000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "ppo",
+          "name": "ppo",
+          "premium": 2000,
+          "deductible": 500,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "hsa"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        4500,
+        8000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            -1500.0,
+            2000.0
+          ],
+          "planIds": [
+            "hsa"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            -1000.0,
+            2500.0
+          ],
+          "planIds": [
+            "hsa"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            500.0,
+            2800.0
+          ],
+          "planIds": [
+            "hsa"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            4100.0,
+            6400.0
+          ],
+          "planIds": [
+            "hsa"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            4500.0,
+            8000.0
+          ],
+          "planIds": [
+            "hsa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "non-hsa-deposit-ignored",
+      "plans": [
+        {
+          "id": "not-hsa",
+          "name": "not-hsa",
+          "premium": 0,
+          "deductible": 2000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 9000
+        },
+        {
+          "id": "ppo",
+          "name": "ppo",
+          "premium": 2000,
+          "deductible": 500,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "not-hsa"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        6000,
+        8000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            2000.0
+          ],
+          "planIds": [
+            "not-hsa"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            500.0,
+            2500.0
+          ],
+          "planIds": [
+            "not-hsa"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            2000.0,
+            2800.0
+          ],
+          "planIds": [
+            "not-hsa"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            5600.0,
+            6400.0
+          ],
+          "planIds": [
+            "not-hsa"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6000.0,
+            8000.0
+          ],
+          "planIds": [
+            "not-hsa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three-way-tie",
+      "plans": [
+        {
+          "id": "a",
+          "name": "a",
+          "premium": 0,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "b",
+          "name": "b",
+          "premium": 0,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "c",
+          "name": "c",
+          "premium": 0,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        6000,
+        6000,
+        6000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "planIds": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            500.0,
+            500.0,
+            500.0
+          ],
+          "planIds": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            1200.0,
+            1200.0,
+            1200.0
+          ],
+          "planIds": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            4800.0,
+            4800.0,
+            4800.0
+          ],
+          "planIds": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6000.0,
+            6000.0,
+            6000.0
+          ],
+          "planIds": [
+            "a",
+            "b",
+            "c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fractional-boundary",
+      "plans": [
+        {
+          "id": "a",
+          "name": "a",
+          "premium": 801,
+          "deductible": 2800,
+          "coinsurance": 0.17,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "b",
+          "name": "b",
+          "premium": 1799,
+          "deductible": 600,
+          "coinsurance": 0.09,
+          "oopMax": 3500,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 1696.7032967032967,
+            "planIds": [
+              "a"
+            ]
+          },
+          {
+            "from": 1696.7032967032967,
+            "to": null,
+            "planIds": [
+              "b"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 1696.7032967032967,
+            "planIds": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        6801,
+        5299
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            801.0,
+            1799.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            1301.0,
+            2299.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            2801.0,
+            2525.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            6525.0,
+            4145.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            6801.0,
+            5299.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "point-touch-at-kink",
+      "plans": [
+        {
+          "id": "a",
+          "name": "a",
+          "premium": 800,
+          "deductible": 0,
+          "coinsurance": 0.2,
+          "oopMax": 10000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "b",
+          "name": "b",
+          "premium": 0,
+          "deductible": 1000,
+          "coinsurance": 0.1,
+          "oopMax": 10000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "b"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 1000.0,
+            "planIds": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        10800,
+        10000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            800.0,
+            0.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            900.0,
+            500.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            1200.0,
+            1100.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            4800.0,
+            2900.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            10800.0,
+            10000.0
+          ],
+          "planIds": [
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nearby-boundaries",
+      "plans": [
+        {
+          "id": "a",
+          "name": "a",
+          "premium": 0,
+          "deductible": 1000,
+          "coinsurance": 0,
+          "oopMax": 2000,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "b",
+          "name": "b",
+          "premium": 1,
+          "deductible": 0,
+          "coinsurance": 0.999,
+          "oopMax": 998.99,
+          "hsaEligible": false,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 999.99,
+            "planIds": [
+              "a"
+            ]
+          },
+          {
+            "from": 999.99,
+            "to": null,
+            "planIds": [
+              "b"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 999.99,
+            "planIds": [
+              "a",
+              "b"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        1000,
+        999.99
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            0.0,
+            1.0
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            500.0,
+            500.5
+          ],
+          "planIds": [
+            "a"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            1000.0,
+            999.99
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            1000.0,
+            999.99
+          ],
+          "planIds": [
+            "b"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            1000.0,
+            999.99
+          ],
+          "planIds": [
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-1",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 2200,
+          "deductible": 1000,
+          "coinsurance": 1,
+          "oopMax": 7000,
+          "hsaEligible": true,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 1000,
+          "deductible": 1000,
+          "coinsurance": 1,
+          "oopMax": 1000,
+          "hsaEligible": false,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 500,
+          "deductible": 1000,
+          "coinsurance": 1,
+          "oopMax": 2000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "plan-3"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        8400,
+        2000,
+        1000
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            1400.0,
+            1000.0,
+            -1000.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            1900.0,
+            1500.0,
+            -500.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            3400.0,
+            2000.0,
+            1000.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            8400.0,
+            2000.0,
+            1000.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            8400.0,
+            2000.0,
+            1000.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-2",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 1300,
+          "deductible": 5000,
+          "coinsurance": 0.35,
+          "oopMax": 11000,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 2800,
+          "deductible": 5000,
+          "coinsurance": 0.35,
+          "oopMax": 8000,
+          "hsaEligible": false,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 4900,
+          "deductible": 1000,
+          "coinsurance": 0.15,
+          "oopMax": 4000,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 400,
+          "deductible": 0,
+          "coinsurance": 0.1,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 300
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "plan-4"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        12000,
+        10800,
+        8600,
+        6400
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            1000.0,
+            2800.0,
+            4600.0,
+            400.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            1500.0,
+            3300.0,
+            5100.0,
+            450.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            3000.0,
+            4800.0,
+            5750.0,
+            600.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            11250.0,
+            10800.0,
+            8450.0,
+            2400.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            12000.0,
+            10800.0,
+            8600.0,
+            6400.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-3",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 3800,
+          "deductible": 300,
+          "coinsurance": 0.5,
+          "oopMax": 3300,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 400,
+          "deductible": 5000,
+          "coinsurance": 0,
+          "oopMax": 11000,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 1500,
+          "deductible": 1000,
+          "coinsurance": 0,
+          "oopMax": 7000,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 100,
+          "deductible": 300,
+          "coinsurance": 1,
+          "oopMax": 300,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-5",
+          "name": "plan-5",
+          "premium": 3200,
+          "deductible": 0,
+          "coinsurance": 0.5,
+          "oopMax": 1000,
+          "hsaEligible": true,
+          "employerHsa": 300
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "plan-4"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        5600,
+        5400,
+        2200,
+        400,
+        3900
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            2300.0,
+            400.0,
+            1200.0,
+            100.0,
+            2900.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            2700.0,
+            900.0,
+            1700.0,
+            400.0,
+            3150.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            3450.0,
+            2400.0,
+            2200.0,
+            400.0,
+            3900.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            5600.0,
+            5400.0,
+            2200.0,
+            400.0,
+            3900.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            5600.0,
+            5400.0,
+            2200.0,
+            400.0,
+            3900.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-4",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 2900,
+          "deductible": 2500,
+          "coinsurance": 0.15,
+          "oopMax": 3500,
+          "hsaEligible": true,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 100,
+          "deductible": 300,
+          "coinsurance": 1,
+          "oopMax": 3300,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 1900,
+          "deductible": 300,
+          "coinsurance": 0.2,
+          "oopMax": 6300,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 3200,
+          "deductible": 1000,
+          "coinsurance": 0,
+          "oopMax": 4000,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-5",
+          "name": "plan-5",
+          "premium": 200,
+          "deductible": 0,
+          "coinsurance": 0,
+          "oopMax": 0,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-6",
+          "name": "plan-6",
+          "premium": 100,
+          "deductible": 5000,
+          "coinsurance": 0,
+          "oopMax": 11000,
+          "hsaEligible": false,
+          "employerHsa": 800
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "plan-5"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        5600,
+        3400,
+        7900,
+        4200,
+        -100,
+        5100
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            2100.0,
+            100.0,
+            1600.0,
+            3200.0,
+            -100.0,
+            100.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            2600.0,
+            600.0,
+            1940.0,
+            3700.0,
+            -100.0,
+            600.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            4100.0,
+            2100.0,
+            2240.0,
+            4200.0,
+            -100.0,
+            2100.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            5600.0,
+            3400.0,
+            5840.0,
+            4200.0,
+            -100.0,
+            5100.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            5600.0,
+            3400.0,
+            7900.0,
+            4200.0,
+            -100.0,
+            5100.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-5",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 1400,
+          "deductible": 5000,
+          "coinsurance": 0,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 1500,
+          "deductible": 1000,
+          "coinsurance": 0.5,
+          "oopMax": 1000,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 3900,
+          "deductible": 2500,
+          "coinsurance": 0.5,
+          "oopMax": 5500,
+          "hsaEligible": true,
+          "employerHsa": 800
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 2600.0,
+            "planIds": [
+              "plan-1"
+            ]
+          },
+          {
+            "from": 2600.0,
+            "to": null,
+            "planIds": [
+              "plan-2"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 2600.0,
+            "planIds": [
+              "plan-1",
+              "plan-2"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        4900,
+        2500,
+        8600
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            -100.0,
+            1500.0,
+            3100.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            400.0,
+            2000.0,
+            3600.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            1900.0,
+            2500.0,
+            5100.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            4900.0,
+            2500.0,
+            8600.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            4900.0,
+            2500.0,
+            8600.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-6",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 4800,
+          "deductible": 1000,
+          "coinsurance": 1,
+          "oopMax": 7000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 1500,
+          "deductible": 1000,
+          "coinsurance": 0.15,
+          "oopMax": 2000,
+          "hsaEligible": false,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 2200,
+          "deductible": 5000,
+          "coinsurance": 0.5,
+          "oopMax": 5000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 3600,
+          "deductible": 0,
+          "coinsurance": 0.15,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 800
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 1941.1764705882354,
+            "planIds": [
+              "plan-3"
+            ]
+          },
+          {
+            "from": 1941.1764705882354,
+            "to": null,
+            "planIds": [
+              "plan-2"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 1941.1764705882354,
+            "planIds": [
+              "plan-2",
+              "plan-3"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        10300,
+        3500,
+        5700,
+        9600
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            3300.0,
+            1500.0,
+            700.0,
+            3600.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            3800.0,
+            2000.0,
+            1200.0,
+            3675.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            5300.0,
+            2650.0,
+            2700.0,
+            3900.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            10300.0,
+            3500.0,
+            5700.0,
+            6600.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            10300.0,
+            3500.0,
+            5700.0,
+            9600.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-7",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 500,
+          "deductible": 1000,
+          "coinsurance": 0,
+          "oopMax": 2000,
+          "hsaEligible": true,
+          "employerHsa": 0
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 3300,
+          "deductible": 5000,
+          "coinsurance": 0.35,
+          "oopMax": 11000,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 1100,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 1800,
+          "deductible": 2500,
+          "coinsurance": 0.35,
+          "oopMax": 3500,
+          "hsaEligible": false,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-5",
+          "name": "plan-5",
+          "premium": 2000,
+          "deductible": 5000,
+          "coinsurance": 0,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 800
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 1900.0,
+            "planIds": [
+              "plan-3"
+            ]
+          },
+          {
+            "from": 1900.0,
+            "to": null,
+            "planIds": [
+              "plan-1"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 1900.0,
+            "planIds": [
+              "plan-1",
+              "plan-3"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        1500,
+        14300,
+        5600,
+        5300,
+        6200
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            500.0,
+            3300.0,
+            -400.0,
+            1800.0,
+            1200.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            1000.0,
+            3800.0,
+            100.0,
+            2300.0,
+            1700.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            1500.0,
+            5300.0,
+            1600.0,
+            3800.0,
+            3200.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            1500.0,
+            13550.0,
+            5600.0,
+            5300.0,
+            6200.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            1500.0,
+            14300.0,
+            5600.0,
+            5300.0,
+            6200.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-8",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 1000,
+          "deductible": 300,
+          "coinsurance": 0.2,
+          "oopMax": 1300,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 3300,
+          "deductible": 2500,
+          "coinsurance": 0.15,
+          "oopMax": 5500,
+          "hsaEligible": false,
+          "employerHsa": 0
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 1100,
+          "deductible": 0,
+          "coinsurance": 1,
+          "oopMax": 1000,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 1800,
+          "deductible": 1000,
+          "coinsurance": 0,
+          "oopMax": 7000,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-5",
+          "name": "plan-5",
+          "premium": 200,
+          "deductible": 300,
+          "coinsurance": 0.15,
+          "oopMax": 6300,
+          "hsaEligible": true,
+          "employerHsa": 0
+        },
+        {
+          "id": "plan-6",
+          "name": "plan-6",
+          "premium": 1500,
+          "deductible": 5000,
+          "coinsurance": 0,
+          "oopMax": 8000,
+          "hsaEligible": false,
+          "employerHsa": 300
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 8966.666666666666,
+            "planIds": [
+              "plan-5"
+            ]
+          },
+          {
+            "from": 8966.666666666666,
+            "to": null,
+            "planIds": [
+              "plan-3"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 8966.666666666666,
+            "planIds": [
+              "plan-3",
+              "plan-5"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        2000,
+        8800,
+        1800,
+        2800,
+        6500,
+        6500
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            700.0,
+            3300.0,
+            800.0,
+            1800.0,
+            200.0,
+            1500.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            1040.0,
+            3800.0,
+            1300.0,
+            2300.0,
+            530.0,
+            2000.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            1340.0,
+            5300.0,
+            1800.0,
+            2800.0,
+            755.0,
+            3500.0
+          ],
+          "planIds": [
+            "plan-5"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            2000.0,
+            8425.0,
+            1800.0,
+            2800.0,
+            3455.0,
+            6500.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            2000.0,
+            8800.0,
+            1800.0,
+            2800.0,
+            6500.0,
+            6500.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-9",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 2300,
+          "deductible": 5000,
+          "coinsurance": 0.5,
+          "oopMax": 6000,
+          "hsaEligible": true,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 4100,
+          "deductible": 300,
+          "coinsurance": 0.2,
+          "oopMax": 300,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 2400,
+          "deductible": 5000,
+          "coinsurance": 0.5,
+          "oopMax": 11000,
+          "hsaEligible": true,
+          "employerHsa": 0
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": 2900.0,
+            "planIds": [
+              "plan-1"
+            ]
+          },
+          {
+            "from": 2900.0,
+            "to": null,
+            "planIds": [
+              "plan-2"
+            ]
+          }
+        ],
+        "ties": [
+          {
+            "spend": 2900.0,
+            "planIds": [
+              "plan-1",
+              "plan-2"
+            ]
+          }
+        ]
+      },
+      "worstCosts": [
+        7500,
+        4400,
+        13400
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            1500.0,
+            4100.0,
+            2400.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            2000.0,
+            4400.0,
+            2900.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            3500.0,
+            4400.0,
+            4400.0
+          ],
+          "planIds": [
+            "plan-1"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            7500.0,
+            4400.0,
+            13400.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            7500.0,
+            4400.0,
+            13400.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-10",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 3900,
+          "deductible": 5000,
+          "coinsurance": 0.2,
+          "oopMax": 5000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 800,
+          "deductible": 2500,
+          "coinsurance": 0.2,
+          "oopMax": 3500,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 3700,
+          "deductible": 0,
+          "coinsurance": 0.35,
+          "oopMax": 1000,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 3700,
+          "deductible": 0,
+          "coinsurance": 0.35,
+          "oopMax": 6000,
+          "hsaEligible": false,
+          "employerHsa": 300
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "plan-2"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        7400,
+        4300,
+        4400,
+        9700
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            2400.0,
+            800.0,
+            3400.0,
+            3700.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            2900.0,
+            1300.0,
+            3575.0,
+            3875.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            4400.0,
+            2800.0,
+            4100.0,
+            4400.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            7400.0,
+            4300.0,
+            4400.0,
+            9700.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            7400.0,
+            4300.0,
+            4400.0,
+            9700.0
+          ],
+          "planIds": [
+            "plan-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-11",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 2700,
+          "deductible": 5000,
+          "coinsurance": 0.15,
+          "oopMax": 11000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 2700,
+          "deductible": 0,
+          "coinsurance": 0.35,
+          "oopMax": 3000,
+          "hsaEligible": false,
+          "employerHsa": 800
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 1900,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 1000,
+          "hsaEligible": true,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 1000,
+          "deductible": 2500,
+          "coinsurance": 0,
+          "oopMax": 2500,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-5",
+          "name": "plan-5",
+          "premium": 2900,
+          "deductible": 2500,
+          "coinsurance": 0,
+          "oopMax": 5500,
+          "hsaEligible": true,
+          "employerHsa": 300
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "plan-3"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        12200,
+        5700,
+        1400,
+        3500,
+        5100
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            1200.0,
+            2700.0,
+            400.0,
+            1000.0,
+            2600.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            1700.0,
+            2875.0,
+            900.0,
+            1500.0,
+            3100.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            3200.0,
+            3400.0,
+            1400.0,
+            3000.0,
+            4600.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            8450.0,
+            5700.0,
+            1400.0,
+            3500.0,
+            5100.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            12200.0,
+            5700.0,
+            1400.0,
+            3500.0,
+            5100.0
+          ],
+          "planIds": [
+            "plan-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varied-12",
+      "plans": [
+        {
+          "id": "plan-1",
+          "name": "plan-1",
+          "premium": 4800,
+          "deductible": 2500,
+          "coinsurance": 0.5,
+          "oopMax": 8500,
+          "hsaEligible": true,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-2",
+          "name": "plan-2",
+          "premium": 2800,
+          "deductible": 0,
+          "coinsurance": 0.1,
+          "oopMax": 3000,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        },
+        {
+          "id": "plan-3",
+          "name": "plan-3",
+          "premium": 4700,
+          "deductible": 300,
+          "coinsurance": 0.5,
+          "oopMax": 3300,
+          "hsaEligible": true,
+          "employerHsa": 0
+        },
+        {
+          "id": "plan-4",
+          "name": "plan-4",
+          "premium": 500,
+          "deductible": 1000,
+          "coinsurance": 0.2,
+          "oopMax": 2000,
+          "hsaEligible": false,
+          "employerHsa": 300
+        },
+        {
+          "id": "plan-5",
+          "name": "plan-5",
+          "premium": 1800,
+          "deductible": 300,
+          "coinsurance": 0.15,
+          "oopMax": 1300,
+          "hsaEligible": true,
+          "employerHsa": 0
+        },
+        {
+          "id": "plan-6",
+          "name": "plan-6",
+          "premium": 4600,
+          "deductible": 5000,
+          "coinsurance": 0.15,
+          "oopMax": 8000,
+          "hsaEligible": false,
+          "employerHsa": 1500
+        }
+      ],
+      "expected": {
+        "ranges": [
+          {
+            "from": 0.0,
+            "to": null,
+            "planIds": [
+              "plan-4"
+            ]
+          }
+        ],
+        "ties": []
+      },
+      "worstCosts": [
+        13000,
+        5800,
+        8000,
+        2500,
+        3100,
+        12600
+      ],
+      "scenarios": [
+        {
+          "spend": 0,
+          "costs": [
+            4500.0,
+            2800.0,
+            4700.0,
+            500.0,
+            1800.0,
+            4600.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 500,
+          "costs": [
+            5000.0,
+            2850.0,
+            5100.0,
+            1000.0,
+            2130.0,
+            5100.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 2000,
+          "costs": [
+            6500.0,
+            3000.0,
+            5850.0,
+            1700.0,
+            2355.0,
+            6600.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 20000,
+          "costs": [
+            13000.0,
+            4800.0,
+            8000.0,
+            2500.0,
+            3100.0,
+            11850.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        },
+        {
+          "spend": 100000,
+          "costs": [
+            13000.0,
+            5800.0,
+            8000.0,
+            2500.0,
+            3100.0,
+            12600.0
+          ],
+          "planIds": [
+            "plan-4"
+          ]
+        }
+      ]
+    }
+  ]
+}

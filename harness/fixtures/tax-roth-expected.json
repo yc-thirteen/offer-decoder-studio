@@ -1,0 +1,2277 @@
+{
+  "cases": [
+    {
+      "id": "local-base-state_taxable",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24594.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3015.0
+          },
+          "breakEvenRate": 0.3015,
+          "futureRate": 0.15,
+          "currentCost": 6985.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6985.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "local-base-federal_wages",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "federal_wages"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24594.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3015.0
+          },
+          "breakEvenRate": 0.3015,
+          "futureRate": 0.15,
+          "currentCost": 6985.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6985.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "local-base-payroll_wages",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "payroll_wages"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 3084.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24914.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 0.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2695.0
+          },
+          "breakEvenRate": 0.2695,
+          "futureRate": 0.15,
+          "currentCost": 7305.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7305.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "local-base-gross",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "gross"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 3200.0,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 25029.399999999998
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 0.0,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 830.3999999999978
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 0.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2695.0
+          },
+          "breakEvenRate": 0.2695,
+          "futureRate": 0.15,
+          "currentCost": 7305.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7305.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "no-local",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 0,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 21829.399999999998
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 346.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 0,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 830.4000000000015
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2695.0
+          },
+          "breakEvenRate": 0.2695,
+          "futureRate": 0.15,
+          "currentCost": 7305.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7305.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "confirmed-zero",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 0,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 21829.399999999998
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 346.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 0,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 830.4000000000015
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2695.0
+          },
+          "breakEvenRate": 0.2695,
+          "futureRate": 0.15,
+          "currentCost": 7305.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7305.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "precise-local-rate",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.03735,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 3227.04,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 25056.44
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 37.350000000000364,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 383.34999999999854
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 89.64000000000033,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 920.0399999999972
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 373.5,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3068.5
+          },
+          "breakEvenRate": 0.30685,
+          "futureRate": 0.15,
+          "currentCost": 6931.5,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6931.5,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "maryland-state-base",
+      "offer": {
+        "state": "MD",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 3740.375,
+          "local": 2555.2000000000003,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 23848.175
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 47.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 376.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 114.0,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 902.3999999999978
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 475.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2995.0
+          },
+          "breakEvenRate": 0.2995,
+          "futureRate": 0.15,
+          "currentCost": 7005.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7005.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "maryland-phaseout",
+      "offer": {
+        "state": "MD",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 125000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 15678.0,
+          "state": 4976.4800000000005,
+          "local": 3378.5472000000004,
+          "socialSecurity": 7526.8,
+          "medicare": 1760.3000000000002,
+          "total": 33320.1272
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 53.19999999999982,
+          "local": 34.047999999999774,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 383.7479999999996
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 127.67999999999938,
+          "local": 81.71519999999964,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 920.9951999999976
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 532.0,
+            "local": 340.48,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3072.480000000003
+          },
+          "breakEvenRate": 0.3072480000000003,
+          "futureRate": 0.15,
+          "currentCost": 6927.519999999997,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6927.519999999997,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "maryland-joint",
+      "offer": {
+        "state": "MD",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "mfj",
+        "otherHouseholdWages": 85000,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 14208.0,
+          "state": 4261.710000000001,
+          "local": 2852.4544000000005,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 28696.7644
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 56.399999999999636,
+          "local": 36.096000000000004,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 388.9959999999992
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 135.35999999999876,
+          "local": 86.63039999999955,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 933.590400000001
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 564.0,
+            "local": 360.96000000000004,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3124.959999999999
+          },
+          "breakEvenRate": 0.3124959999999999,
+          "futureRate": 0.15,
+          "currentCost": 6875.040000000001,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6875.040000000001,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "pa-401k-addback",
+      "offer": {
+        "state": "PA",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "payroll_wages"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 2959.48,
+          "local": 3084.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 23596.879999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 30.700000000000273,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 359.2000000000007
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 73.68000000000029,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 862.0800000000017
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 0.0,
+            "local": 0.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2200.0
+          },
+          "breakEvenRate": 0.22,
+          "futureRate": 0.15,
+          "currentCost": 7800.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7800.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "pa-state-base",
+      "offer": {
+        "state": "PA",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 2959.48,
+          "local": 3084.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 23596.879999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 30.700000000000273,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 359.2000000000007
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 73.68000000000029,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 862.0800000000017
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 0.0,
+            "local": 0.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2200.0
+          },
+          "breakEvenRate": 0.22,
+          "futureRate": 0.15,
+          "currentCost": 7800.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7800.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "ca-hsa-addback",
+      "offer": {
+        "state": "CA",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4028.8179999999993,
+          "local": 2664.32,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24245.737999999998
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 93.0,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 421.5
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 0.0,
+          "local": 0.0,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 711.5999999999985
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 930.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3450.0
+          },
+          "breakEvenRate": 0.345,
+          "futureRate": 0.15,
+          "currentCost": 6550.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6550.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "nj-hsa-addback",
+      "offer": {
+        "state": "NJ",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 3466.61,
+          "local": 2809.6,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 23828.809999999998
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 63.69999999999982,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 392.2000000000007
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 0.0,
+          "local": 0.0,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 711.5999999999985
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 637.0000000000005,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3157.0
+          },
+          "breakEvenRate": 0.3157,
+          "futureRate": 0.15,
+          "currentCost": 6843.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6843.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "hsa-spans-ss-cap",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 187000,
+        "traditional401k": 10000,
+        "healthPremium": 1000,
+        "employeeHsa": 3000
+      },
+      "expected": {
+        "taxes": {
+          "federal": 30254.0,
+          "state": 8563.5,
+          "local": 5536.0,
+          "socialSecurity": 11346.0,
+          "medicare": 2653.5,
+          "total": 58353.0
+        },
+        "raiseTax": {
+          "federal": 240.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 398.0
+        },
+        "hsaSavings": {
+          "federal": 720.0,
+          "state": 148.5,
+          "local": 96.0,
+          "socialSecurity": 93.0,
+          "medicare": 43.5,
+          "total": 1101.0
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2400.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3215.0
+          },
+          "breakEvenRate": 0.3215,
+          "futureRate": 0.15,
+          "currentCost": 6785.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6785.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "above-ss-cap",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 220000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 38270.0,
+          "state": 10216.800000000001,
+          "local": 6604.8,
+          "socialSecurity": 11439.0,
+          "medicare": 3285.4,
+          "total": 69816.0
+        },
+        "raiseTax": {
+          "federal": 240.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 0.0,
+          "medicare": 23.5,
+          "total": 345.0
+        },
+        "hsaSavings": {
+          "federal": 576.0,
+          "state": 118.79999999999927,
+          "local": 76.80000000000018,
+          "socialSecurity": 0.0,
+          "medicare": 56.40000000000009,
+          "total": 828.0
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2400.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3215.0
+          },
+          "breakEvenRate": 0.3215,
+          "futureRate": 0.15,
+          "currentCost": 6785.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6785.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "raise-spans-ss-cap",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 187600,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 30494.0,
+          "state": 8613.0,
+          "local": 5568.0,
+          "socialSecurity": 11408.0,
+          "medicare": 2668.0,
+          "total": 58751.0
+        },
+        "raiseTax": {
+          "federal": 240.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 31.0,
+          "medicare": 14.5,
+          "total": 367.0
+        },
+        "hsaSavings": {
+          "federal": 576.0,
+          "state": 118.80000000000109,
+          "local": 76.80000000000018,
+          "socialSecurity": 31.0,
+          "medicare": 34.80000000000018,
+          "total": 837.4000000000087
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2400.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3215.0
+          },
+          "breakEvenRate": 0.3215,
+          "futureRate": 0.15,
+          "currentCost": 6785.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6785.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "raise-spans-medicare",
+      "offer": {
+        "state": "TX",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 203100,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 34214.0,
+          "state": 0,
+          "local": 6064.0,
+          "socialSecurity": 11439.0,
+          "medicare": 2892.75,
+          "total": 54609.75
+        },
+        "raiseTax": {
+          "federal": 240.0,
+          "state": 0,
+          "local": 32.0,
+          "socialSecurity": 0.0,
+          "medicare": 19.0,
+          "total": 291.0
+        },
+        "hsaSavings": {
+          "federal": 576.0,
+          "state": 0,
+          "local": 76.80000000000018,
+          "socialSecurity": 0.0,
+          "medicare": 51.90000000000009,
+          "total": 704.7000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2400.0,
+            "state": 0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2720.0
+          },
+          "breakEvenRate": 0.272,
+          "futureRate": 0.15,
+          "currentCost": 7280.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7280.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "joint-additional-medicare",
+      "offer": {
+        "state": "NJ",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "mfj",
+        "otherHouseholdWages": 160000,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 19064.0,
+          "state": 5656.5599999999995,
+          "local": 2841.6,
+          "socialSecurity": 5976.8,
+          "medicare": 1455.4,
+          "total": 34994.36
+        },
+        "raiseTax": {
+          "federal": 240.0,
+          "state": 63.70000000000073,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 23.5,
+          "total": 421.20000000000437
+        },
+        "hsaSavings": {
+          "federal": 576.0,
+          "state": 0.0,
+          "local": 0.0,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 56.40000000000009,
+          "total": 781.1999999999971
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2400.0,
+            "state": 637.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3357.0
+          },
+          "breakEvenRate": 0.3357,
+          "futureRate": 0.15,
+          "currentCost": 6643.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6643.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "raise-spans-federal-bracket",
+      "offer": {
+        "state": "TX",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 159000,
+        "traditional401k": 24500,
+        "healthPremium": 1000,
+        "employeeHsa": 2000
+      },
+      "expected": {
+        "taxes": {
+          "federal": 20294.0,
+          "state": 0,
+          "local": 4208.0,
+          "socialSecurity": 9672.0,
+          "medicare": 2262.0,
+          "total": 36436.0
+        },
+        "raiseTax": {
+          "federal": 240.0,
+          "state": 0,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 348.5
+        },
+        "hsaSavings": {
+          "federal": 480.0,
+          "state": 0,
+          "local": 64.0,
+          "socialSecurity": 124.0,
+          "medicare": 29.0,
+          "total": 697.0
+        },
+        "roth": {
+          "contribution": 24500,
+          "taxSavings": {
+            "federal": 5880.0,
+            "state": 0,
+            "local": 784.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 6664.0
+          },
+          "breakEvenRate": 0.272,
+          "futureRate": 0.15,
+          "currentCost": 17836.0,
+          "traditionalAfterTax": 20825.0,
+          "rothAtSameCost": 17836.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "deduction-spans-bracket",
+      "offer": {
+        "state": "TX",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 75000,
+        "traditional401k": 15000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 4588.0,
+          "state": 0,
+          "local": 1804.8,
+          "socialSecurity": 4426.8,
+          "medicare": 1035.3,
+          "total": 11854.9
+        },
+        "raiseTax": {
+          "federal": 120.0,
+          "state": 0,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 228.5
+        },
+        "hsaSavings": {
+          "federal": 288.0,
+          "state": 0,
+          "local": 76.80000000000018,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.80000000000018,
+          "total": 548.4000000000015
+        },
+        "roth": {
+          "contribution": 15000,
+          "taxSavings": {
+            "federal": 2290.0,
+            "state": 0,
+            "local": 480.0000000000002,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2769.999999999998
+          },
+          "breakEvenRate": 0.18466666666666653,
+          "futureRate": 0.15,
+          "currentCost": 12230.000000000002,
+          "traditionalAfterTax": 12750.0,
+          "rothAtSameCost": 12230.000000000002,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "below-standard-deduction",
+      "offer": {
+        "state": "TX",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 12000,
+        "traditional401k": 1000,
+        "healthPremium": 0,
+        "employeeHsa": 0
+      },
+      "expected": {
+        "taxes": {
+          "federal": 0.0,
+          "state": 0,
+          "local": 352.0,
+          "socialSecurity": 744.0,
+          "medicare": 174.0,
+          "total": 1270.0
+        },
+        "raiseTax": {
+          "federal": 0.0,
+          "state": 0,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 108.5
+        },
+        "hsaSavings": {
+          "federal": 0.0,
+          "state": 0,
+          "local": 0.0,
+          "socialSecurity": 0.0,
+          "medicare": 0.0,
+          "total": 0.0
+        },
+        "roth": {
+          "contribution": 1000,
+          "taxSavings": {
+            "federal": 0.0,
+            "state": 0,
+            "local": 32.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 32.0
+          },
+          "breakEvenRate": 0.032,
+          "futureRate": 0.15,
+          "currentCost": 968.0,
+          "traditionalAfterTax": 850.0,
+          "rothAtSameCost": 968.0,
+          "tied": false,
+          "suggested": "roth"
+        }
+      }
+    },
+    {
+      "id": "low-tax-young",
+      "offer": {
+        "state": "TX",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 45000,
+        "traditional401k": 5000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 2188.0,
+          "state": 0,
+          "local": 1164.8,
+          "socialSecurity": 2566.8,
+          "medicare": 600.3000000000001,
+          "total": 6519.900000000001
+        },
+        "raiseTax": {
+          "federal": 120.0,
+          "state": 0,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 228.5
+        },
+        "hsaSavings": {
+          "federal": 288.0,
+          "state": 0,
+          "local": 76.80000000000018,
+          "socialSecurity": 148.79999999999973,
+          "medicare": 34.799999999999955,
+          "total": 548.4000000000005
+        },
+        "roth": {
+          "contribution": 5000,
+          "taxSavings": {
+            "federal": 600.0,
+            "state": 0,
+            "local": 160.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 760.0
+          },
+          "breakEvenRate": 0.152,
+          "futureRate": 0.15,
+          "currentCost": 4240.0,
+          "traditionalAfterTax": 4250.0,
+          "rothAtSameCost": 4240.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "low-tax-with-local",
+      "offer": {
+        "state": "TX",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.04,
+          "basis": "federal_wages"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 45000,
+        "traditional401k": 5000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 2188.0,
+          "state": 0,
+          "local": 1456.0,
+          "socialSecurity": 2566.8,
+          "medicare": 600.3000000000001,
+          "total": 6811.1
+        },
+        "raiseTax": {
+          "federal": 120.0,
+          "state": 0,
+          "local": 40.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 236.5
+        },
+        "hsaSavings": {
+          "federal": 288.0,
+          "state": 0,
+          "local": 96.0,
+          "socialSecurity": 148.79999999999973,
+          "medicare": 34.799999999999955,
+          "total": 567.6000000000004
+        },
+        "roth": {
+          "contribution": 5000,
+          "taxSavings": {
+            "federal": 600.0,
+            "state": 0,
+            "local": 200.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 800.0
+          },
+          "breakEvenRate": 0.16,
+          "futureRate": 0.15,
+          "currentCost": 4200.0,
+          "traditionalAfterTax": 4250.0,
+          "rothAtSameCost": 4200.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "future-rate-high",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.45
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24594.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3015.0
+          },
+          "breakEvenRate": 0.3015,
+          "futureRate": 0.45,
+          "currentCost": 6985.0,
+          "traditionalAfterTax": 5500.0,
+          "rothAtSameCost": 6985.0,
+          "tied": false,
+          "suggested": "roth"
+        }
+      }
+    },
+    {
+      "id": "future-rate-zero",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24594.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3015.0
+          },
+          "breakEvenRate": 0.3015,
+          "futureRate": 0,
+          "currentCost": 6985.0,
+          "traditionalAfterTax": 10000,
+          "rothAtSameCost": 6985.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "future-rate-full",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 1
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24594.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3015.0
+          },
+          "breakEvenRate": 0.3015,
+          "futureRate": 1,
+          "currentCost": 6985.0,
+          "traditionalAfterTax": 0,
+          "rothAtSameCost": 6985.0,
+          "tied": false,
+          "suggested": "roth"
+        }
+      }
+    },
+    {
+      "id": "equal-rates",
+      "offer": {
+        "state": "TX",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.12
+      },
+      "dollars": {
+        "grossPay": 45000,
+        "traditional401k": 5000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 2188.0,
+          "state": 0,
+          "local": 0,
+          "socialSecurity": 2566.8,
+          "medicare": 600.3000000000001,
+          "total": 5355.1
+        },
+        "raiseTax": {
+          "federal": 120.0,
+          "state": 0,
+          "local": 0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 196.5
+        },
+        "hsaSavings": {
+          "federal": 288.0,
+          "state": 0,
+          "local": 0,
+          "socialSecurity": 148.79999999999973,
+          "medicare": 34.799999999999955,
+          "total": 471.60000000000036
+        },
+        "roth": {
+          "contribution": 5000,
+          "taxSavings": {
+            "federal": 600.0,
+            "state": 0,
+            "local": 0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 600.0
+          },
+          "breakEvenRate": 0.12,
+          "futureRate": 0.12,
+          "currentCost": 4400.0,
+          "traditionalAfterTax": 4400.0,
+          "rothAtSameCost": 4400.0,
+          "tied": true,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "roth-unavailable",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": false
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.45
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24594.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3015.0
+          },
+          "breakEvenRate": 0.3015,
+          "futureRate": 0.45,
+          "currentCost": 6985.0,
+          "traditionalAfterTax": 5500.0,
+          "rothAtSameCost": 6985.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "zero-contribution",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 0,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 12378.0,
+          "state": 4771.8,
+          "local": 3084.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 27609.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.1999999999971
+        },
+        "roth": {
+          "contribution": 0,
+          "taxSavings": {
+            "federal": 0.0,
+            "state": 0.0,
+            "local": 0.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 0.0
+          },
+          "breakEvenRate": null,
+          "futureRate": 0.15,
+          "currentCost": 0.0,
+          "traditionalAfterTax": 0.0,
+          "rothAtSameCost": 0.0,
+          "tied": true,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "spouse-ignored-single",
+      "offer": {
+        "state": "IL",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 300000,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 4276.8,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 24594.199999999997
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 49.5,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 378.0
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 118.80000000000018,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 907.2000000000044
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 495.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 3015.0
+          },
+          "breakEvenRate": 0.3015,
+          "futureRate": 0.15,
+          "currentCost": 6985.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 6985.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "custom-state",
+      "offer": {
+        "state": "OTHER",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0.032,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 100000,
+        "traditional401k": 10000,
+        "healthPremium": 1200,
+        "employeeHsa": 2400
+      },
+      "expected": {
+        "taxes": {
+          "federal": 10178.0,
+          "state": 3456.0,
+          "local": 2764.8,
+          "socialSecurity": 5976.8,
+          "medicare": 1397.8000000000002,
+          "total": 23773.399999999998
+        },
+        "raiseTax": {
+          "federal": 220.0,
+          "state": 40.0,
+          "local": 32.0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 368.5
+        },
+        "hsaSavings": {
+          "federal": 528.0,
+          "state": 96.0,
+          "local": 76.79999999999973,
+          "socialSecurity": 148.80000000000018,
+          "medicare": 34.799999999999955,
+          "total": 884.3999999999978
+        },
+        "roth": {
+          "contribution": 10000,
+          "taxSavings": {
+            "federal": 2200.0,
+            "state": 400.0,
+            "local": 320.0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 2920.0
+          },
+          "breakEvenRate": 0.292,
+          "futureRate": 0.15,
+          "currentCost": 7080.0,
+          "traditionalAfterTax": 8500.0,
+          "rothAtSameCost": 7080.0,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    },
+    {
+      "id": "exemption-cliff-unavailable-equal-cost",
+      "offer": {
+        "state": "CT",
+        "customStateRate": 0.04,
+        "retirement": {
+          "rothAvailable": true
+        },
+        "localTax": {
+          "rate": 0,
+          "basis": "state_taxable"
+        }
+      },
+      "profile": {
+        "filingStatus": "single",
+        "otherHouseholdWages": 0,
+        "retirementTaxRate": 0.15
+      },
+      "dollars": {
+        "grossPay": 30001,
+        "traditional401k": 3,
+        "healthPremium": 0,
+        "employeeHsa": 0
+      },
+      "expected": {
+        "taxes": {
+          "federal": 1419.76,
+          "state": 424.90999999999997,
+          "local": 0,
+          "socialSecurity": 1860.062,
+          "medicare": 435.0145,
+          "total": 4139.7465
+        },
+        "raiseTax": {
+          "federal": 120.0,
+          "state": 90.0,
+          "local": 0,
+          "socialSecurity": 62.0,
+          "medicare": 14.5,
+          "total": 286.5
+        },
+        "hsaSavings": {
+          "federal": 0.0,
+          "state": 0.0,
+          "local": 0,
+          "socialSecurity": 0.0,
+          "medicare": 0.0,
+          "total": 0.0
+        },
+        "roth": {
+          "contribution": 3,
+          "taxSavings": {
+            "federal": 0.35999999999989996,
+            "state": 45.13500000000005,
+            "local": 0,
+            "socialSecurity": 0.0,
+            "medicare": 0.0,
+            "total": 45.49499999999989
+          },
+          "breakEvenRate": 15.164999999999964,
+          "futureRate": 0.15,
+          "currentCost": -42.49499999999989,
+          "traditionalAfterTax": 2.55,
+          "rothAtSameCost": null,
+          "tied": false,
+          "suggested": "traditional"
+        }
+      }
+    }
+  ]
+}

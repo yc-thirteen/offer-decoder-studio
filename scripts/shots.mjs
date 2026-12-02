@@ -14,6 +14,14 @@ import path from "node:path";
 import { ROOT, buildAndServe } from "./lib/serve.mjs";
 import {
   clearOffers,
+  completeBenefitsReview,
+  completeBenefitsDetails,
+  completeRetirementProjection,
+  bonusDefaultsEditor,
+  bonusDefaultsComparison,
+  manualTaxEditor,
+  taxRothComparison,
+  medicalMultiPlanComparison,
   editWithErrors,
   letterReview,
   loadSample,
@@ -56,6 +64,14 @@ const VIEWS = [
   { name: "home-letter", path: "/", run: openLetterReader },
   // Not in HARNESS.md's list: the review state after the reader reads a sample letter.
   { name: "home-letter-review", path: "/", run: letterReview },
+  { name: "home-benefits-review", path: "/", run: completeBenefitsReview },
+  { name: "home-benefits-details", path: "/", run: completeBenefitsDetails },
+  { name: "home-retirement-projection", path: "/", run: completeRetirementProjection },
+  { name: "bonus-defaults-editor", path: "/", run: bonusDefaultsEditor },
+  { name: "bonus-defaults-comparison", path: "/", run: bonusDefaultsComparison },
+  { name: "manual-tax-editor", path: "/", run: manualTaxEditor },
+  { name: "tax-roth-comparison", path: "/", run: taxRothComparison },
+  { name: "medical-multiple-plans", path: "/", run: medicalMultiPlanComparison },
   // Not in HARNESS.md's list: a sample where someone depends on your income, so the life
   // insurance panel shows (it is hidden for the first sample).
   { name: "home-life", path: "/", run: (page) => loadSample(page, "one-income-family") },
@@ -70,7 +86,10 @@ const VIEWS = [
 const server = await buildAndServe();
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch().catch((error) => {
+  server.stop();
+  throw error;
+});
 let failures = 0;
 try {
   for (const width of WIDTHS) {
