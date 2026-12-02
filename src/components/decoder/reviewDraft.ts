@@ -2,6 +2,7 @@
 import {
   effectiveValue,
   normalizeName,
+  needsPlanIdentityReview,
   type ExtractionReview,
   type ReviewTerm,
   type TermValue,
@@ -25,7 +26,9 @@ export function applyReviewToDraft(
   slot: 0 | 1,
 ): OfferDraft {
   const convert = (review: ExtractionReview) => {
-    const response = validateExtractResult({ fields: fieldsFromReview(review) });
+    // Diff source facts, not the confirmation gate: resetting a gate must not erase manual fields.
+    const { medicalPlanIdentity: _identity, ...sourceFacts } = review;
+    const response = validateExtractResult({ fields: fieldsFromReview(sourceFacts) });
     return response ? draftFromLetter(response.fields, slot, review)?.draft : undefined;
   };
   const old = convert(before);
@@ -297,5 +300,5 @@ export function confirmReview(review: ExtractionReview, offer: Offer): Extractio
       }
     }
   }
-  return { ...review, terms, confirmed: true };
+  return { ...review, terms, confirmed: !needsPlanIdentityReview(review) };
 }

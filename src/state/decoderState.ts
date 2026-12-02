@@ -5,6 +5,7 @@
 import sampleCasesJson from "@/data/sampleCases.json";
 import {
   reviewLimitations,
+  needsPlanIdentityReview,
   type ExtractionReview,
 } from "../../supabase/functions/_shared/extractionReview";
 import {
@@ -419,6 +420,12 @@ export function deriveView(state: DecoderState): DecoderView {
       error = "Review this offer's document terms for the selected coverage before calculating.";
       calc = null;
     }
+    const identityPending = needsPlanIdentityReview(review);
+    if (identityPending) {
+      error =
+        "Confirm the medical plan inventory in Edit offer before calculating or comparing plans.";
+      calc = null;
+    }
     if (result?.default.estimateIssues?.length) limitations.push(...result.default.estimateIssues);
     if (calc?.estimateIssues) limitations.push(...calc.estimateIssues);
     if (calc?.retirementFunding && offer) {
@@ -427,7 +434,7 @@ export function deriveView(state: DecoderState): DecoderView {
     return {
       slot,
       offer,
-      result,
+      result: identityPending ? null : result,
       calc,
       elections,
       electionErrors,

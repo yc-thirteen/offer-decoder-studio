@@ -313,10 +313,15 @@ describe("Upload documents", () => {
     const s = stub(1);
     fireEvent.click(within(s).getByRole("button", { name: "Upload documents" }));
     type(letterBox(s), "Some letter");
+    const guide = within(s).getByLabelText("Benefits guide — optional text (paste or drop a file)");
+    type(guide, "Some benefits guide");
     submit(s);
     expect(await within(s).findByRole("alert")).toHaveTextContent(
       "Couldn't reach the letter reader. Check your connection.",
     );
+    expect(letterBox(s)).toHaveValue("Some letter");
+    expect(guide).toHaveValue("Some benefits guide");
+    expect(within(s).getByRole("button", { name: "Fill from documents" })).toBeEnabled();
   });
 
   it("underlines missing fields with the reader's note and won't save until they're typed", async () => {

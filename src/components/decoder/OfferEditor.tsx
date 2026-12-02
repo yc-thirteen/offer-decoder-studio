@@ -40,7 +40,10 @@ import {
 } from "./letterDraft";
 import { ExtractionReview } from "./ExtractionReview";
 import { applyReviewToDraft, confirmReview } from "./reviewDraft";
-import type { ExtractionReview as Review } from "../../../supabase/functions/_shared/extractionReview";
+import {
+  needsPlanIdentityReview,
+  type ExtractionReview as Review,
+} from "../../../supabase/functions/_shared/extractionReview";
 import { BonusEditor, DefaultsEditor } from "./RewardsEditors";
 import { defaultsDraft } from "./rewardsDraft";
 import { legacyDefaults } from "@/lib/engine";
@@ -363,7 +366,18 @@ export function OfferEditor({
     if (review) introRef.current?.focus();
   }, [review]);
 
+  const invalidateIdentity = () =>
+    setExtraction((review) =>
+      review?.medicalPlanIdentity?.confirmed
+        ? {
+            ...review,
+            medicalPlanIdentity: { ...review.medicalPlanIdentity, confirmed: false },
+            confirmed: false,
+          }
+        : review,
+    );
   const touch = (key: string) => {
+    invalidateIdentity();
     setConfirmed(false);
     setMarks((m) => touchMarks(m, key));
   };
@@ -380,6 +394,8 @@ export function OfferEditor({
   if (attempts > 0 && extraction && !confirmed)
     errors["confirmation"] =
       "Confirm you have reviewed the extracted terms and the coverage of this estimate.";
+  if (attempts > 0 && needsPlanIdentityReview(extraction))
+    errors["planIdentity"] = "Check and confirm the medical plan inventory before calculating.";
   const errorCount = Object.keys(errors).length;
 
   useEffect(() => {
@@ -388,10 +404,12 @@ export function OfferEditor({
   }, [attempts]);
 
   const set = (patch: Partial<OfferDraft>) => {
+    invalidateIdentity();
     setConfirmed(false);
     setDraft((d) => ({ ...d, ...patch }));
   };
   const setPlan = (id: string, patch: Partial<PlanDraft>) => {
+    invalidateIdentity();
     setConfirmed(false);
     setDraft((d) => ({ ...d, plans: d.plans.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
   };
@@ -406,6 +424,7 @@ export function OfferEditor({
       steps: d.steps.map((s) => (s.key === key ? { ...s, ...patch } : s)),
     }));
   const removePlan = (id: string) => {
+    invalidateIdentity();
     setConfirmed(false);
     setDraft((d) => {
       const plans = d.plans.filter((p) => p.id !== id);
@@ -416,7 +435,12 @@ export function OfferEditor({
 
   const save = () => {
     const { offer } = validateDraft(draft);
-    if (offer && !missingMatch && (!extraction || confirmed))
+    if (
+      offer &&
+      !missingMatch &&
+      !needsPlanIdentityReview(extraction) &&
+      (!extraction || confirmed)
+    )
       onSave(offer, extraction ? confirmReview(extraction, offer) : undefined);
     else setAttempts((n) => n + 1);
   };
@@ -448,6 +472,11 @@ export function OfferEditor({
           <ExtractionReview
             review={extraction}
             onChange={(next) => {
+              if (next.medicalPlanIdentity)
+                next = {
+                  ...next,
+                  medicalPlanIdentity: { ...next.medicalPlanIdentity, confirmed: false },
+                };
               setDraft((d) => applyReviewToDraft(extraction, next, d, d.id === "offer-2" ? 1 : 0));
               setMarks((m) => marksAfterReviewEdits(m, next, draft));
               setExtraction(next);
@@ -751,6 +780,7 @@ export function OfferEditor({
           ))}
           <AddButton
             onClick={() => {
+              invalidateIdentity();
               setConfirmed(false);
               const plan = blankPlan();
               setDraft((d) => ({ ...d, plans: [...d.plans, plan] }));
@@ -836,6 +866,36 @@ export function OfferEditor({
         </Section>
 
         <div className="mt-6 border-t-2 border-ink pt-4">
+          {extraction?.medicalPlanIdentity ? (
+            <div className="mb-3">
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={extraction.medicalPlanIdentity.confirmed}
+                  aria-invalid={errors["planIdentity"] ? true : undefined}
+                  aria-describedby={errors["planIdentity"] ? `${summaryId}-identity` : undefined}
+                  onChange={(event) => {
+                    setExtraction({
+                      ...extraction,
+                      confirmed: false,
+                      medicalPlanIdentity: {
+                        ...extraction.medicalPlanIdentity!,
+                        confirmed: event.target.checked,
+                      },
+                    });
+                    setConfirmed(false);
+                  }}
+                />
+                I have matched the source medical plan names to the Health plans above, removed
+                duplicate entries, and checked their costs.
+              </label>
+              {errors["planIdentity"] ? (
+                <p id={`${summaryId}-identity`} className="m-0 mt-1 text-sm text-correction">
+                  {errors["planIdentity"]}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {extraction && !hasMatch && initialMarks?.missing["tiers"] ? (
             <label className="mb-3 flex items-start gap-2 text-sm">
               <input

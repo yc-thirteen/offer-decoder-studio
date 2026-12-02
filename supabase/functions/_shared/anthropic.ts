@@ -79,6 +79,11 @@ export async function callModel(call: ModelCall): Promise<unknown> {
   call.signal?.addEventListener("abort", onAbort, { once: true });
   if (call.signal?.aborted) controller.abort();
   const timer = setTimeout(() => controller.abort(), call.timeoutMs ?? UPSTREAM_TIMEOUT_MS);
+  let rejectAbort: () => void = () => {};
+  const aborted = new Promise<never>((_, reject) => {
+    rejectAbort = () => reject(new FunctionError(504, copy.timeout));
+    controller.signal.addEventListener("abort", rejectAbort, { once: true });
+  });
 
   let body: unknown;
   try {
@@ -106,10 +111,12 @@ export async function callModel(call: ModelCall): Promise<unknown> {
       ...(apiKey ? { apiKey } : {}),
     };
     // Literal models preserve each generated SDK contract. Messages requires an output budget.
-    body =
+    const request = async () =>
       call.model === DOCUMENT_MODEL
         ? await generateMessage({ ...payload, model: DOCUMENT_MODEL, max_tokens: 128000 }, options)
         : await generateMessage({ ...payload, model: MODEL, max_tokens: 16000 }, options);
+    if (controller.signal.aborted) rejectAbort();
+    body = await Promise.race([controller.signal.aborted ? aborted : request(), aborted]);
   } catch (error) {
     if (controller.signal.aborted) throw new FunctionError(504, copy.timeout);
     if (error instanceof GatewayError) {
@@ -122,6 +129,7 @@ export async function callModel(call: ModelCall): Promise<unknown> {
     throw new FunctionError(502, copy.upstream);
   } finally {
     clearTimeout(timer);
+    controller.signal.removeEventListener("abort", rejectAbort);
     call.signal?.removeEventListener("abort", onAbort);
   }
 

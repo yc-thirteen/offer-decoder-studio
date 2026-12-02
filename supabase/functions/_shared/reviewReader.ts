@@ -1,10 +1,6 @@
 import { callModel, DOCUMENT_MODEL, FunctionError, type FailureCopy } from "./anthropic.ts";
-import {
-  documentSectionRanges,
-  readSections,
-  MAX_SECTIONS,
-  DOCUMENT_READ_TIMEOUT_MS,
-} from "./documentSections.ts";
+import { documentSectionRanges, readSections, MAX_SECTIONS } from "./documentSections.ts";
+import { ReaderBudget, ReaderTrace, SECTION_TIMEOUT_MS } from "./readerBudget.ts";
 import {
   CATEGORY_KEYS,
   BENEFIT_CATEGORIES,
@@ -18,7 +14,7 @@ import {
 } from "./extractionReview.ts";
 import { fieldsFromReview } from "./reviewProjection.ts";
 import type { OfferDocuments } from "./offerDocuments.ts";
-export const REVIEW_CALL_TIMEOUT_MS = 45_000;
+export const REVIEW_CALL_TIMEOUT_MS = SECTION_TIMEOUT_MS;
 
 /** Resolve source-name aliases only. Numeric reconciliation remains deterministic. */
 async function reconcilePlanNames(
@@ -73,7 +69,7 @@ async function reconcilePlanNames(
       ].slice(0, 3),
     })),
   });
-  if (user.length > 40000) return sections;
+  if (user.length > 40000) throw new Error("Plan-name input requires manual review");
   const raw = (await call(user, schema)) as {
     aliases?: { sourceName: string; canonicalName: string }[];
   };
@@ -139,6 +135,7 @@ export async function readReviewDocuments(
   },
   signal: AbortSignal,
   copy: FailureCopy,
+  trace = new ReaderTrace(),
 ) {
   const sources: ReviewDocument[] = (["offerLetter", "benefitsGuide"] as const).map((id) => ({
     id,
@@ -162,62 +159,103 @@ export async function readReviewDocuments(
       400,
       "These documents require too many sections. Include the offer and applicable benefits pages.",
     );
-  const controller = new AbortController();
-  const onAbort = () => controller.abort();
-  signal.addEventListener("abort", onAbort, { once: true });
-  if (signal.aborted) controller.abort();
-  const timer = setTimeout(() => controller.abort(), DOCUMENT_READ_TIMEOUT_MS);
+  const budget = new ReaderBudget(signal, trace);
   try {
     const results = await readSections(
       sections,
-      async (section) => {
-        // Page text replaces sourceText in page-mapped requests, avoiding duplicate source tokens.
-        const user = JSON.stringify(
-          section.sourcePages.length
-            ? { document: section.document, sourcePages: section.sourcePages }
-            : { document: section.document, sourceText: section.sourceText },
-        );
-        const raw = await callModel({
-          model: DOCUMENT_MODEL,
-          apiKey: deps.apiKey,
-          system: REVIEW_SYSTEM,
-          user,
-          schema: REVIEW_SECTION_SCHEMA,
-          copy,
-          signal: controller.signal,
-          ...(deps.fetch ? { fetch: deps.fetch } : {}),
-          timeoutMs: deps.timeoutMs ?? REVIEW_CALL_TIMEOUT_MS,
-        });
-        const checked = readReviewSection(raw);
-        if (!checked || checked.checkedCategories.length !== CATEGORY_KEYS.length)
-          throw new FunctionError(502, copy.invalid);
-        return checked;
-      },
-      controller.signal,
+      async (section, index) =>
+        budget.run(
+          section.document === "offerLetter" ? "offer_section" : "benefits_section",
+          async (timeoutMs, callSignal) => {
+            // Page text replaces sourceText in page-mapped requests, avoiding duplicate source tokens.
+            const user = JSON.stringify(
+              section.sourcePages.length
+                ? { document: section.document, sourcePages: section.sourcePages }
+                : { document: section.document, sourceText: section.sourceText },
+            );
+            const raw = await callModel({
+              model: DOCUMENT_MODEL,
+              apiKey: deps.apiKey,
+              system: REVIEW_SYSTEM,
+              user,
+              schema: REVIEW_SECTION_SCHEMA,
+              copy,
+              signal: callSignal,
+              ...(deps.fetch ? { fetch: deps.fetch } : {}),
+              timeoutMs,
+            });
+            const checked = readReviewSection(raw);
+            if (!checked || checked.checkedCategories.length !== CATEGORY_KEYS.length)
+              throw new FunctionError(502, copy.invalid);
+            return checked;
+          },
+          { section: index + 1, sections: sections.length, characters: section.sourceText.length },
+          deps.timeoutMs,
+        ),
+      budget.signal,
     );
     const verified = results.map((s) => ({
       ...s,
       terms: s.terms.map((t) => verifyEvidence(t, sources)),
     }));
-    const reconciled = await reconcilePlanNames(verified, (user, schema) =>
-      callModel({
-        model: DOCUMENT_MODEL,
-        apiKey: deps.apiKey,
-        system:
-          "Resolve only medical plan aliases from the supplied source evidence. Preserve distinct or uncertain plan identities.",
-        user,
-        schema,
-        copy,
-        signal: controller.signal,
-        ...(deps.fetch ? { fetch: deps.fetch } : {}),
-        ...(deps.timeoutMs ? { timeoutMs: deps.timeoutMs } : {}),
-      }),
-    );
+    let reconciled = verified;
+    let unresolvedNames: string[] | undefined;
+    try {
+      reconciled = await reconcilePlanNames(verified, (user, schema) =>
+        budget.run(
+          "plan_names",
+          (timeoutMs, callSignal) =>
+            callModel({
+              model: DOCUMENT_MODEL,
+              apiKey: deps.apiKey,
+              system:
+                "Resolve only medical plan aliases from the supplied source evidence. Preserve distinct or uncertain plan identities.",
+              user,
+              schema,
+              copy,
+              signal: callSignal,
+              ...(deps.fetch ? { fetch: deps.fetch } : {}),
+              timeoutMs,
+            }),
+          {},
+          deps.timeoutMs,
+        ),
+      );
+    } catch (error) {
+      budget.assertCanFinish();
+      if (!documents.allowPlanIdentityReview) {
+        if (error instanceof FunctionError) throw error;
+        throw new FunctionError(
+          502,
+          "Medical plan names could not be confirmed. Refresh the page and try again, or enter the plan terms manually.",
+        );
+      }
+      // All source sections are complete. Preserve their facts without guessing plan identities.
+      unresolvedNames = [
+        ...new Set(
+          verified
+            .flatMap((s) => s.terms)
+            .filter((t) => t.category === "medical" && t.status === "found")
+            .map((t) => t.benefit),
+        ),
+      ];
+      trace.event("plan_names", "fallback", {}, "manual_identity_review");
+    }
+    budget.assertCanFinish();
+    trace.event("assemble", "started");
     const review = mergeReviewSections(reconciled, documents.coverage, sources);
-    return { fields: fieldsFromReview(review), review };
+    if (unresolvedNames?.length)
+      review.medicalPlanIdentity = {
+        names: [
+          ...new Set(review.terms.filter((t) => t.category === "medical").map((t) => t.benefit)),
+        ],
+        confirmed: false,
+      };
+    const fields = fieldsFromReview(review);
+    budget.assertCanFinish();
+    trace.event("assemble", "completed", { terms: review.terms.length });
+    return { fields, review };
   } finally {
-    clearTimeout(timer);
-    signal.removeEventListener("abort", onAbort);
-    controller.abort();
+    budget.close();
   }
 }

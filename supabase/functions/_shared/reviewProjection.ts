@@ -164,6 +164,7 @@ export function fieldsFromReview(review: ExtractionReview): LegacyFields {
     fields.payPeriods.source === "letter" && typeof fields.payPeriods.value === "number"
       ? fields.payPeriods.value
       : undefined;
+  if (review.medicalPlanIdentity && !review.medicalPlanIdentity.confirmed) return fields;
   const plans = projectMedicalPlans(review, periods);
   const complete =
     plans.length > 0 &&

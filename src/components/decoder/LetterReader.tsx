@@ -77,6 +77,7 @@ export function LetterReader({
         benefitsGuide,
         coverage,
         reviewVersion: 1,
+        allowPlanIdentityReview: true,
         sourcePages,
       });
     } catch (e) {

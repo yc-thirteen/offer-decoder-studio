@@ -109,6 +109,11 @@ export interface ExtractionReview {
   terms: ReviewTerm[];
   confirmed: boolean;
   legacy: boolean;
+  /** Server fallback preserves facts; only explicit local review may confirm plan identities. */
+  medicalPlanIdentity?: { names: string[]; confirmed: boolean };
+}
+export function needsPlanIdentityReview(review?: ExtractionReview | null): boolean {
+  return !!review?.medicalPlanIdentity && !review.medicalPlanIdentity.confirmed;
 }
 export interface ReviewSection {
   checkedCategories: BenefitCategory[];
@@ -437,16 +442,39 @@ export function validateReview(raw: unknown): ExtractionReview | null {
       term.alternatives = r["alternatives"];
     terms.push(term);
   }
+  const identity = raw["medicalPlanIdentity"];
+  if (
+    identity !== undefined &&
+    (!record(identity) ||
+      !Array.isArray(identity["names"]) ||
+      !identity["names"].length ||
+      identity["names"].length > 1600 ||
+      !identity["names"].every(
+        (name) =>
+          typeof name === "string" &&
+          terms.some((t) => t.category === "medical" && t.benefit === name),
+      ))
+  )
+    return null;
   return {
     version: 1,
     coverage: raw["coverage"] as "self" | "family",
     terms,
     confirmed: false,
     legacy: raw["legacy"],
+    ...(identity === undefined
+      ? {}
+      : {
+          medicalPlanIdentity: {
+            names: [...(identity as { names: string[] }).names],
+            confirmed: false,
+          },
+        }),
   };
 }
 
 export function categoryStatus(review: ExtractionReview, category: BenefitCategory): string {
+  if (category === "medical" && needsPlanIdentityReview(review)) return "Needs clarification";
   const terms = review.terms.filter((t) => t.category === category && t.selection !== "exclude");
   if (terms.some((t) => t.status === "conflict" && !t.resolved)) return "Needs clarification";
   if (
@@ -498,6 +526,10 @@ export function displayTermValue(value: TermValue, unit: SourceTerm["unit"]): st
 /** Features captured now but not valued by the current annual calculator. */
 export function reviewLimitations(review: ExtractionReview): string[] {
   const notes = new Set<string>();
+  if (needsPlanIdentityReview(review))
+    notes.add(
+      "Medical plan names still need manual review. Plan recommendations and offer comparisons are unavailable until the plan inventory is confirmed.",
+    );
   if (review.legacy)
     notes.add(
       "The reader did not supply the expanded benefit checklist. Review additional benefits manually.",
@@ -645,6 +677,10 @@ export function reviewLimitations(review: ExtractionReview): string[] {
 
 export function reviewQuestions(review: ExtractionReview): string[] {
   const questions: string[] = [];
+  if (needsPlanIdentityReview(review))
+    questions.push(
+      "Match the source medical plan names to the health plans below, remove duplicate entries, and check their costs. Then confirm the medical plan inventory before calculating.",
+    );
   for (const name of new Set(
     review.terms.filter((t) => t.category === "medical").map((t) => t.benefit),
   )) {
